@@ -1,0 +1,61 @@
+package io.listeners;
+
+import constants.Constants;
+import lang.executable.item.items.functional_items.GoldenPin;
+import lang.executable.item.items.functional_items.Pin;
+import net.dv8tion.jda.api.events.message.react.MessageReactionAddEvent;
+import net.dv8tion.jda.api.events.message.react.MessageReactionRemoveEvent;
+import net.dv8tion.jda.api.hooks.ListenerAdapter;
+import org.jetbrains.annotations.NotNull;
+
+public class ReactionsListener extends ListenerAdapter {
+
+    @Override
+    public void onMessageReactionAdd(@NotNull MessageReactionAddEvent event) {
+
+        if(event.getUser() == null) {
+            return;
+        }
+
+        String name = event.getReactionEmote().getName();
+
+        switch(name) {
+            case Constants.DEFAULT_PIN_EMOTE_NAME:
+                event.retrieveMessage().queue((message) -> {
+                    if(message.getReactionById(Constants.LOCK_EMOTE_ID) == null) {
+                        new Pin().handleAddReaction(event);
+                    }
+                });
+                break;
+            case Constants.GOLD_PIN_EMOTE_NAME:
+                event.retrieveMessage().queue((message) -> {
+                    if(message.getReactionById(Constants.LOCK_EMOTE_ID) == null) {
+                        new GoldenPin().handleAddReaction(event);
+                    }
+                });
+                break;
+        }
+    }
+
+    @Override
+    public void onMessageReactionRemove(@NotNull MessageReactionRemoveEvent event) {
+
+        if(event.getUser() == null) {
+            return;
+        }
+
+        String name = event.getReactionEmote().getName();
+
+        switch(name) {
+            case Constants.DEFAULT_PIN_EMOTE_NAME:
+                event.retrieveMessage().queue((message) -> {
+                    if(message.getReactionById(Constants.LOCK_EMOTE_ID) == null) {
+                        new Pin().handleRemoveReaction(event);
+                    }
+                });
+                break;
+            case Constants.GOLD_PIN_EMOTE_NAME:
+                break;
+        }
+    }
+}

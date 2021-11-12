@@ -1,0 +1,64 @@
+package lang;
+
+import io.db.DataManager;
+import io.listeners.*;
+import lang.executable.command.CommandHandler;
+import lang.executable.item.ItemHandler;
+import lang.executable.item.items.functional_items.Lootbox;
+import net.dv8tion.jda.api.JDA;
+import net.dv8tion.jda.api.JDABuilder;
+import net.dv8tion.jda.api.entities.Guild;
+import net.dv8tion.jda.api.entities.Member;
+import net.dv8tion.jda.api.requests.GatewayIntent;
+import net.dv8tion.jda.api.utils.MemberCachePolicy;
+
+import javax.security.auth.login.LoginException;
+import java.util.EnumSet;
+
+public class PurityBot {
+
+    public static JDA jda;
+
+    public static void main(String[] args)
+    {
+        try
+        {
+            jda = JDABuilder.create(args[0], EnumSet.allOf(GatewayIntent.class))
+                    .setMemberCachePolicy(MemberCachePolicy.ALL)
+                    .addEventListeners(
+                            new NameChangeListener(),
+                            new NewUserListener(),
+                            new MessageListener(),
+                            new SlashCommandListener(),
+                            new VoiceActionListener(),
+                            new ButtonClickListener(),
+                            new SelectionMenuListener(),
+                            new ReactionsListener())
+                    .build();
+            jda.awaitReady();
+        }
+        catch (InterruptedException | LoginException e)
+        {
+            System.err.println(e.getMessage());
+        }
+        ItemHandler.updateItemList();
+        loadData();
+        new Thread(new GuildMaintenance()).start();
+        CommandHandler.updateCommandList();
+        Lootbox.initializeItemTreeMap();
+    }
+
+    private static void loadData() {
+        for(Guild g : jda.getGuilds()) {
+            Server server = DataManager.loadServer(g.getIdLong());
+            for(Member member : g.loadMembers().get()) {
+                if(!server.getUsers().containsKey(member.getIdLong())) {
+                    User user = new User(member.getIdLong());
+                    server.getUsers().put(member.getIdLong(), user);
+                }
+            }
+            server.initialize();
+            Server.servers.put(g.getIdLong(), server);
+        }
+    }
+}
