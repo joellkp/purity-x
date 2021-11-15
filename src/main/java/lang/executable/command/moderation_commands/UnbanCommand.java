@@ -49,9 +49,4 @@ public class UnbanCommand extends ModerationCommand {
         event.reply("Hinweis 223" + userId + "Hinweis 224" + reason + "**").queue();
         return true;
     }
-
-    @Override
-    public void reply() {
-
-    }
 }

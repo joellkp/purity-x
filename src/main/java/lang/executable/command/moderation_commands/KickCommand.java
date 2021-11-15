@@ -56,9 +56,4 @@ public class KickCommand extends ModerationCommand {
         event.reply("Hinweis 162" + kickUser.getName() + "Hinweis 220" + reason + "**").queue();
         return true;
     }
-
-    @Override
-    public void reply() {
-
-    }
 }

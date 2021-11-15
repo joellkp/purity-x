@@ -1,6 +1,6 @@
 package lang.executable.command;
 
-import io.messenger.EmbedFactory;
+import io.messenger.EmbedFactoryOld;
 import lang.PurityBot;
 import lang.Server;
 import lang.executable.Permissions;
@@ -104,11 +104,11 @@ public class CommandHandler {
 
         if(permissionGranted(serverId, userId, commandName)) {
             Command command = commandMap.get(commandName).newInstance(event);
-            if(command.isEligible() && command.use()) {
-                command.reply();
+            if(command.isEligible()) {
+                command.use();
             }
         } else {
-            event.replyEmbeds(EmbedFactory.embedNoPermissionsMessage()).queue();
+            event.replyEmbeds(EmbedFactoryOld.embedNoPermissionsMessage()).queue();
         }
 
     }

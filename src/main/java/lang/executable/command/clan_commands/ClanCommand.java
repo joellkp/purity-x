@@ -1,6 +1,8 @@
 package lang.executable.command.clan_commands;
 
 import io.messenger.EmbedFactory;
+import io.messenger.EmbedFactoryOld;
+import io.messenger.ErrorMessages;
 import lang.clans.Clan;
 import lang.clans.ClanJobs;
 import lang.clans.ClanRoles;
@@ -29,17 +31,11 @@ public abstract class ClanCommand extends Command {
         }
     }
 
-    public abstract boolean isEligible();
-
-    public abstract boolean use();
-
-    public abstract void reply();
-
     public boolean clanExists() {
         if(clan != null) {
             return true;
         }
-        event.replyEmbeds(EmbedFactory.dummy("Hinweis 168"))
+        event.replyEmbeds(EmbedFactory.errorResponse(this, ErrorMessages.CLAN_NOT_EXIST))
                 .queue();
         return false;
     }
@@ -48,7 +44,7 @@ public abstract class ClanCommand extends Command {
         if(clan != null && clan.getOwnerId() == userId) {
             return true;
         }
-        event.replyEmbeds(EmbedFactory.dummy("Hinweis 169")).queue();
+        event.replyEmbeds(EmbedFactoryOld.dummy("Hinweis 169")).queue();
         return false;
     }
 
@@ -56,7 +52,7 @@ public abstract class ClanCommand extends Command {
         if(clan.getClanMemberMap().containsKey(userId)) {
             return true;
         }
-        event.replyEmbeds(EmbedFactory.dummy("Hinweis 170")).queue();
+        event.replyEmbeds(EmbedFactoryOld.dummy("Hinweis 170")).queue();
         return false;
     }
 
@@ -64,7 +60,7 @@ public abstract class ClanCommand extends Command {
         if(clan.getClanMemberMap().get(userId).equals(clanRole)) {
             return true;
         }
-        event.replyEmbeds(EmbedFactory.dummy("Hinweis 171")).queue();
+        event.replyEmbeds(EmbedFactoryOld.dummy("Hinweis 171")).queue();
         return false;
     }
 
@@ -72,7 +68,7 @@ public abstract class ClanCommand extends Command {
         if(!clan.getCurrentClanJob().equals(ClanJobs.DEFAULT)) {
             return true;
         }
-        event.replyEmbeds(EmbedFactory.dummy("Hinweis 172")).queue();
+        event.replyEmbeds(EmbedFactoryOld.dummy("Hinweis 172")).queue();
         return false;
     }
 }

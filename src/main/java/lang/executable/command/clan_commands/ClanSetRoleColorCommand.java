@@ -1,6 +1,6 @@
 package lang.executable.command.clan_commands;
 
-import io.messenger.EmbedFactory;
+import io.messenger.EmbedFactoryOld;
 import lang.Server;
 import lang.clans.Clan;
 import lang.executable.Permissions;
@@ -48,7 +48,7 @@ public class ClanSetRoleColorCommand extends ClanCommand {
 
             Clan clan = server.getClanIdMap().get(event.getUser().getIdLong());
             if(clan.getRoleId() == 0) {
-                event.replyEmbeds(EmbedFactory.embedNoClantagSet(event.getUser())).queue();
+                event.replyEmbeds(EmbedFactoryOld.embedNoClantagSet(event.getUser())).queue();
                 return true;
             }
 
@@ -59,23 +59,18 @@ public class ClanSetRoleColorCommand extends ClanCommand {
 
                     event.getGuild().getRoleById(clan.getRoleId()).getManager().setColor(color).complete();
 
-                    event.replyEmbeds(EmbedFactory.embedSetClanRoleColorSuccess(clan, event.getUser())).queue();
+                    event.replyEmbeds(EmbedFactoryOld.embedSetClanRoleColorSuccess(clan, event.getUser())).queue();
 
                 } catch (Exception e) {
-                    event.replyEmbeds(EmbedFactory.embedNoHexcode()).queue();
+                    event.replyEmbeds(EmbedFactoryOld.embedNoHexcode()).queue();
                 }
             } else {
-                event.replyEmbeds(EmbedFactory.embedNoHexcode()).queue();
+                event.replyEmbeds(EmbedFactoryOld.embedNoHexcode()).queue();
             }
         } else {
-            event.replyEmbeds(EmbedFactory.embedNotOwnClan(event.getUser())).queue();
+            event.replyEmbeds(EmbedFactoryOld.embedNotOwnClan(event.getUser())).queue();
         }
 
         return true;
-    }
-
-    @Override
-    public void reply() {
-
     }
 }

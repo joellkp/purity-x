@@ -66,9 +66,4 @@ public class VoiceKickCommand extends VoiceCommand {
         }
         return true;
     }
-
-    @Override
-    public void reply() {
-
-    }
 }

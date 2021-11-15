@@ -20,7 +20,6 @@ public class GuildMaintenance implements Runnable {
                 j++;k++;l++;
                 for(Server server : Server.servers.values()) {
                     server.update();
-                    server.recalculateClanXpAmount();
                 }
                 if (j >= Constants.BACKUP_TIME) {
                     j = 0;

@@ -42,9 +42,4 @@ public class ChangeXpMultiplierCommand extends AdminCommand {
         event.reply("Hinweis 154" + amount + "Hinweis 155").queue();
         return true;
     }
-
-    @Override
-    public void reply() {
-
-    }
 }

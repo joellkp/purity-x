@@ -1,6 +1,6 @@
 package lang.executable.item.items.clan_items;
 
-import io.messenger.EmbedFactory;
+import io.messenger.EmbedFactoryOld;
 import lang.clans.Clan;
 import lang.executable.item.Item;
 import lang.executable.item.ItemProperties;
@@ -54,7 +54,7 @@ public class QuarterLicense extends Item {
             Clan clan = server.getClanIdMap().get(event.getUser().getIdLong());
             if(clan.getRoleId() == 0) {
 
-                event.replyEmbeds(EmbedFactory.embedNoClantagSet(event.getUser())).queue();
+                event.replyEmbeds(EmbedFactoryOld.embedNoClantagSet(event.getUser())).queue();
                 return false;
 
             }
@@ -62,7 +62,7 @@ public class QuarterLicense extends Item {
 
             if(clan.getUserLimit() == 5) {
 
-                event.replyEmbeds(EmbedFactory.embedQuarterLicenseConfirm(clan, event.getUser()))
+                event.replyEmbeds(EmbedFactoryOld.embedQuarterLicenseConfirm(clan, event.getUser()))
                         .addActionRow(
                                 Button.success("y", "Bestätigen"),
                                 Button.danger("n", "Abbrechen"))
@@ -71,17 +71,12 @@ public class QuarterLicense extends Item {
                             session = new Session(user.getUserId(), event, this, interactionId, null, SessionResponseType.BUTTON);
                         });
             } else {
-                event.replyEmbeds(EmbedFactory.embedQuarterLicenseAlreadyUsed(clan, event.getUser())).queue();
+                event.replyEmbeds(EmbedFactoryOld.embedQuarterLicenseAlreadyUsed(clan, event.getUser())).queue();
             }
         } else {
-            event.replyEmbeds(EmbedFactory.embedNotOwnClan(event.getUser())).queue();
+            event.replyEmbeds(EmbedFactoryOld.embedNotOwnClan(event.getUser())).queue();
         }
         return false;
-    }
-
-    @Override
-    public void reply() {
-
     }
 
     @Override
@@ -102,7 +97,7 @@ public class QuarterLicense extends Item {
             clan.setTextMessageChannelId(channel.getIdLong());
             clan.setUserLimit(10);
 
-            newEvent.editMessageEmbeds(EmbedFactory.embedQuarterLicenseSuccess(clan, newEvent.getUser(), channel.getAsMention()))
+            newEvent.editMessageEmbeds(EmbedFactoryOld.embedQuarterLicenseSuccess(clan, newEvent.getUser(), channel.getAsMention()))
                     .setActionRow(
                             Button.success("y", "Bestätigen").asDisabled(),
                             Button.danger("n", "Abbrechen").asDisabled())
@@ -113,7 +108,7 @@ public class QuarterLicense extends Item {
         } else {
 
             String title = "Hinweis 104" + newEvent.getUser().getName();
-            newEvent.editMessageEmbeds(EmbedFactory.embedMessageCancel(newEvent.getUser().getAvatarUrl(), title))
+            newEvent.editMessageEmbeds(EmbedFactoryOld.embedMessageCancel(newEvent.getUser().getAvatarUrl(), title))
                     .setActionRows(
                             ActionRow.of(
                                     Button.success("y", "Bestätigen").asDisabled(),

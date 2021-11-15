@@ -2,6 +2,7 @@ package lang;
 
 import lang.clans.Clan;
 import lang.clans.ClanJobs;
+import lang.executable.cooldown.CooldownChecker;
 import lang.executable.cooldown.CooldownType;
 import lang.executable.item.RateManager;
 import lang.executable.item.items.valuable_items.Jewelry;
@@ -21,6 +22,7 @@ public class Server {
     private Map<Long, User> users = new ConcurrentHashMap<>();
     private transient boolean antiRaid = false;
     private transient XpManager xpManager;
+    private transient CooldownChecker cdChecker;
     private List<Long> xpChannelIds;
     private List<Long> botChannelIds;
     private List<Long> filterChannelIds;
@@ -64,6 +66,7 @@ public class Server {
             }
         }
         xpManager = new XpManager(this);
+        cdChecker = new CooldownChecker(this);
         rateManager = new RateManager(this);
         rateManager.changeRateValues();
     }
@@ -73,29 +76,7 @@ public class Server {
         totalMetalAmount = 0;
         totalJewelryAmount = 0;
         for(User user : users.values()) {
-            if(user.getCooldowns().containsKey(CooldownType.VOICE_XP) && user.getCooldown(CooldownType.VOICE_XP).expired()) {
-                xpManager.manageVoice(user);
-            }
-            if(user.getCooldowns().containsKey(CooldownType.XP_BOOST) && user.getCooldown(CooldownType.XP_BOOST).expired()) {
-                user.getCooldowns().remove(CooldownType.XP_BOOST);
-                user.setXpMultiplier(user.getXpMultiplier() / 1.5);
-            }
-            if(user.getCooldowns().containsKey(CooldownType.IMAGE_PERMISSION) && user.getCooldown(CooldownType.IMAGE_PERMISSION).expired()) {
-                user.getCooldowns().remove(CooldownType.IMAGE_PERMISSION);
-            }
-            if(user.getBadReputationLevel() > 0 && user.getCooldown(CooldownType.BAD_REP).expired()) {
-                user.getCooldowns().remove(CooldownType.BAD_REP);
-            }
-            if(user.getCooldowns().containsKey(CooldownType.MUTE) && user.getCooldown(CooldownType.MUTE).expired()) {
-                user.getCooldowns().remove(CooldownType.MUTE);
-                Role muteRole = PurityBot.jda.getGuildById(serverId).getRoleById(muteRoleId);
-                PurityBot.jda.getGuildById(serverId).removeRoleFromMember(user.getUserId(), muteRole).queue();
-            }
-            if(user.getCooldowns().containsKey(CooldownType.TEMPBAN) && user.getCooldown(CooldownType.TEMPBAN).expired()) {
-                PurityBot.jda.getGuildById(serverId).unban(String.valueOf(user.getUserId())).queue();
-                user.setBanned(false);
-                user.getCooldowns().remove(CooldownType.TEMPBAN);
-            }
+            cdChecker.checkCooldowns(user);
             if(!user.isBanned()) {
                 totalJunkAmount += user.getItemAmount(new Junk());
                 totalMetalAmount += user.getItemAmount(new Metal());
@@ -103,23 +84,8 @@ public class Server {
             }
         }
         for(Clan clan : clanMap.values()) {
-            if(clan.getCurrentClanJobEnd() != null && clan.getCurrentClanJobEnd().expired()) {
-                ClanJobs job = clan.getCurrentClanJob();
-                for(Long id : clan.getClanMemberMap().keySet()) {
-                    User user = users.get(id);
-                    user.setBalance(user.getBalance() + job.getMoneyAmount());
-                    user.addItemToInventory(new Junk(), job.getJunkAmount());
-                    user.addItemToInventory(new Metal(), job.getMetalAmount());
-                    user.addItemToInventory(new Jewelry(), job.getJewelryAmount());
-                }
-                clan.setCurrentClanJob(ClanJobs.DEFAULT);
-            }
-        }
-    }
-
-    public void recalculateClanXpAmount() {
-        for(var entry : clanMap.entrySet()) {
-            entry.getValue().recalculateXpAmount(users);
+            clan.recalculateXpAmount(users);
+            clan.checkJobStatus(users);
         }
     }
 

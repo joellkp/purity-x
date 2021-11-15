@@ -41,11 +41,6 @@ public class ImageLicense extends Item {
         return false;
     }
 
-    @Override
-    public void reply() {
-
-    }
-
     public void handleImage(MessageReceivedEvent event) {
 
         if(user.getItemAmount(new ImageLicense()) >= event.getMessage().getAttachments().size()) {

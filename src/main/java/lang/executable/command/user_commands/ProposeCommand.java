@@ -43,9 +43,4 @@ public class ProposeCommand extends UseItemCommand {
         return true;
 
     }
-
-    @Override
-    public void reply() {
-
-    }
 }

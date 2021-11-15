@@ -1,6 +1,6 @@
 package lang.executable.command.user_commands;
 
-import io.messenger.EmbedFactory;
+import io.messenger.EmbedFactoryOld;
 import lang.Server;
 import lang.User;
 import lang.executable.command.Command;
@@ -50,14 +50,9 @@ public class InventoryShowCommand extends UserCommand {
         itemList = itemList.substring(0, itemList.length() - 2);
         String mention = event.getJDA().retrieveUserById(user.getUserId()).complete().getName();
 
-        event.replyEmbeds(EmbedFactory.embedDisplayUserInventory(mention, itemList)).queue();
+        event.replyEmbeds(EmbedFactoryOld.embedDisplayUserInventory(mention, itemList)).queue();
 
         return true;
-
-    }
-
-    @Override
-    public void reply() {
 
     }
 }

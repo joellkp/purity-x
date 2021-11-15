@@ -14,11 +14,4 @@ public abstract class ModerationCommand extends Command {
         super(event);
         mentionedUser = event.getOptionsByName("user").isEmpty() ? null : server.getUsers().get(event.getOptionsByName("user").get(0).getAsUser().getIdLong());
     }
-
-    public abstract boolean use();
-
-    public abstract boolean isEligible();
-
-    public abstract void reply();
-
 }

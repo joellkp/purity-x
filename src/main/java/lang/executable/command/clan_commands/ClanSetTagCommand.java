@@ -1,6 +1,6 @@
 package lang.executable.command.clan_commands;
 
-import io.messenger.EmbedFactory;
+import io.messenger.EmbedFactoryOld;
 import lang.Server;
 import lang.clans.Clan;
 import lang.executable.Permissions;
@@ -67,26 +67,21 @@ public class ClanSetTagCommand extends ClanCommand {
 
             clan.setTag(tag);
             server.getClanTagMap().put(tag, clan);
-            event.replyEmbeds(EmbedFactory.embedSetClantagSuccess(clan, event.getUser())).queue();
+            event.replyEmbeds(EmbedFactoryOld.embedSetClantagSuccess(clan, event.getUser())).queue();
 
         } else {
-            event.replyEmbeds(EmbedFactory.embedNotOwnClan(event.getUser())).queue();
+            event.replyEmbeds(EmbedFactoryOld.embedNotOwnClan(event.getUser())).queue();
         }
         return true;
-    }
-
-    @Override
-    public void reply() {
-
     }
 
     public boolean verifyClanTag(SlashCommandEvent event, String tag, Server server) {
 
         if(server.getClanMap().containsKey(tag) || server.getClanTagMap().containsKey(tag)) {
-            event.replyEmbeds(EmbedFactory.embedClanTagNotAvailable()).queue();
+            event.replyEmbeds(EmbedFactoryOld.embedClanTagNotAvailable()).queue();
             return true;
         } else if(tag.length() > 5 || tag.length() < 2 || !tag.matches("[a-zA-Z0-9äöüÄÖÜ]*")) {
-            event.replyEmbeds(EmbedFactory.embedClanTagNotInFormat()).queue();
+            event.replyEmbeds(EmbedFactoryOld.embedClanTagNotInFormat()).queue();
             return true;
         } else {
             return false;

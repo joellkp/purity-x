@@ -2,8 +2,7 @@ package lang.executable.item.items.self_items;
 
 import constants.Constants;
 import constants.ConstantsBorderRoles;
-import io.messenger.EmbedFactory;
-import lang.Server;
+import io.messenger.EmbedFactoryOld;
 import lang.executable.item.Item;
 import lang.executable.item.ItemProperties;
 import lang.executable.sessions.Session;
@@ -57,7 +56,7 @@ public class ProfileBorder extends Item {
         List<Long> roleList = event.getMember().getRoles().stream().map(Role::getIdLong).collect(Collectors.toList());
         Map<String, Long> roleMap = server.getRoleBorderMap();
 
-        event.replyEmbeds(EmbedFactory.embedProfileBorder(event.getUser().getName()))
+        event.replyEmbeds(EmbedFactoryOld.embedProfileBorder(event.getUser().getName()))
                 .addActionRows(
                         ActionRow.of(
                                 Button.secondary(
@@ -93,11 +92,6 @@ public class ProfileBorder extends Item {
     }
 
     @Override
-    public void reply() {
-
-    }
-
-    @Override
     public boolean state_0() {
 
         ButtonClickEvent newEvent = (ButtonClickEvent) session.getNewEvent();
@@ -127,7 +121,7 @@ public class ProfileBorder extends Item {
                 newEvent.getGuild().addRoleToMember(newEvent.getUser().getIdLong(), roleAdd).complete();
             }
 
-            newEvent.editMessageEmbeds(EmbedFactory.embedProfileBorderSuccess(newEvent.getUser().getName()))
+            newEvent.editMessageEmbeds(EmbedFactoryOld.embedProfileBorderSuccess(newEvent.getUser().getName()))
                     .setActionRows(
                             ActionRow.of(
                                     Button.success("Hinweis 286" + border, "Bestätigen").asDisabled(),
@@ -140,12 +134,12 @@ public class ProfileBorder extends Item {
 
             String title = "Hinweis 71" + newEvent.getUser().getName();
 
-            newEvent.editMessageEmbeds(EmbedFactory.embedMessageCancel(title)).queue();
+            newEvent.editMessageEmbeds(EmbedFactoryOld.embedMessageCancel(title)).queue();
             return true;
 
         } else {
 
-            newEvent.editMessageEmbeds(EmbedFactory.embedProfileBorderState_0(newEvent.getUser().getName(), buttonId))
+            newEvent.editMessageEmbeds(EmbedFactoryOld.embedProfileBorderState_0(newEvent.getUser().getName(), buttonId))
                     .setActionRows(
                             newEvent.getMessage().getActionRows().get(0),
                             newEvent.getMessage().getActionRows().get(1),

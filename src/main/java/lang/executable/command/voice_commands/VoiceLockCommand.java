@@ -64,9 +64,4 @@ public class VoiceLockCommand extends VoiceCommand {
         }
         return true;
     }
-
-    @Override
-    public void reply() {
-
-    }
 }

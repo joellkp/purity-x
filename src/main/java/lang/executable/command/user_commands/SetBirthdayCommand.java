@@ -1,6 +1,6 @@
 package lang.executable.command.user_commands;
 
-import io.messenger.EmbedFactory;
+import io.messenger.EmbedFactoryOld;
 import lang.executable.Permissions;
 import lang.executable.command.Command;
 import lang.executable.command.CommandProperties;
@@ -47,13 +47,10 @@ public class SetBirthdayCommand extends Command {
     public boolean use() {
 
         user.setBirthday(OffsetDateTime.of(0, month, day, 0, 0, 0, 0, ZoneOffset.UTC));
-        event.replyEmbeds(EmbedFactory.dummy("Hinweis 229")).queue();
+        event.replyEmbeds(EmbedFactoryOld.dummy("Hinweis 229")).queue();
 
         return true;
     }
-
-    @Override
-    public void reply() {}
 
     public boolean isCorrectDate() {
         if(month >= 1 && month <= 12 && day >= 1) {
@@ -75,7 +72,7 @@ public class SetBirthdayCommand extends Command {
                 }
              }
         }
-        event.replyEmbeds(EmbedFactory.dummy("Hinweis 230")).queue();
+        event.replyEmbeds(EmbedFactoryOld.dummy("Hinweis 230")).queue();
         return false;
     }
 
@@ -83,7 +80,7 @@ public class SetBirthdayCommand extends Command {
         if(user.getBirthday() == null) {
             return true;
         }
-        event.replyEmbeds(EmbedFactory.dummy("Hinweis 231")).queue();
+        event.replyEmbeds(EmbedFactoryOld.dummy("Hinweis 231")).queue();
         return false;
     }
 }

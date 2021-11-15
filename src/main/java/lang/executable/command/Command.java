@@ -1,6 +1,6 @@
 package lang.executable.command;
 
-import io.messenger.EmbedFactory;
+import io.messenger.EmbedFactoryOld;
 import lang.Server;
 import lang.User;
 import lang.executable.Executable;
@@ -36,24 +36,18 @@ public abstract class Command extends Executable implements CommandFactory {
         this.user = server.getUsers().get(event.getUser().getIdLong());
     }
 
-    public abstract boolean isEligible();
-
-    public abstract boolean use();
-
-    public abstract void reply();
-
     public boolean userIsNotSelf(Long userId) {
         if(user.getUserId() != userId) {
             return true;
         }
-        event.replyEmbeds(EmbedFactory.dummy("Hinweis 146"))
+        event.replyEmbeds(EmbedFactoryOld.dummy("Hinweis 146"))
                 .queue();
         return false;
     }
 
     public boolean userIsNotBot() {
         if(!event.getOptionsByName("user").isEmpty() && event.getOptionsByName("user").get(0).getAsUser().isBot()) {
-            event.replyEmbeds(EmbedFactory.dummy("Hinweis 147")).queue();
+            event.replyEmbeds(EmbedFactoryOld.dummy("Hinweis 147")).queue();
             return false;
         }
         return true;
@@ -63,8 +57,31 @@ public abstract class Command extends Executable implements CommandFactory {
         if(cooldown.expired()) {
             return true;
         }
-        event.replyEmbeds(EmbedFactory.dummy("Hinweis 148" + cooldown.getCooldownType().getName() + "Hinweis 149" + cooldown.getExpireTime().format(DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm:ss")))).queue();
+        event.replyEmbeds(EmbedFactoryOld.dummy("Hinweis 148" + cooldown.getCooldownType().getName() + "Hinweis 149" + cooldown.getExpireTime().format(DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm:ss")))).queue();
         return false;
     }
 
+    public SlashCommandEvent getEvent() {
+        return event;
+    }
+
+    public void setEvent(SlashCommandEvent event) {
+        this.event = event;
+    }
+
+    public Server getServer() {
+        return server;
+    }
+
+    public void setServer(Server server) {
+        this.server = server;
+    }
+
+    public User getUser() {
+        return user;
+    }
+
+    public void setUser(User user) {
+        this.user = user;
+    }
 }

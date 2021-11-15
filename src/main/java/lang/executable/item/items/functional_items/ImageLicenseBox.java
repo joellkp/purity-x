@@ -54,9 +54,4 @@ public class ImageLicenseBox extends Item {
         return true;
 
     }
-
-    @Override
-    public void reply() {
-
-    }
 }

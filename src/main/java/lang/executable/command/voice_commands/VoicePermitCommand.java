@@ -70,10 +70,4 @@ public class VoicePermitCommand extends VoiceCommand {
         }
         return true;
     }
-
-    @Override
-    public void reply() {
-
-    }
-
 }

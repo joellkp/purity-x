@@ -39,7 +39,4 @@ public class Metal extends Item {
     public boolean use() {
         return false;
     }
-
-    @Override
-    public void reply() {}
 }

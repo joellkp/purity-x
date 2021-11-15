@@ -1,8 +1,6 @@
 package lang.executable.item.items.clan_items;
 
-import io.messenger.EmbedFactory;
-import lang.Server;
-import lang.User;
+import io.messenger.EmbedFactoryOld;
 import lang.clans.Clan;
 import lang.executable.item.Item;
 import lang.executable.item.ItemProperties;
@@ -50,7 +48,7 @@ public class QuarterExpansion extends Item {
             Clan clan = server.getClanIdMap().get(event.getUser().getIdLong());
             if(clan.getUserLimit() == 10) {
 
-                event.replyEmbeds(EmbedFactory.embedQuarterExpansionConfirm(clan, event.getUser()))
+                event.replyEmbeds(EmbedFactoryOld.embedQuarterExpansionConfirm(clan, event.getUser()))
                         .addActionRow(
                                 Button.success("y", "Bestätigen"),
                                 Button.danger("n", "Abbrechen"))
@@ -59,17 +57,12 @@ public class QuarterExpansion extends Item {
                             session = new Session(user.getUserId(), event, this, interactionId, null, SessionResponseType.BUTTON);
                         });
             } else {
-                event.replyEmbeds(EmbedFactory.embedQuarterExpansionAlreadyUsed(clan, event.getUser())).queue();
+                event.replyEmbeds(EmbedFactoryOld.embedQuarterExpansionAlreadyUsed(clan, event.getUser())).queue();
             }
         } else {
-            event.replyEmbeds(EmbedFactory.embedNotOwnClan(event.getUser())).queue();
+            event.replyEmbeds(EmbedFactoryOld.embedNotOwnClan(event.getUser())).queue();
         }
         return false;
-    }
-
-    @Override
-    public void reply() {
-
     }
 
     @Override
@@ -82,7 +75,7 @@ public class QuarterExpansion extends Item {
 
             clan.setUserLimit(25);
 
-            newEvent.editMessageEmbeds(EmbedFactory.embedQuarterExpansionSuccess(clan, newEvent.getUser()))
+            newEvent.editMessageEmbeds(EmbedFactoryOld.embedQuarterExpansionSuccess(clan, newEvent.getUser()))
                     .setActionRow(
                             Button.success("y", "Bestätigen").asDisabled(),
                             Button.danger("n", "Abbrechen").asDisabled())
@@ -93,7 +86,7 @@ public class QuarterExpansion extends Item {
         } else {
 
             String title = "Hinweis 130" + newEvent.getUser().getName();
-            newEvent.editMessageEmbeds(EmbedFactory.embedMessageCancel(newEvent.getUser().getAvatarUrl(), title))
+            newEvent.editMessageEmbeds(EmbedFactoryOld.embedMessageCancel(newEvent.getUser().getAvatarUrl(), title))
                     .setActionRows(
                             ActionRow.of(
                                     Button.success("y", "Bestätigen").asDisabled(),

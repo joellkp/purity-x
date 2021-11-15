@@ -58,9 +58,4 @@ public class VoiceUserLimitCommand extends VoiceCommand {
         }
         return true;
     }
-
-    @Override
-    public void reply() {
-
-    }
 }

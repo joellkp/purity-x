@@ -1,7 +1,7 @@
 package lang.executable.item.items.functional_items;
 
 import constants.Constants;
-import io.messenger.EmbedFactory;
+import io.messenger.EmbedFactoryOld;
 import lang.Server;
 import lang.executable.item.Item;
 import lang.executable.item.ItemProperties;
@@ -46,9 +46,6 @@ public class Pin extends Item {
         return false;
     }
 
-    @Override
-    public void reply() {}
-
     public void handleAddReaction(MessageReactionAddEvent event) {
         if(user.getItemAmount(new Pin()) >= 1) {
             user.removeItemFromInventory(new Pin(), 1);
@@ -80,7 +77,7 @@ public class Pin extends Item {
         long highlightChannelId = server.getHighlightChannelId();
         event.retrieveMessage().queue((message) -> {
             message.addReaction(Constants.LOCK_EMOTE_NAME).queue();
-            event.getGuild().getTextChannelById(highlightChannelId).sendMessageEmbeds(EmbedFactory.highlightRepost(message, isGold)).queue();
+            event.getGuild().getTextChannelById(highlightChannelId).sendMessageEmbeds(EmbedFactoryOld.highlightRepost(message, isGold)).queue();
         });
 
     }

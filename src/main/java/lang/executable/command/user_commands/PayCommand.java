@@ -1,8 +1,6 @@
 package lang.executable.command.user_commands;
 
-import io.messenger.EmbedFactory;
-import lang.Server;
-import lang.User;
+import io.messenger.EmbedFactoryOld;
 import lang.executable.command.Command;
 import lang.executable.command.CommandProperties;
 import lang.executable.Permissions;
@@ -47,15 +45,10 @@ public class PayCommand extends UserCommand {
             user.setBalance(user.getBalance() - amount);
             mentionedUser.setBalance(mentionedUser.getBalance() + amount);
 
-            event.replyEmbeds(EmbedFactory.embedPayMessage(event.getUser(), amount, event.getJDA().retrieveUserById(mentionedUser.getUserId()).complete().getAsMention())).queue();
+            event.replyEmbeds(EmbedFactoryOld.embedPayMessage(event.getUser(), amount, event.getJDA().retrieveUserById(mentionedUser.getUserId()).complete().getAsMention())).queue();
         } else {
-            event.replyEmbeds(EmbedFactory.embedNotEnoughCash()).queue();
+            event.replyEmbeds(EmbedFactoryOld.embedNotEnoughCash()).queue();
         }
         return true;
-    }
-
-    @Override
-    public void reply() {
-
     }
 }

@@ -1,6 +1,6 @@
 package lang.executable.item.items.functional_items;
 
-import io.messenger.EmbedFactory;
+import io.messenger.EmbedFactoryOld;
 import lang.executable.item.Item;
 import lang.executable.item.ItemProperties;
 import lang.executable.sessions.Session;
@@ -49,7 +49,7 @@ public class Ring extends Item {
 
             String description = "Hinweis 279";
 
-            event.replyEmbeds(EmbedFactory.embedItemUsageError(description)).queue();
+            event.replyEmbeds(EmbedFactoryOld.embedItemUsageError(description)).queue();
 
             return false;
         }
@@ -62,11 +62,11 @@ public class Ring extends Item {
         lang.User user2 = server.getUsers().get(proposedUser.getIdLong());
 
         if(user1.getMarriedUserId() != 0 || user2.getMarriedUserId() != 0) {
-            event.replyEmbeds(EmbedFactory.embedProposeError()).queue();
+            event.replyEmbeds(EmbedFactoryOld.embedProposeError()).queue();
             return false;
         }
 
-        event.replyEmbeds(EmbedFactory.embedProposeMessage(proposer, proposedUser, proposeMessage))
+        event.replyEmbeds(EmbedFactoryOld.embedProposeMessage(proposer, proposedUser, proposeMessage))
                 .setContent(proposedUser.getAsMention())
                 .addActionRow(
                         Button.success("Hinweis 280" + proposer.getIdLong(), "Annehmen"),
@@ -78,9 +78,6 @@ public class Ring extends Item {
 
         return true;
     }
-
-    @Override
-    public void reply() {}
 
     @Override
     public boolean state_0() {
@@ -102,7 +99,7 @@ public class Ring extends Item {
             User proposedUser = newEvent.getUser();
             User proposer = newEvent.getGuild().getJDA().getUserById(buttonId.split(" ")[1]);
 
-            newEvent.editMessageEmbeds(EmbedFactory.embedProposeSuccess(proposer, proposedUser, marriageDate))
+            newEvent.editMessageEmbeds(EmbedFactoryOld.embedProposeSuccess(proposer, proposedUser, marriageDate))
                     .setActionRow(
                             Button.success("y", "option_282").asDisabled(),
                             Button.danger("n", "Ablehnen").asDisabled())
@@ -110,7 +107,7 @@ public class Ring extends Item {
 
         } else {
 
-            newEvent.editMessageEmbeds(EmbedFactory.embedProposeFail(newEvent.getUser()))
+            newEvent.editMessageEmbeds(EmbedFactoryOld.embedProposeFail(newEvent.getUser()))
                     .setActionRow(
                             Button.success("y", "option_282").asDisabled(),
                             Button.danger("n", "Abgelehnt").asDisabled())

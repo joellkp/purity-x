@@ -75,7 +75,6 @@ public class ItemHandler {
             Item item = itemMap.get(itemName).newInstance(event);
 
             if(item.isEligible() && item.use()) {
-                item.reply();
                 user.removeItemFromInventory(item, 1);
             }
         } else {

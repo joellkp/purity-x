@@ -1,6 +1,6 @@
 package lang.executable.command.clan_commands;
 
-import io.messenger.EmbedFactory;
+import io.messenger.EmbedFactoryOld;
 import lang.User;
 import lang.executable.Permissions;
 import lang.executable.command.Command;
@@ -53,12 +53,7 @@ public class ClanKickCommand extends ClanCommand {
             event.getGuild().removeRoleFromMember(mentionedUserId, role).complete();
         }
 
-        event.replyEmbeds(EmbedFactory.dummy("Hinweis 199")).queue();
+        event.replyEmbeds(EmbedFactoryOld.dummy("Hinweis 199")).queue();
         return true;
-    }
-
-    @Override
-    public void reply() {
-
     }
 }

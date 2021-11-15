@@ -1,6 +1,6 @@
 package lang.executable.command.clan_commands;
 
-import io.messenger.EmbedFactory;
+import io.messenger.EmbedFactoryOld;
 import lang.executable.Permissions;
 import lang.executable.command.Command;
 import lang.executable.command.CommandProperties;
@@ -41,13 +41,8 @@ public class ClanInfoCommand extends ClanCommand {
                 memberList.append("\n" + event.getGuild().retrieveMemberById(entry.getKey()).complete().getAsMention() + " - `" + entry.getValue().name() + "`");
             }
         }
-        event.replyEmbeds(EmbedFactory.dummy("Hinweis 180" + clan.getName() + "Hinweis 181" + clan.getClanXpAmount() + "value_182" + memberList + "Hinweis 183" + clan.getTag() + "Hinweis 184" + clan.getCurrentClanJob().getName())).queue();
+        event.replyEmbeds(EmbedFactoryOld.dummy("Hinweis 180" + clan.getName() + "Hinweis 181" + clan.getClanXpAmount() + "value_182" + memberList + "Hinweis 183" + clan.getTag() + "Hinweis 184" + clan.getCurrentClanJob().getName())).queue();
 
         return true;
-    }
-
-    @Override
-    public void reply() {
-
     }
 }

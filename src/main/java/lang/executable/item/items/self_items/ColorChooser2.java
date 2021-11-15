@@ -1,8 +1,7 @@
 package lang.executable.item.items.self_items;
 
 import constants.ConstantsColorRoles;
-import io.messenger.EmbedFactory;
-import lang.Server;
+import io.messenger.EmbedFactoryOld;
 import lang.executable.item.Item;
 import lang.executable.item.ItemProperties;
 import lang.executable.sessions.Session;
@@ -56,7 +55,7 @@ public class ColorChooser2 extends Item {
         List<Long> roleList = event.getMember().getRoles().stream().map(Role::getIdLong).collect(Collectors.toList());
         Map<String, Long> roleMap = server.getRoleColorMap();
 
-        event.replyEmbeds(EmbedFactory.embedColorChooser(event.getUser().getName(), 2))
+        event.replyEmbeds(EmbedFactoryOld.embedColorChooser(event.getUser().getName(), 2))
                 .addActionRows(
                         ActionRow.of(
                                 Button.secondary(
@@ -92,11 +91,6 @@ public class ColorChooser2 extends Item {
     }
 
     @Override
-    public void reply() {
-
-    }
-
-    @Override
     public boolean state_0() {
 
         ButtonClickEvent newEvent = (ButtonClickEvent) session.getNewEvent();
@@ -124,8 +118,9 @@ public class ColorChooser2 extends Item {
             }
 
             newEvent.getGuild().addRoleToMember(newEvent.getUser().getIdLong(), roleAdd).complete();
+            user.setPreviousColorRoleId(0);
 
-            newEvent.editMessageEmbeds(EmbedFactory.embedColorChooserSuccess(newEvent.getUser().getName(), emojiImageUrl, role.getColor(), 2))
+            newEvent.editMessageEmbeds(EmbedFactoryOld.embedColorChooserSuccess(newEvent.getUser().getName(), emojiImageUrl, role.getColor(), 2))
                     .setActionRows(
                             ActionRow.of(
                                     Button.success("Hinweis 286" + color, "Färben").asDisabled(),
@@ -138,7 +133,7 @@ public class ColorChooser2 extends Item {
 
             String title = "Hinweis 289" + newEvent.getUser().getName();
 
-            newEvent.editMessageEmbeds(EmbedFactory.embedMessageCancel(title)).queue();
+            newEvent.editMessageEmbeds(EmbedFactoryOld.embedMessageCancel(title)).queue();
             return true;
 
         } else {
@@ -146,7 +141,7 @@ public class ColorChooser2 extends Item {
             ConstantsColorRoles color = ConstantsColorRoles.findRoleWithString(buttonId);
             String emojiImageUrl = newEvent.getJDA().getEmoteById(color.getEmoteId()).getImageUrl();
 
-            newEvent.editMessageEmbeds(EmbedFactory.embedColorChooserState_0(newEvent.getUser().getName(), emojiImageUrl, 2))
+            newEvent.editMessageEmbeds(EmbedFactoryOld.embedColorChooserState_0(newEvent.getUser().getName(), emojiImageUrl, 2))
                     .setActionRows(
                             newEvent.getMessage().getActionRows().get(0),
                             newEvent.getMessage().getActionRows().get(1),

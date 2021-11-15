@@ -1,6 +1,6 @@
 package lang.executable.command.clan_commands;
 
-import io.messenger.EmbedFactory;
+import io.messenger.EmbedFactoryOld;
 import lang.User;
 import lang.executable.Permissions;
 import lang.executable.command.Command;
@@ -37,7 +37,7 @@ public class ClanDeleteCommand extends ClanCommand{
 
     @Override
     public boolean use() {
-        event.replyEmbeds(EmbedFactory.dummy("Hinweis 173"))
+        event.replyEmbeds(EmbedFactoryOld.dummy("Hinweis 173"))
                 .addActionRow(
                         Button.danger("y", "Löschen"),
                         Button.success("n", "Abbrechen"))
@@ -46,11 +46,6 @@ public class ClanDeleteCommand extends ClanCommand{
                     session = new Session(user.getUserId(), event, this, interactionId, null, SessionResponseType.BUTTON);
                 });
         return true;
-
-    }
-
-    @Override
-    public void reply() {
 
     }
 
@@ -75,9 +70,9 @@ public class ClanDeleteCommand extends ClanCommand{
             if(clan.getTag() != null) {
                 server.getClanTagMap().remove(clan.getTag());
             }
-            embed = event.editMessageEmbeds(EmbedFactory.dummy("Hinweis 174"));
+            embed = event.editMessageEmbeds(EmbedFactoryOld.dummy("Hinweis 174"));
         } else {
-            embed = event.editMessageEmbeds(EmbedFactory.dummy("Hinweis 175"));
+            embed = event.editMessageEmbeds(EmbedFactoryOld.dummy("Hinweis 175"));
         }
 
         embed.setActionRow(

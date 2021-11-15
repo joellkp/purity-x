@@ -1,6 +1,6 @@
 package lang.executable.command.moderation_commands;
 
-import io.messenger.EmbedFactory;
+import io.messenger.EmbedFactoryOld;
 import lang.executable.command.Command;
 import lang.executable.command.CommandProperties;
 import lang.executable.Permissions;
@@ -57,7 +57,7 @@ public class BanCommand extends ModerationCommand {
         String expireDate = duration == null ? "permanent" : "Hinweis 211" + Util.properDate(OffsetDateTime.now().plus(duration));
 
         banUser.openPrivateChannel().queue(channel -> {
-            channel.sendMessageEmbeds(EmbedFactory.dummy("Hinweis 212" + expireDate + "Hinweis 213" + reason + "**" )).queue();
+            channel.sendMessageEmbeds(EmbedFactoryOld.dummy("Hinweis 212" + expireDate + "Hinweis 213" + reason + "**" )).queue();
         });
         try {
             TimeUnit.MILLISECONDS.sleep(200);
@@ -72,9 +72,4 @@ public class BanCommand extends ModerationCommand {
         event.reply("Hinweis 162" + banUser.getName() + " " + expireDate + "Hinweis 213" + reason).queue();
         return true;
     }
-
-    @Override
-    public void reply() {
-    }
-
 }

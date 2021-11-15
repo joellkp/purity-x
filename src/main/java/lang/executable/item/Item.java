@@ -28,8 +28,7 @@ public abstract class Item extends Executable implements ItemFactory {
     protected transient User user;
     private int amount = 1;
 
-    public Item() {
-    }
+    public Item() {}
 
     public Item(SlashCommandEvent event) {
         super();
@@ -37,12 +36,6 @@ public abstract class Item extends Executable implements ItemFactory {
         this.server = Server.servers.get(event.getGuild().getIdLong());
         this.user = server.getUsers().get(event.getUser().getIdLong());
     }
-
-    public abstract boolean isEligible();
-
-    public abstract boolean use();
-
-    public abstract void reply();
 
     public void sell(User user, int amount, double money) {
         user.removeItemFromInventory(this, amount);

@@ -62,8 +62,4 @@ public class MuteCommand extends ModerationCommand {
 
         return true;
     }
-
-    @Override
-    public void reply() {}
-
 }

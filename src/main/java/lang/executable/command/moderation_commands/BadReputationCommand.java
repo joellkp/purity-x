@@ -66,9 +66,4 @@ public class BadReputationCommand extends ModerationCommand {
         event.reply("Hinweis 209" + user.getBadReputationLevel() + "Hinweis 210" + Util.properDate(mentionedUser.getCooldown(CooldownType.BAD_REP).getExpireTime())).queue();
         return true;
     }
-
-    @Override
-    public void reply() {}
-
-
 }

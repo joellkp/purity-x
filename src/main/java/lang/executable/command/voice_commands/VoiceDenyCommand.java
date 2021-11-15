@@ -68,9 +68,4 @@ public class VoiceDenyCommand extends VoiceCommand {
         }
         return true;
     }
-
-    @Override
-    public void reply() {
-
-    }
 }

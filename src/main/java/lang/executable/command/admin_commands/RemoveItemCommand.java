@@ -52,9 +52,4 @@ public class RemoveItemCommand extends AdminCommand {
 
         return true;
     }
-
-    @Override
-    public void reply() {
-
-    }
 }

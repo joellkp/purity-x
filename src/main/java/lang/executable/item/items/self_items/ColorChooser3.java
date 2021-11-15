@@ -1,9 +1,7 @@
 package lang.executable.item.items.self_items;
 
 import constants.Constants;
-import io.messenger.EmbedFactory;
-import lang.Server;
-import lang.User;
+import io.messenger.EmbedFactoryOld;
 import lang.executable.item.Item;
 import lang.executable.item.ItemProperties;
 import lang.executable.sessions.Session;
@@ -54,18 +52,13 @@ public class ColorChooser3 extends Item {
 
     @Override
     public boolean use() {
-        event.replyEmbeds(EmbedFactory.embedColorChooser3(event.getUser().getName()))
+        event.replyEmbeds(EmbedFactoryOld.embedColorChooser3(event.getUser().getName()))
                 .queue((reply) -> {
                     long interactionId = reply.getInteraction().getIdLong();
                     long channelId = event.getTextChannel().getIdLong();
                     session = new Session(user.getUserId(), event, this, interactionId, channelId, SessionResponseType.MESSAGE);
                 });
         return false;
-    }
-
-    @Override
-    public void reply() {
-
     }
 
     @Override
@@ -79,7 +72,7 @@ public class ColorChooser3 extends Item {
                 content = content.substring(0, 7);
                 Color color = Color.decode(content);
 
-                newEvent.getMessage().replyEmbeds(EmbedFactory.embedColorChooser3State_0(newEvent.getAuthor().getName(), color))
+                newEvent.getMessage().replyEmbeds(EmbedFactoryOld.embedColorChooser3State_0(newEvent.getAuthor().getName(), color))
                         .setActionRows(
                                 ActionRow.of(
                                         Button.success("Hinweis 286" + content, "Färben").asEnabled(),
@@ -91,10 +84,10 @@ public class ColorChooser3 extends Item {
 
 
             } catch (Exception e) {
-                newEvent.getMessage().replyEmbeds(EmbedFactory.embedNoHexcode()).queue();
+                newEvent.getMessage().replyEmbeds(EmbedFactoryOld.embedNoHexcode()).queue();
             }
         } else {
-            newEvent.getMessage().replyEmbeds(EmbedFactory.embedNoHexcode()).queue();
+            newEvent.getMessage().replyEmbeds(EmbedFactoryOld.embedNoHexcode()).queue();
         }
         return false;
     }
@@ -123,13 +116,14 @@ public class ColorChooser3 extends Item {
                 server.getRoleColorMap().remove("custom " + user.getUserId());
                 roleRemove.delete().complete();
             } else if(roleRemove != null){
+                user.setPreviousColorRoleId(roleRemove.getIdLong());
                 newEvent.getGuild().removeRoleFromMember(user.getUserId(), roleRemove).complete();
             }
 
             server.getRoleColorMap().put("custom " + user.getUserId(), role.getIdLong());
             newEvent.getGuild().addRoleToMember(user.getUserId(), role).complete();
 
-            newEvent.editMessageEmbeds(EmbedFactory.embedColorChooserSuccess(newEvent.getUser().getName(), "https://example.invalid/resource/290", color, 3))
+            newEvent.editMessageEmbeds(EmbedFactoryOld.embedColorChooserSuccess(newEvent.getUser().getName(), "https://example.invalid/resource/290", color, 3))
                     .setActionRows(
                             ActionRow.of(
                                     Button.success("Hinweis 286" + color, "Färben").asDisabled(),

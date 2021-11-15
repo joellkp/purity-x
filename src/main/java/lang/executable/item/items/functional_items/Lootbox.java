@@ -1,6 +1,6 @@
 package lang.executable.item.items.functional_items;
 
-import io.messenger.EmbedFactory;
+import io.messenger.EmbedFactoryOld;
 import lang.executable.item.Item;
 import lang.executable.item.ItemFactory;
 import lang.executable.item.ItemProperties;
@@ -85,14 +85,9 @@ public class Lootbox extends Item {
         Item item = drawRandomItem();
         user.addItemToInventory(item, 1);
 
-        event.replyEmbeds(EmbedFactory.embedLootboxItem(mention, item)).queue();
+        event.replyEmbeds(EmbedFactoryOld.embedLootboxItem(mention, item)).queue();
 
         return true;
-    }
-
-    @Override
-    public void reply() {
-
     }
 
     public static Item drawRandomItem() {

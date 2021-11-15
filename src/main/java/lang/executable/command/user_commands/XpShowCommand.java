@@ -1,6 +1,6 @@
 package lang.executable.command.user_commands;
 
-import io.messenger.EmbedFactory;
+import io.messenger.EmbedFactoryOld;
 import lang.Server;
 import lang.User;
 import lang.executable.command.Command;
@@ -49,13 +49,8 @@ public class XpShowCommand extends Command {
             user = server.getUsers().get(event.getOptionsByName("user").get(0).getAsLong());
             mention = event.getOptionsByName("user").get(0).getAsUser().getAsMention();
         }
-        event.replyEmbeds(EmbedFactory.embedDisplayUserXp(event.getUser(), user, mention))
+        event.replyEmbeds(EmbedFactoryOld.embedDisplayUserXp(event.getUser(), user, mention))
             .queue();
         return true;
-    }
-
-    @Override
-    public void reply() {
-
     }
 }

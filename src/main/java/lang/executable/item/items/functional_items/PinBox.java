@@ -51,9 +51,4 @@ public class PinBox extends Item {
 
         return true;
     }
-
-    @Override
-    public void reply() {
-
-    }
 }

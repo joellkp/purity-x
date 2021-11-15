@@ -52,9 +52,4 @@ public class RemoveMoneyCommand extends AdminCommand {
         return true;
 
     }
-
-    @Override
-    public void reply() {
-
-    }
 }

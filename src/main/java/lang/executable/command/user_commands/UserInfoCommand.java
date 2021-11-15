@@ -39,10 +39,5 @@ public class UserInfoCommand extends UserCommand{
         return true;
     }
 
-    @Override
-    public void reply() {
-
-    }
-
 
 }

@@ -1,6 +1,6 @@
 package lang.executable.command.clan_commands;
 
-import io.messenger.EmbedFactory;
+import io.messenger.EmbedFactoryOld;
 import lang.clans.ClanRoles;
 import lang.executable.Permissions;
 import lang.executable.command.Command;
@@ -43,13 +43,8 @@ public class ClanPromoteCommand extends ClanCommand {
     @Override
     public boolean use() {
         clan.getClanMemberMap().put(mentionedUserId, ClanRoles.MOD);
-        event.replyEmbeds(EmbedFactory.dummy("Hinweis 205")).queue();
+        event.replyEmbeds(EmbedFactoryOld.dummy("Hinweis 205")).queue();
 
         return true;
-    }
-
-    @Override
-    public void reply() {
-
     }
 }

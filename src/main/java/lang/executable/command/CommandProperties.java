@@ -11,7 +11,9 @@ public @interface CommandProperties {
 
     String[] names();
     Permissions[] permissions() default Permissions.USER;
-    String description() default "";
+    String description() default "Keine Beschreibung gesetzt";
+    String help() default "Keine Hilfenachricht gesetzt";
+    String embed() default "%s";
     OptionType[] optionType() default {};
     String[] optionName() default "";
     String[] optionDesc() default "";

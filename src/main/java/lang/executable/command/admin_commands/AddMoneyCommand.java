@@ -45,9 +45,4 @@ public class AddMoneyCommand extends AdminCommand {
         event.reply("Hinweis 153" + (new BigDecimal(amount).toPlainString()) + "** " + ConstantsEmbed.CURRENCY_NAME + "Hinweis 152" + event.getOptionsByName("user").get(0).getAsUser().getAsMention() + ".").queue();
         return true;
     }
-
-    @Override
-    public void reply() {
-
-    }
 }

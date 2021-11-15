@@ -1,6 +1,6 @@
 package lang.executable.command.clan_commands;
 
-import io.messenger.EmbedFactory;
+import io.messenger.EmbedFactoryOld;
 import lang.clans.ClanRoles;
 import lang.executable.Permissions;
 import lang.executable.command.Command;
@@ -43,12 +43,7 @@ public class ClanDemoteCommand extends ClanCommand {
     @Override
     public boolean use() {
         clan.getClanMemberMap().put(mentionedUserId, ClanRoles.USER);
-        event.replyEmbeds(EmbedFactory.dummy("Hinweis 177")).queue();
+        event.replyEmbeds(EmbedFactoryOld.dummy("Hinweis 177")).queue();
         return true;
-    }
-
-    @Override
-    public void reply() {
-
     }
 }

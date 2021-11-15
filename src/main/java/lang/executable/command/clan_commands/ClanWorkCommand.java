@@ -1,6 +1,6 @@
 package lang.executable.command.clan_commands;
 
-import io.messenger.EmbedFactory;
+import io.messenger.EmbedFactoryOld;
 import lang.executable.Permissions;
 import lang.executable.command.Command;
 import lang.executable.command.CommandProperties;
@@ -45,12 +45,7 @@ public class ClanWorkCommand extends ClanCommand {
     public boolean use() {
         clan.getCurrentClanJobEnd().reduce(Duration.ofMinutes(15));
         user.getCooldowns().put(CooldownType.CLAN_WORK, new Cooldown(CooldownType.CLAN_WORK));
-        event.replyEmbeds(EmbedFactory.dummy("Hinweis 207" + clan.getCurrentClanJobEnd().getExpireTime().format(DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm:ss")))).queue();
+        event.replyEmbeds(EmbedFactoryOld.dummy("Hinweis 207" + clan.getCurrentClanJobEnd().getExpireTime().format(DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm:ss")))).queue();
         return true;
-    }
-
-    @Override
-    public void reply() {
-
     }
 }

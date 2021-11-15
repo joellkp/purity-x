@@ -50,9 +50,4 @@ public class AddItemCommand extends AdminCommand {
         }
         return true;
     }
-
-    @Override
-    public void reply() {
-
-    }
 }

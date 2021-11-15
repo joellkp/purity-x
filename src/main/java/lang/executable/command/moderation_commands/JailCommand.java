@@ -1,6 +1,6 @@
 package lang.executable.command.moderation_commands;
 
-import io.messenger.EmbedFactory;
+import io.messenger.EmbedFactoryOld;
 import lang.executable.Permissions;
 import lang.executable.command.Command;
 import lang.executable.command.CommandProperties;
@@ -46,20 +46,17 @@ public class JailCommand extends ModerationCommand {
         Role jailRole = event.getGuild().getRoleById(server.getJailRoleId());
         if(event.getGuild().getMember(jailUser).getRoles().contains(jailRole)) {
             jailUser.openPrivateChannel().queue(channel -> {
-                channel.sendMessageEmbeds(EmbedFactory.dummy("Hinweis 215" + reason + "**" )).queue();
+                channel.sendMessageEmbeds(EmbedFactoryOld.dummy("Hinweis 215" + reason + "**" )).queue();
             });
             event.getGuild().removeRoleFromMember(jailUser.getIdLong(), jailRole).queue();
             event.reply("Hinweis 216").queue();
         } else {
             jailUser.openPrivateChannel().queue(channel -> {
-                channel.sendMessageEmbeds(EmbedFactory.dummy("Hinweis 217" + reason + "**" )).queue();
+                channel.sendMessageEmbeds(EmbedFactoryOld.dummy("Hinweis 217" + reason + "**" )).queue();
             });
             event.getGuild().addRoleToMember(jailUser.getIdLong(), jailRole).queue();
             event.reply("Hinweis 218").queue();
         }
         return true;
     }
-
-    @Override
-    public void reply() {}
 }

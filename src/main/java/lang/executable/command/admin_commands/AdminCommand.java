@@ -10,10 +10,4 @@ public abstract class AdminCommand extends Command {
     public AdminCommand(SlashCommandEvent event) {
         super(event);
     }
-
-    public abstract boolean use();
-
-    public abstract boolean isEligible();
-
-    public abstract void reply();
 }

@@ -1,9 +1,7 @@
 package lang.executable.item.items.clan_items;
 
 import constants.Constants;
-import io.messenger.EmbedFactory;
-import lang.Server;
-import lang.User;
+import io.messenger.EmbedFactoryOld;
 import lang.clans.Clan;
 import lang.executable.item.Item;
 import lang.executable.item.ItemProperties;
@@ -57,7 +55,7 @@ public class ClanFounder extends Item {
                 if(user.getClans().size() <= 2) {
                     if(!event.getOptionsByName("text").isEmpty()) {
                         String name = event.getOptionsByName("text").get(0).getAsString();
-                        event.replyEmbeds(EmbedFactory.embedClanFounderMessage(name, event.getUser(), UserUtil.getTotalXpAmount(user))).addActionRow(
+                        event.replyEmbeds(EmbedFactoryOld.embedClanFounderMessage(name, event.getUser(), UserUtil.getTotalXpAmount(user))).addActionRow(
                                         Button.success("Hinweis 258" + name, "Bestätigen"),
                                         Button.danger("Hinweis 259" + name, "Abbrechen"))
                                 .queue((reply) -> {
@@ -66,34 +64,29 @@ public class ClanFounder extends Item {
                                     session.setState(SessionState.STATE_1);
                                 });
                     } else {
-                        event.replyEmbeds(EmbedFactory.embedClanFounderName(event.getUser(), UserUtil.getTotalXpAmount(user)))
+                        event.replyEmbeds(EmbedFactoryOld.embedClanFounderName(event.getUser(), UserUtil.getTotalXpAmount(user)))
                                 .setContent(event.getUser().getAsMention())
                                 .queue((reply) -> {
                                     session = new Session(user.getUserId(), event, this, null, event.getTextChannel().getIdLong(), SessionResponseType.MESSAGE);
                                 });
                     }
                 } else {
-                    event.replyEmbeds(EmbedFactory.embedTooManyClans()).queue();
+                    event.replyEmbeds(EmbedFactoryOld.embedTooManyClans()).queue();
                 }
             } else {
-                event.replyEmbeds(EmbedFactory.embedAlreadyOwnClanError()).queue();
+                event.replyEmbeds(EmbedFactoryOld.embedAlreadyOwnClanError()).queue();
             }
         } else {
-            event.replyEmbeds(EmbedFactory.embedRequiredLevelError(Constants.REQUIRED_LEVEL_FOR_CLAN)).queue();
+            event.replyEmbeds(EmbedFactoryOld.embedRequiredLevelError(Constants.REQUIRED_LEVEL_FOR_CLAN)).queue();
         }
         return false;
-    }
-
-    @Override
-    public void reply() {
-
     }
 
     @Override
     public boolean state_0() {
         MessageReceivedEvent newEvent = (MessageReceivedEvent) session.getNewEvent();
         String name = newEvent.getMessage().getContentRaw();
-        newEvent.getMessage().replyEmbeds(EmbedFactory.embedClanFounderMessage(name, newEvent.getAuthor(), UserUtil.getTotalXpAmount(user))).setActionRows(
+        newEvent.getMessage().replyEmbeds(EmbedFactoryOld.embedClanFounderMessage(name, newEvent.getAuthor(), UserUtil.getTotalXpAmount(user))).setActionRows(
                 ActionRow.of(
                         Button.success("Hinweis 258" + name, "Bestätigen"),
                         Button.danger("Hinweis 259" + name, "Abbrechen")))
@@ -115,7 +108,7 @@ public class ClanFounder extends Item {
             server.getClanIdMap().put(user.getUserId(), clan);
             user.getClans().add(clan);
 
-            newEvent.editMessageEmbeds(EmbedFactory.embedClanFounderSuccess(name, newEvent.getUser(), UserUtil.getTotalXpAmount(user)))
+            newEvent.editMessageEmbeds(EmbedFactoryOld.embedClanFounderSuccess(name, newEvent.getUser(), UserUtil.getTotalXpAmount(user)))
                     .setActionRows(
                             ActionRow.of(
                                     Button.success("y", "Bestätigen").asDisabled(),
@@ -128,7 +121,7 @@ public class ClanFounder extends Item {
         } else {
 
             String title = "Hinweis 92" + newEvent.getUser().getName();
-            newEvent.editMessageEmbeds(EmbedFactory.embedMessageCancel(newEvent.getUser().getAvatarUrl(), title))
+            newEvent.editMessageEmbeds(EmbedFactoryOld.embedMessageCancel(newEvent.getUser().getAvatarUrl(), title))
                     .setActionRows(
                             ActionRow.of(
                                     Button.success("y", "Bestätigen").asDisabled(),

@@ -1,6 +1,6 @@
 package lang.executable.command.clan_commands;
 
-import io.messenger.EmbedFactory;
+import io.messenger.EmbedFactoryOld;
 import lang.clans.ClanJobs;
 import lang.clans.ClanRoles;
 import lang.executable.Permissions;
@@ -57,7 +57,7 @@ public class ClanJobCommand extends ClanCommand{
     public boolean use() {
         selectedOption = clan.getCurrentClanJob() != ClanJobs.DEFAULT ? clan.getCurrentClanJob() : null;
         if(selectedOption != null) {
-            ReplyAction replyAction = event.replyEmbeds(EmbedFactory.dummy("Hinweis 187" + clan.getName() + "Hinweis 188" + clan.getCurrentClanJob().getName() + "Hinweis 189" + clan.getCurrentClanJobEnd().getExpireTime().format(DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm:ss"))))
+            ReplyAction replyAction = event.replyEmbeds(EmbedFactoryOld.dummy("Hinweis 187" + clan.getName() + "Hinweis 188" + clan.getCurrentClanJob().getName() + "Hinweis 189" + clan.getCurrentClanJobEnd().getExpireTime().format(DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm:ss"))))
                     .addActionRow(selectionMenuBuilder());
             if(clan.getClanMemberMap().get(user.getUserId()).equals(ClanRoles.USER)) {
                 replyAction.queue((reply) -> {
@@ -73,18 +73,13 @@ public class ClanJobCommand extends ClanCommand{
                 });
             }
         } else {
-            event.replyEmbeds(EmbedFactory.dummy("Hinweis 187" + clan.getName())).addActionRow(selectionMenuBuilder())
+            event.replyEmbeds(EmbedFactoryOld.dummy("Hinweis 187" + clan.getName())).addActionRow(selectionMenuBuilder())
                     .queue((reply) -> {
                         long interactionId = reply.getInteraction().getIdLong();
                         session = new Session(event.getUser().getIdLong(), event, this, interactionId, null, SessionResponseType.SELECTION);
                     });
         }
         return true;
-    }
-
-    @Override
-    public void reply() {
-
     }
 
     @Override
@@ -102,7 +97,7 @@ public class ClanJobCommand extends ClanCommand{
         selectedOption = ClanJobs.valueOf(label);
 
         if(!selectedOption.equals(ClanJobs.DEFAULT) && !selectedOption.equals(clan.getCurrentClanJob()) && clan.getClanJobSelectCooldown() == null && !clan.getClanMemberMap().get(user.getUserId()).equals(ClanRoles.USER)) {
-            event.editMessageEmbeds(EmbedFactory.dummy("Hinweis 190" + selectedOption.getName() + "Hinweis 191" + selectedOption.getDescription()))
+            event.editMessageEmbeds(EmbedFactoryOld.dummy("Hinweis 190" + selectedOption.getName() + "Hinweis 191" + selectedOption.getDescription()))
                     .setActionRows(
                             ActionRow.of(selectionMenuBuilder()),
                             ActionRow.of(
@@ -111,19 +106,19 @@ public class ClanJobCommand extends ClanCommand{
                         session.update(SessionState.DEFAULT, null, null, SessionResponseType.BUTTON, SessionResponseType.SELECTION);
                     });
         } else if(!selectedOption.equals(ClanJobs.DEFAULT) && clan.getCurrentClanJob().equals(selectedOption) && !clan.getClanMemberMap().get(user.getUserId()).equals(ClanRoles.USER)) {
-            event.editMessageEmbeds(EmbedFactory.dummy("Hinweis 192" + selectedOption.getName() + "Hinweis 193" + clan.getCurrentClanJobEnd().getExpireTime().format(DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm:ss"))))
+            event.editMessageEmbeds(EmbedFactoryOld.dummy("Hinweis 192" + selectedOption.getName() + "Hinweis 193" + clan.getCurrentClanJobEnd().getExpireTime().format(DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm:ss"))))
                     .setActionRows(
                             ActionRow.of(selectionMenuBuilder()),
                             ActionRow.of(
                                     Button.danger("x", "Aktuellen Job abbrechen")))
                     .queue();
         } else if(!selectedOption.equals(ClanJobs.DEFAULT)) {
-            event.editMessageEmbeds(EmbedFactory.dummy("Hinweis 190" + selectedOption.getName() + "Hinweis 191" + selectedOption.getDescription()))
+            event.editMessageEmbeds(EmbedFactoryOld.dummy("Hinweis 190" + selectedOption.getName() + "Hinweis 191" + selectedOption.getDescription()))
                     .setActionRows(
                             ActionRow.of(selectionMenuBuilder()))
                     .queue();
         } else {
-            event.editMessageEmbeds(EmbedFactory.dummy("Hinweis 194"))
+            event.editMessageEmbeds(EmbedFactoryOld.dummy("Hinweis 194"))
                     .setActionRows(
                             ActionRow.of(selectionMenuBuilder())
                     ).queue();
@@ -138,7 +133,7 @@ public class ClanJobCommand extends ClanCommand{
 
             clan.setCurrentClanJob(ClanJobs.DEFAULT);
             clan.setCurrentClanJobEnd(null);
-            event.editMessageEmbeds(EmbedFactory.dummy("Hinweis 195"))
+            event.editMessageEmbeds(EmbedFactoryOld.dummy("Hinweis 195"))
                     .setActionRows(
                             ActionRow.of(selectionMenuBuilder()),
                             ActionRow.of(
@@ -151,7 +146,7 @@ public class ClanJobCommand extends ClanCommand{
             clan.setCurrentClanJobEnd(new Cooldown(CooldownType.CLAN_JOB, Duration.ofMinutes(selectedOption.getDuration())));
             clan.setClanJobSelectCooldown(new Cooldown(CooldownType.CLAN_JOB_SELECT));
 
-            response = EmbedFactory.dummy("Hinweis 196" + selectedOption.getName() + "Hinweis 197"
+            response = EmbedFactoryOld.dummy("Hinweis 196" + selectedOption.getName() + "Hinweis 197"
                     + clan.getCurrentClanJobEnd().getExpireTime().format(DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm:ss")));
         }
         event.editMessageEmbeds(response)

@@ -1,6 +1,6 @@
 package lang.executable.command.user_commands;
 
-import io.messenger.EmbedFactory;
+import io.messenger.EmbedFactoryOld;
 import lang.Server;
 import lang.executable.Permissions;
 import lang.executable.command.Command;
@@ -43,7 +43,7 @@ public class DivorceCommand extends UserCommand {
 
         if(user.getMarriedUserId() == 0) {
 
-            event.replyEmbeds(EmbedFactory.embedDivorceError()).queue();
+            event.replyEmbeds(EmbedFactoryOld.embedDivorceError()).queue();
 
             return true;
         }
@@ -51,7 +51,7 @@ public class DivorceCommand extends UserCommand {
         User userD = event.getUser();
         User marriedUser = event.getJDA().retrieveUserById(user.getMarriedUserId()).complete();
 
-        event.replyEmbeds(EmbedFactory.embedDivorceMessage(userD, marriedUser))
+        event.replyEmbeds(EmbedFactoryOld.embedDivorceMessage(userD, marriedUser))
                 .addActionRow(
                         Button.success("yes", "Bestätigen"),
                         Button.danger("no", "Abbrechen"))
@@ -61,11 +61,6 @@ public class DivorceCommand extends UserCommand {
                 });
 
         return true;
-    }
-
-    @Override
-    public void reply() {
-
     }
 
     @Override
@@ -84,7 +79,7 @@ public class DivorceCommand extends UserCommand {
             divorce.setMarriedUserId(0);
             divorce.setMarriageDate(null);
 
-            newEvent.editMessageEmbeds(EmbedFactory.embedDivorceSuccess(newEvent.getUser().getName()))
+            newEvent.editMessageEmbeds(EmbedFactoryOld.embedDivorceSuccess(newEvent.getUser().getName()))
                     .setActionRow(
                             Button.success("yes", "Bestätigen").asDisabled(),
                             Button.danger("no", "Abbrechen").asDisabled())
@@ -94,7 +89,7 @@ public class DivorceCommand extends UserCommand {
 
             String title = "Hinweis 66" + newEvent.getUser().getName();
 
-            newEvent.editMessageEmbeds(EmbedFactory.embedMessageCancel(title))
+            newEvent.editMessageEmbeds(EmbedFactoryOld.embedMessageCancel(title))
                     .setActionRow(
                             Button.success("yes", "Bestätigen").asDisabled(),
                             Button.danger("no", "Abbrechen").asDisabled())

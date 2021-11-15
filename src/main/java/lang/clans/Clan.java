@@ -6,6 +6,9 @@ import com.google.gson.stream.JsonWriter;
 import lang.User;
 import lang.executable.cooldown.Cooldown;
 import lang.executable.cooldown.CooldownType;
+import lang.executable.item.items.valuable_items.Jewelry;
+import lang.executable.item.items.valuable_items.Junk;
+import lang.executable.item.items.valuable_items.Metal;
 import util.UserUtil;
 
 import java.io.IOException;
@@ -45,6 +48,19 @@ public class Clan {
             } else {
                 clanXpAmount += UserUtil.getTotalXpAmount(user);
             }
+        }
+    }
+
+    public void checkJobStatus(Map<Long, User> users) {
+        if(currentClanJobEnd != null && currentClanJobEnd.expired()) {
+            for(Long id : clanMemberMap.keySet()) {
+                User user = users.get(id);
+                user.setBalance(user.getBalance() + currentClanJob.getMoneyAmount());
+                user.addItemToInventory(new Junk(), currentClanJob.getJunkAmount());
+                user.addItemToInventory(new Metal(), currentClanJob.getMetalAmount());
+                user.addItemToInventory(new Jewelry(), currentClanJob.getJewelryAmount());
+            }
+            currentClanJob = ClanJobs.DEFAULT;
         }
     }
 

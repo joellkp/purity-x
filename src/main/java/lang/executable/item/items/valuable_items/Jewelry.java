@@ -39,7 +39,4 @@ public class Jewelry extends Item {
     public boolean use() {
         return false;
     }
-
-    @Override
-    public void reply() {}
 }

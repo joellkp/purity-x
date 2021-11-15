@@ -1,6 +1,6 @@
 package lang.executable.command.clan_commands;
 
-import io.messenger.EmbedFactory;
+import io.messenger.EmbedFactoryOld;
 import lang.Server;
 import lang.clans.Clan;
 import lang.clans.ClanRoles;
@@ -55,7 +55,7 @@ public class ClanInviteCommand extends ClanCommand {
 
         if(embed == null) {
 
-            event.replyEmbeds(EmbedFactory.embedClanInviteMessage(clan, event.getUser()))
+            event.replyEmbeds(EmbedFactoryOld.embedClanInviteMessage(clan, event.getUser()))
                     .setContent(userD.getAsMention())
                     .addActionRow(
                             Button.success("Hinweis 185" + clan.getName(), "Beitreten"),
@@ -71,11 +71,6 @@ public class ClanInviteCommand extends ClanCommand {
 
         }
         return true;
-    }
-
-    @Override
-    public void reply() {
-
     }
 
     @Override
@@ -101,7 +96,7 @@ public class ClanInviteCommand extends ClanCommand {
                     newEvent.getGuild().addRoleToMember(invitedUser.getUserId(), role).complete();
                 }
 
-                newEvent.editMessageEmbeds(EmbedFactory.embedClanInviteSuccess(clan, oldEvent.getUser()))
+                newEvent.editMessageEmbeds(EmbedFactoryOld.embedClanInviteSuccess(clan, oldEvent.getUser()))
                         .setActionRow(
                                 Button.success("y", "Beitreten").asDisabled(),
                                 Button.danger("n", "Ablehnen").asDisabled())
@@ -119,7 +114,7 @@ public class ClanInviteCommand extends ClanCommand {
 
         } else {
 
-            newEvent.editMessageEmbeds(EmbedFactory.embedClanInviteDecline(oldEvent.getUser()))
+            newEvent.editMessageEmbeds(EmbedFactoryOld.embedClanInviteDecline(oldEvent.getUser()))
                     .setActionRow(
                             Button.success("y", "Beitreten").asDisabled(),
                             Button.danger("n", "Ablehnen").asDisabled())
@@ -135,23 +130,23 @@ public class ClanInviteCommand extends ClanCommand {
 
         if(clan == null) {
 
-            return EmbedFactory.embedClanNotFoundError();
+            return EmbedFactoryOld.embedClanNotFoundError();
 
         } else if(!clan.getClanMemberMap().containsKey(userId)) {
 
-            return EmbedFactory.embedNotInClanError();
+            return EmbedFactoryOld.embedNotInClanError();
 
         } else if(clan.getOwnerId() != userId && !clan.getClanMemberMap().get(userId).equals(ClanRoles.MOD)) {
 
-            return EmbedFactory.embedNoClanPermissionsError();
+            return EmbedFactoryOld.embedNoClanPermissionsError();
 
         } else if(invitedUser.getClans().contains(clan) || invitedUser.getClans().size() >= 3) {
 
-            return EmbedFactory.embedClanInvitedUserError();
+            return EmbedFactoryOld.embedClanInvitedUserError();
 
         } else if(clan.getClanMemberMap().entrySet().size() >= clan.getUserLimit()) {
 
-            return EmbedFactory.embedClanUserlimitReachedError();
+            return EmbedFactoryOld.embedClanUserlimitReachedError();
 
         } else {
 

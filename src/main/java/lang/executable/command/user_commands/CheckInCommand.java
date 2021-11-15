@@ -1,6 +1,6 @@
 package lang.executable.command.user_commands;
 
-import io.messenger.EmbedFactory;
+import io.messenger.EmbedFactoryOld;
 import lang.Server;
 import lang.User;
 import lang.executable.command.Command;
@@ -9,8 +9,6 @@ import lang.executable.Permissions;
 import lang.executable.cooldown.Cooldown;
 import lang.executable.cooldown.CooldownType;
 import net.dv8tion.jda.api.events.interaction.SlashCommandEvent;
-
-import java.time.OffsetDateTime;
 
 @CommandProperties(
         names = "checkin",
@@ -50,17 +48,12 @@ public class CheckInCommand extends UserCommand {
                 marriedUser = server.getUsers().get(user.getMarriedUserId());
                 marriedUser.setBalance(marriedUser.getBalance() + 0.25 * amount);
             }
-            event.replyEmbeds(EmbedFactory.embedCheckInMessage(event.getUser(), user, marriedUser, amount)).queue();
+            event.replyEmbeds(EmbedFactoryOld.embedCheckInMessage(event.getUser(), user, marriedUser, amount)).queue();
             user.getCooldowns().put(CooldownType.CHECK_IN, new Cooldown(CooldownType.CHECK_IN));
         } else {
-            event.replyEmbeds(EmbedFactory.embedNoCooldownMessage(user.getCooldown(CooldownType.CHECK_IN).getExpireTime())).queue();
+            event.replyEmbeds(EmbedFactoryOld.embedNoCooldownMessage(user.getCooldown(CooldownType.CHECK_IN).getExpireTime())).queue();
         }
 
         return true;
-    }
-
-    @Override
-    public void reply() {
-
     }
 }

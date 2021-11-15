@@ -70,7 +70,4 @@ public class ClearMessagesCommand extends ModerationCommand {
 
         return true;
     }
-
-    @Override
-    public void reply() {}
 }

@@ -1,6 +1,6 @@
 package lang.executable.item.items.functional_items;
 
-import io.messenger.EmbedFactory;
+import io.messenger.EmbedFactoryOld;
 import lang.executable.cooldown.Cooldown;
 import lang.executable.cooldown.CooldownType;
 import lang.executable.item.Item;
@@ -45,12 +45,7 @@ public class ImagePermission extends Item {
         } else {
             user.getCooldown(CooldownType.IMAGE_PERMISSION).extend(CooldownType.IMAGE_PERMISSION.getDuration());
         }
-        event.replyEmbeds(EmbedFactory.dummy("Hinweis 275" + user.getCooldown(CooldownType.IMAGE_PERMISSION).getExpireTime())).queue();
+        event.replyEmbeds(EmbedFactoryOld.dummy("Hinweis 275" + user.getCooldown(CooldownType.IMAGE_PERMISSION).getExpireTime())).queue();
         return true;
-    }
-
-    @Override
-    public void reply() {
-
     }
 }

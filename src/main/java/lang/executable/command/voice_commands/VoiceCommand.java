@@ -17,10 +17,4 @@ public abstract class VoiceCommand extends Command {
         this.voiceChannel = voiceChannelId == 0 ? null : event.getGuild().getVoiceChannelById(user.getVoiceChannelId());
     }
 
-    public abstract boolean isEligible();
-
-    public abstract boolean use();
-
-    public abstract void reply();
-
 }

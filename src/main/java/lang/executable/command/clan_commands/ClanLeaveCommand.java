@@ -1,6 +1,6 @@
 package lang.executable.command.clan_commands;
 
-import io.messenger.EmbedFactory;
+import io.messenger.EmbedFactoryOld;
 import lang.executable.Permissions;
 import lang.executable.command.Command;
 import lang.executable.command.CommandProperties;
@@ -43,7 +43,7 @@ public class ClanLeaveCommand extends ClanCommand {
 
     @Override
     public boolean use() {
-        event.replyEmbeds(EmbedFactory.dummy("Hinweis 200" + clan.getName()))
+        event.replyEmbeds(EmbedFactoryOld.dummy("Hinweis 200" + clan.getName()))
                 .addActionRow(
                         Button.danger("y", "Verlassen"),
                         Button.success("n", "Abbrechen"))
@@ -52,11 +52,6 @@ public class ClanLeaveCommand extends ClanCommand {
                     session = new Session(user.getUserId(), event, this, interactionId, null, SessionResponseType.BUTTON);
                 });
         return true;
-    }
-
-    @Override
-    public void reply() {
-
     }
 
     @Override
@@ -72,9 +67,9 @@ public class ClanLeaveCommand extends ClanCommand {
                 Role role = event.getGuild().getRoleById(clan.getRoleId());
                 event.getGuild().removeRoleFromMember(user.getUserId(), role).complete();
             }
-            embed = event.editMessageEmbeds(EmbedFactory.dummy("Hinweis 201"));
+            embed = event.editMessageEmbeds(EmbedFactoryOld.dummy("Hinweis 201"));
         } else {
-            embed = event.editMessageEmbeds(EmbedFactory.dummy("Hinweis 202"));
+            embed = event.editMessageEmbeds(EmbedFactoryOld.dummy("Hinweis 202"));
         }
 
         embed.setActionRow(
@@ -88,7 +83,7 @@ public class ClanLeaveCommand extends ClanCommand {
         if(clan.getOwnerId() != user.getUserId()) {
             return true;
         }
-        event.replyEmbeds(EmbedFactory.dummy("Hinweis 203")).queue();
+        event.replyEmbeds(EmbedFactoryOld.dummy("Hinweis 203")).queue();
         return false;
     }
 }

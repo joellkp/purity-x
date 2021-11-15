@@ -53,9 +53,4 @@ public class PermissionGiveCommand extends AdminCommand {
 
         return true;
     }
-
-    @Override
-    public void reply() {
-
-    }
 }

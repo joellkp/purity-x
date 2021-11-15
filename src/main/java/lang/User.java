@@ -20,6 +20,7 @@ public class User
     private long userId = 0;
     private List<Permissions> permissions = new ArrayList<>();
     private boolean banned = false;
+    private boolean ping = false;
     private int messageCount = 0;
     private int voiceMinutesCount = 0;
     private double xpAmount = 0.0;
@@ -31,7 +32,7 @@ public class User
     private OffsetDateTime marriageDate = null;
     private transient long voiceChannelId = 0;
     private transient List<Clan> clans = new ArrayList<>();
-    private ConstantsColorRoles previousColorRole = ConstantsColorRoles.NONE;
+    private long previousColorRoleId = 0;
     private OffsetDateTime birthday = null;
     private int badReputationLevel = 0;
     private List<String> pastNames = new ArrayList<>();
@@ -104,6 +105,14 @@ public class User
 
     public void removePermission(Permissions permission) {
         this.permissions.remove(permission);
+    }
+
+    public boolean isPing() {
+        return ping;
+    }
+
+    public void setPing(boolean ping) {
+        this.ping = ping;
     }
 
     public int getMessageCount() {
@@ -214,12 +223,12 @@ public class User
         return cooldowns.get(type);
     }
 
-    public ConstantsColorRoles getPreviousColorRole() {
-        return previousColorRole;
+    public long getPreviousColorRoleId() {
+        return previousColorRoleId;
     }
 
-    public void setPreviousColorRole(ConstantsColorRoles previousColorRole) {
-        this.previousColorRole = previousColorRole;
+    public void setPreviousColorRoleId(long previousColorRoleId) {
+        this.previousColorRoleId = previousColorRoleId;
     }
 
     public OffsetDateTime getBirthday() {

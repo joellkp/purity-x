@@ -41,11 +41,6 @@ public class GoldenPin extends Item {
         return false;
     }
 
-    @Override
-    public void reply() {
-
-    }
-
     public void handleAddReaction(MessageReactionAddEvent event) {
         if(user.getItemAmount(new GoldenPin()) >= 1) {
 

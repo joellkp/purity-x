@@ -1,8 +1,6 @@
 package lang.executable.command.user_commands;
 
-import io.messenger.EmbedFactory;
-import lang.Server;
-import lang.User;
+import io.messenger.EmbedFactoryOld;
 import lang.executable.command.Command;
 import lang.executable.command.CommandProperties;
 import lang.executable.Permissions;
@@ -18,10 +16,6 @@ import net.dv8tion.jda.api.events.interaction.ButtonClickEvent;
 import net.dv8tion.jda.api.events.interaction.SlashCommandEvent;
 import net.dv8tion.jda.api.interactions.commands.OptionType;
 import net.dv8tion.jda.api.interactions.components.Button;
-import util.CommandUtil;
-import util.MathUtil;
-
-import java.math.BigDecimal;
 
 @CommandProperties(
         names = "sell",
@@ -60,7 +54,7 @@ public class SellCommand extends UserCommand  {
     public boolean use() {
         if(user.getItemAmount(item) >= amount) {
 
-            double money = 0.0;
+            double money;
 
             switch(item.getClass().getSimpleName()) {
                 case "Junk" -> money = server.getRateManager().getJunkRate() * amount;
@@ -70,17 +64,17 @@ public class SellCommand extends UserCommand  {
             }
 
             if(amount <= 0) {
-                event.replyEmbeds(EmbedFactory.embedSellMessageError()).queue();
+                event.replyEmbeds(EmbedFactoryOld.embedSellMessageError()).queue();
                 return false;
             }
             if(money <= 0.0) {
-                event.replyEmbeds(EmbedFactory.embedSellMessageError()).queue();
+                event.replyEmbeds(EmbedFactoryOld.embedSellMessageError()).queue();
                 return false;
             }
 
             String name = item.getClass().getAnnotation(ItemProperties.class).name();
             String emote = item.getClass().getAnnotation(ItemProperties.class).emote();
-            event.replyEmbeds(EmbedFactory.embedSellMessageDefault(amount, name, emote, money))
+            event.replyEmbeds(EmbedFactoryOld.embedSellMessageDefault(amount, name, emote, money))
                     .addActionRow(
                             Button.success("Hinweis 185" + money, "Verkaufen"),
                             Button.danger("Hinweis 186" + money, "Abbrechen"))
@@ -90,11 +84,6 @@ public class SellCommand extends UserCommand  {
                     });
         }
         return true;
-    }
-
-    @Override
-    public void reply() {
-
     }
 
     @Override
@@ -115,7 +104,7 @@ public class SellCommand extends UserCommand  {
                 server.getRateManager().changeRate(item, amount, true);
             }
 
-            newEvent.editMessageEmbeds(EmbedFactory.embedSellMessageSuccess(amount, name, emote, money))
+            newEvent.editMessageEmbeds(EmbedFactoryOld.embedSellMessageSuccess(amount, name, emote, money))
                     .setActionRow(
                             Button.success("y", "Verkaufen").asDisabled(),
                             Button.danger("n", "Abbrechen").asDisabled())
@@ -125,7 +114,7 @@ public class SellCommand extends UserCommand  {
 
             String title = "Hinweis 47";
 
-            newEvent.editMessageEmbeds(EmbedFactory.embedMessageCancel(title))
+            newEvent.editMessageEmbeds(EmbedFactoryOld.embedMessageCancel(title))
                     .setActionRow(
                             Button.success("y", "Verkaufen").asDisabled(),
                             Button.danger("n", "Abbrechen").asDisabled())
