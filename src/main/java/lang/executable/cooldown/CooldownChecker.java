@@ -9,6 +9,7 @@ import java.util.Map;
 
 public class CooldownChecker {
 
+
     private Server server;
 
     public CooldownChecker(Server server) {
@@ -30,11 +31,16 @@ public class CooldownChecker {
         }
         if(user.getBadReputationLevel() > 0 && cooldowns.get(CooldownType.BAD_REP).expired()) {
             cooldowns.remove(CooldownType.BAD_REP);
+            user.setBadReputationLevel(0);
         }
         if(cooldowns.containsKey(CooldownType.MUTE) && cooldowns.get(CooldownType.MUTE).expired()) {
             cooldowns.remove(CooldownType.MUTE);
             Role muteRole = PurityBot.jda.getGuildById(server.getServerId()).getRoleById(server.getMuteRoleId());
             PurityBot.jda.getGuildById(server.getServerId()).removeRoleFromMember(user.getUserId(), muteRole).queue();
+        }
+        if(cooldowns.containsKey(CooldownType.VC_MUTE) && cooldowns.get(CooldownType.VC_MUTE).expired()) {
+            cooldowns.remove(CooldownType.VC_MUTE);
+            PurityBot.jda.getGuildById(server.getServerId()).retrieveMemberById(user.getUserId()).complete().mute(false).complete();
         }
         if(cooldowns.containsKey(CooldownType.TEMPBAN) && cooldowns.get(CooldownType.TEMPBAN).expired()) {
             PurityBot.jda.getGuildById(server.getServerId()).unban(String.valueOf(user.getUserId())).queue();

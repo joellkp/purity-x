@@ -1,10 +1,12 @@
 package lang.executable.command.admin_commands;
 
-import lang.Server;
-import lang.User;
+import io.messenger.EmbedFactory;
+import io.messenger.Messenger;
+import io.messenger.TeamMessages;
 import lang.executable.command.Command;
 import lang.executable.command.CommandProperties;
 import lang.executable.Permissions;
+import lang.executable.item.Item;
 import lang.executable.item.ItemHandler;
 import lang.executable.item.ItemProperties;
 import net.dv8tion.jda.api.events.interaction.SlashCommandEvent;
@@ -12,19 +14,25 @@ import net.dv8tion.jda.api.interactions.commands.OptionType;
 
 @CommandProperties(
         names = "removeitem",
-        permissions = { Permissions.ADMIN, Permissions.TESTER },
+        permissions = { Permissions.ADMIN },
         description = "[ADMIN-Befehl]",
         optionType = { OptionType.USER, OptionType.STRING, OptionType.INTEGER },
         optionName = { "user", "item", "amount" },
         optionDesc = { "User", "Item", "Amount" },
-        optionRequired = { true, true, true }
+        optionRequired = { true, true, true },
+        embed = "RemoveItem"
 )
 public class RemoveItemCommand extends AdminCommand {
+
+    private String itemName = null;
+    private int amount = 0;
 
     public RemoveItemCommand() {}
 
     public RemoveItemCommand(SlashCommandEvent event) {
         super(event);
+        itemName = event.getOptionsByName("item").get(0).getAsString().toLowerCase();
+        amount = (int) event.getOptionsByName("amount").get(0).getAsDouble();
     }
 
     @Override
@@ -39,17 +47,11 @@ public class RemoveItemCommand extends AdminCommand {
 
     @Override
     public boolean use() {
-
-        String itemName = event.getOptionsByName("item").get(0).getAsString().toLowerCase();
-
         if(ItemHandler.itemExists(itemName)) {
-            User user = Server.servers.get(event.getGuild().getIdLong()).getUsers().get(event.getOptionsByName("user").get(0).getAsLong());
-            user.removeItemFromInventory(ItemHandler.makeItem(itemName), (int) event.getOptionsByName("amount").get(0).getAsDouble());
-            event.reply("Hinweis 164" + (int) event.getOptionsByName("amount").get(0).getAsDouble() + "Hinweis 151"
-                    + ItemHandler.itemMap.get(itemName).newInstance().getClass().getAnnotation(ItemProperties.class).name()
-                    + "Hinweis 165" + event.getOptionsByName("user").get(0).getAsUser().getAsMention() + ".").queue();
+            Item i = ItemHandler.makeItem(itemName);
+            mentionedUser.removeItemFromInventory(i, amount);
+            Messenger.respond(event, EmbedFactory.teamEmbed(this, TeamMessages.REMOVEITEM, amount, i.getClass().getAnnotation(ItemProperties.class).emote(), i.getClass().getAnnotation(ItemProperties.class).name(), mentionedUserD.getAsMention()));
         }
-
         return true;
     }
 }

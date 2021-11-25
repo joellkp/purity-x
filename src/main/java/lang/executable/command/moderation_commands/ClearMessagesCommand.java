@@ -1,5 +1,8 @@
 package lang.executable.command.moderation_commands;
 
+import io.messenger.EmbedFactory;
+import io.messenger.Messenger;
+import io.messenger.TeamMessages;
 import lang.executable.Permissions;
 import lang.executable.command.Command;
 import lang.executable.command.CommandProperties;
@@ -18,7 +21,8 @@ import java.util.List;
         optionType = { OptionType.INTEGER, OptionType.USER },
         optionName = { "anzahl", "user" },
         optionDesc = { "Anzahl", "User" },
-        optionRequired = { true, false }
+        optionRequired = { true, false },
+        embed = "Nachrichten Löschung"
 )
 public class ClearMessagesCommand extends ModerationCommand {
 
@@ -48,6 +52,7 @@ public class ClearMessagesCommand extends ModerationCommand {
         List<Message> history = new ArrayList<>();
         System.out.println(history);
 
+        String us = "";
         if(clearUser == null) {
             history = event.getTextChannel().getHistory().retrievePast(amount).complete();
             for(Message message : history) {
@@ -65,8 +70,9 @@ public class ClearMessagesCommand extends ModerationCommand {
                     }
                 }
             }
+            us = clearUser.getAsMention();
         }
-        event.reply("Hinweis 214").queue();
+        Messenger.respond(event, EmbedFactory.teamEmbed(this, TeamMessages.CLEAR, amount, us, event.getTextChannel().getAsMention()));
 
         return true;
     }

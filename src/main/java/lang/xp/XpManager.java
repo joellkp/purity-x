@@ -11,7 +11,6 @@ import lang.executable.item.items.functional_items.*;
 import lang.executable.item.items.self_items.ColorChooser1;
 import lang.executable.item.items.self_items.ColorChooser2;
 import lang.executable.item.items.self_items.ProfileBorder;
-import lang.executable.item.items.valuable_items.Jewelry;
 import net.dv8tion.jda.api.JDA;
 import net.dv8tion.jda.api.entities.Role;
 
@@ -37,6 +36,8 @@ public class XpManager {
     public synchronized void manageVoice(User user) {
         if(user.getCooldown(CooldownType.VOICE_XP).expired()) {
             user.getCooldowns().put(CooldownType.VOICE_XP, new Cooldown(CooldownType.VOICE_XP));
+            user.setVoiceMinutesCount(user.getVoiceMinutesCount() + 1);
+            user.setDailyVoiceMinutesCount(user.getDailyVoiceMinutesCount() + 1);
             addXp(user, Constants.XP_GAIN_AMOUNT);
         }
     }

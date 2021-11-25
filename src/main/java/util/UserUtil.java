@@ -7,8 +7,13 @@ import lang.executable.item.Item;
 import lang.executable.item.ItemHandler;
 import lang.executable.item.ItemProperties;
 
+import java.text.SimpleDateFormat;
+import java.time.OffsetDateTime;
+import java.time.format.DateTimeFormatter;
+import java.time.format.TextStyle;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 public class UserUtil {
 
@@ -57,5 +62,24 @@ public class UserUtil {
             level--;
         }
         return totalXp;
+    }
+
+    public static String getEuropeanDate(OffsetDateTime date) {
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd.MM.yyyy");
+        return date.format(formatter);
+    }
+
+    public static String getEuropeanDateTime(OffsetDateTime date) {
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm:ss");
+        return date.format(formatter);
+    }
+
+    public static String getEuropeanDayMonth(OffsetDateTime date) {
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd.MM");
+        return date.format(formatter);
+    }
+
+    public static String getBirthdayString(OffsetDateTime date) {
+        return date.getDayOfMonth() + ". " + date.getMonth().getDisplayName(TextStyle.FULL, Locale.GERMAN);
     }
 }

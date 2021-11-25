@@ -3,7 +3,6 @@ package lang.executable.command.user_commands;
 import lang.executable.command.Command;
 import lang.executable.command.CommandProperties;
 import lang.executable.Permissions;
-import lang.executable.item.Item;
 import lang.executable.item.ItemHandler;
 import net.dv8tion.jda.api.events.interaction.SlashCommandEvent;
 import net.dv8tion.jda.api.interactions.commands.OptionType;
@@ -13,18 +12,20 @@ import net.dv8tion.jda.api.interactions.commands.OptionType;
         permissions = { Permissions.USER },
         description = "Verwende ein Item",
         optionType = { OptionType.STRING, OptionType.NUMBER, OptionType.USER, OptionType.STRING },
-        optionName = { "item", "amount", "user", "text" },
-        optionDesc = { "Item", "Hinweis 232", "(Optional) User", "Hinweis 233" },
-        optionRequired = { true, false, false, false }
+        optionName = { "item", "menge", "user", "nachricht" },
+        optionDesc = { "Der Name des Items, welches du verwenden willst", "(Optional) Menge", "(Optional) User", "(Optional) Nachricht" },
+        optionRequired = { true, false, false, false },
+        embed = "Item Verwendung"
 )
 public class UseItemCommand extends UserCommand {
 
-    protected String itemName;
+    protected String itemName = null;
 
     public UseItemCommand() {}
 
     public UseItemCommand(SlashCommandEvent event) {
         super(event);
+        itemName = event.getOptionsByName("item").get(0).getAsString();
     }
 
     @Override
@@ -34,24 +35,15 @@ public class UseItemCommand extends UserCommand {
 
     @Override
     public boolean isEligible() {
-        itemName = event.getOptionsByName("item").get(0).getAsString().toLowerCase();
-        return true;
+        return itemExists(itemName)
+                && ownsItem(itemName);
     }
 
     @Override
     public boolean use() {
-
-        if(!ItemHandler.itemExists(itemName)) {
-            event.reply("Hinweis 234").queue();
-            return false;
-        }
-
-        ItemHandler.useItem(event, itemName);
+        ItemHandler.useItem(event, itemName, user);
         return true;
     }
 
-    @Override
-    public void reply() {
 
-    }
 }

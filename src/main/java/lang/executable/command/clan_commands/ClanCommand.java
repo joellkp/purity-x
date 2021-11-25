@@ -1,12 +1,12 @@
 package lang.executable.command.clan_commands;
 
 import io.messenger.EmbedFactory;
-import io.messenger.EmbedFactoryOld;
 import io.messenger.ErrorMessages;
 import lang.clans.Clan;
 import lang.clans.ClanJobs;
 import lang.clans.ClanRoles;
 import lang.executable.command.Command;
+import net.dv8tion.jda.api.entities.Member;
 import net.dv8tion.jda.api.events.interaction.SlashCommandEvent;
 
 public abstract class ClanCommand extends Command {
@@ -35,8 +35,7 @@ public abstract class ClanCommand extends Command {
         if(clan != null) {
             return true;
         }
-        event.replyEmbeds(EmbedFactory.errorResponse(this, ErrorMessages.CLAN_NOT_EXIST))
-                .queue();
+        response = EmbedFactory.errorResponse(this, ErrorMessages.CLAN_NOT_EXIST);
         return false;
     }
 
@@ -44,7 +43,7 @@ public abstract class ClanCommand extends Command {
         if(clan != null && clan.getOwnerId() == userId) {
             return true;
         }
-        event.replyEmbeds(EmbedFactoryOld.dummy("Hinweis 169")).queue();
+        response = EmbedFactory.errorResponse(this, ErrorMessages.CLAN_NOT_OWNED);
         return false;
     }
 
@@ -52,7 +51,8 @@ public abstract class ClanCommand extends Command {
         if(clan.getClanMemberMap().containsKey(userId)) {
             return true;
         }
-        event.replyEmbeds(EmbedFactoryOld.dummy("Hinweis 170")).queue();
+        Member member = event.getGuild().retrieveMemberById(userId).complete();
+        response = EmbedFactory.errorResponse(this, ErrorMessages.USER_NOT_IN_CLAN, member.getAsMention(), clan.getName());
         return false;
     }
 
@@ -60,7 +60,8 @@ public abstract class ClanCommand extends Command {
         if(clan.getClanMemberMap().get(userId).equals(clanRole)) {
             return true;
         }
-        event.replyEmbeds(EmbedFactoryOld.dummy("Hinweis 171")).queue();
+        String u = user.getUserId() == userId ? "Du musst" : event.getGuild().retrieveMemberById(userId).complete().getAsMention() + " muss";
+        response = EmbedFactory.errorResponse(this, ErrorMessages.USER_NOT_CLAN_RANK, u, clanRole.toString());
         return false;
     }
 
@@ -68,7 +69,15 @@ public abstract class ClanCommand extends Command {
         if(!clan.getCurrentClanJob().equals(ClanJobs.DEFAULT)) {
             return true;
         }
-        event.replyEmbeds(EmbedFactoryOld.dummy("Hinweis 172")).queue();
+        response = EmbedFactory.errorResponse(this, ErrorMessages.CLAN_NOT_WORKING, clan.getName());
         return false;
+    }
+
+    public Clan getClan() {
+        return clan;
+    }
+
+    public void setClan(Clan clan) {
+        this.clan = clan;
     }
 }

@@ -14,7 +14,8 @@ import net.dv8tion.jda.api.interactions.commands.OptionType;
         optionType = { OptionType.STRING, OptionType.STRING },
         optionName = { "userid", "grund" },
         optionDesc = { "User ID", "Grund" },
-        optionRequired = { true, true }
+        optionRequired = { true, true },
+        embed = "Unban"
 )
 public class UnbanCommand extends ModerationCommand {
 
@@ -27,6 +28,7 @@ public class UnbanCommand extends ModerationCommand {
         super(event);
         userId = event.getOptionsByName("userid").get(0).getAsString();
         reason = event.getOptionsByName("grund").get(0).getAsString();
+        mentionedUser = server.getUsers().get(Long.parseLong(userId));
     }
 
     @Override

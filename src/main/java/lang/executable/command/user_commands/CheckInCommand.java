@@ -1,7 +1,8 @@
 package lang.executable.command.user_commands;
 
-import io.messenger.EmbedFactoryOld;
-import lang.Server;
+import io.messenger.EmbedFactory;
+import io.messenger.Messages;
+import io.messenger.Messenger;
 import lang.User;
 import lang.executable.command.Command;
 import lang.executable.command.CommandProperties;
@@ -13,7 +14,8 @@ import net.dv8tion.jda.api.events.interaction.SlashCommandEvent;
 @CommandProperties(
         names = "checkin",
         permissions = Permissions.USER,
-        description = "Täglicher Checkin zum Geld verdienen."
+        description = "Täglicher Checkin zum Geld verdienen.",
+        embed = "CheckIn"
 )
 public class CheckInCommand extends UserCommand {
 
@@ -30,29 +32,25 @@ public class CheckInCommand extends UserCommand {
 
     @Override
     public boolean isEligible() {
-        return true;
+        return cooldownUp(user.getCooldown(CooldownType.CHECK_IN));
     }
 
     @Override
     public boolean use() {
 
-        Server server = Server.servers.get(event.getGuild().getIdLong());
-        User user = server.getUsers().get(event.getUser().getIdLong());
+        double amount = 100 + 10 * user.getLevel();
 
-        if(user.getCooldown(CooldownType.CHECK_IN).expired()) {
-            double amount = 100 + 10 * user.getLevel();
-
-            user.setBalance(user.getBalance() + amount);
-            User marriedUser = null;
-            if(user.getMarriedUserId() != 0) {
-                marriedUser = server.getUsers().get(user.getMarriedUserId());
-                marriedUser.setBalance(marriedUser.getBalance() + 0.25 * amount);
-            }
-            event.replyEmbeds(EmbedFactoryOld.embedCheckInMessage(event.getUser(), user, marriedUser, amount)).queue();
-            user.getCooldowns().put(CooldownType.CHECK_IN, new Cooldown(CooldownType.CHECK_IN));
-        } else {
-            event.replyEmbeds(EmbedFactoryOld.embedNoCooldownMessage(user.getCooldown(CooldownType.CHECK_IN).getExpireTime())).queue();
+        user.setBalance(user.getBalance() + amount);
+        String marriedString = " ";
+        if(user.getMarriedUserId() != 0) {
+            User marriedUser = server.getUsers().get(user.getMarriedUserId());
+            net.dv8tion.jda.api.entities.User marriedUserD = event.getGuild().retrieveMemberById(user.getMarriedUserId()).complete().getUser();
+            double marriedAmount = 0.25 * amount;
+            marriedUser.setBalance(marriedUser.getBalance() + marriedAmount);
+            marriedString = "%s %2$,.2f".formatted(marriedUserD.getAsMention(), marriedAmount);
         }
+        Messenger.respond(event, EmbedFactory.successResponse(this, Messages.CHECKIN_SUCCESS, amount, marriedString, user.getBalance()));
+        user.getCooldowns().put(CooldownType.CHECK_IN, new Cooldown(CooldownType.CHECK_IN));
 
         return true;
     }

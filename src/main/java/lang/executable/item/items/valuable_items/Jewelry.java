@@ -9,8 +9,8 @@ import net.dv8tion.jda.api.events.interaction.SlashCommandEvent;
         alias = { "s", "jewelry" },
         emote = "value_292",
         description = " ",
-        sellValue = 0.0,
-        shopPrice = 0.0
+        sellValue = 1.0,
+        shopPrice = 1.0
 )
 public class Jewelry extends Item {
 

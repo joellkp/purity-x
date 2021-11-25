@@ -1,5 +1,8 @@
 package lang.executable.command.moderation_commands;
 
+import io.messenger.EmbedFactory;
+import io.messenger.Messenger;
+import io.messenger.TeamMessages;
 import lang.executable.Permissions;
 import lang.executable.command.Command;
 import lang.executable.command.CommandProperties;
@@ -7,7 +10,6 @@ import lang.executable.cooldown.Cooldown;
 import lang.executable.cooldown.CooldownType;
 import net.dv8tion.jda.api.events.interaction.SlashCommandEvent;
 import net.dv8tion.jda.api.interactions.commands.OptionType;
-import util.Util;
 
 import java.time.Duration;
 
@@ -18,7 +20,8 @@ import java.time.Duration;
         optionType = { OptionType.USER, OptionType.STRING, OptionType.INTEGER },
         optionName = { "user", "grad", "dauer" },
         optionDesc = { "User", "Grad", "Dauer (in h)" },
-        optionRequired = { true, true, false }
+        optionRequired = { true, true, false },
+        embed = "Berüchtigkeitsgrad"
 )
 public class BadReputationCommand extends ModerationCommand {
 
@@ -48,7 +51,7 @@ public class BadReputationCommand extends ModerationCommand {
         if(degree < 0) {
             mentionedUser.setBadReputationLevel(0);
             mentionedUser.getCooldowns().remove(CooldownType.BAD_REP);
-            event.reply("Hinweis 208").queue();
+            Messenger.respond(event, EmbedFactory.teamEmbed(this, TeamMessages.BADREPREMOVE, mentionedUserD.getAsMention()));
             return true;
         } else if(mentionedUser.getBadReputationLevel() > 0) {
             mentionedUser.setBadReputationLevel(mentionedUser.getBadReputationLevel() + degree);
@@ -63,7 +66,7 @@ public class BadReputationCommand extends ModerationCommand {
                 mentionedUser.getCooldowns().put(CooldownType.BAD_REP, new Cooldown(CooldownType.BAD_REP, duration));
             }
         }
-        event.reply("Hinweis 209" + user.getBadReputationLevel() + "Hinweis 210" + Util.properDate(mentionedUser.getCooldown(CooldownType.BAD_REP).getExpireTime())).queue();
+        Messenger.respond(event, EmbedFactory.teamEmbed(this, TeamMessages.BADREPREMOVE, mentionedUserD.getAsMention(), user.getBadReputationLevel(), mentionedUser.getCooldown(CooldownType.BAD_REP).getExpireTime().toEpochSecond()));
         return true;
     }
 }

@@ -18,6 +18,8 @@ import java.util.EnumSet;
 public class PurityBot {
 
     public static JDA jda;
+    public static GuildMaintenance timer = new GuildMaintenance();
+    public static Thread timerThread = null;
 
     public static void main(String[] args)
     {
@@ -43,7 +45,8 @@ public class PurityBot {
         }
         ItemHandler.updateItemList();
         loadData();
-        new Thread(new GuildMaintenance()).start();
+        timerThread = new Thread(timer);
+        timerThread.start();
         CommandHandler.updateCommandList();
         Lootbox.initializeItemTreeMap();
     }

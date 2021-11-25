@@ -1,8 +1,6 @@
 package lang.executable.command.clan_commands;
 
-import io.messenger.EmbedFactoryOld;
-import lang.Server;
-import lang.clans.Clan;
+import io.messenger.*;
 import lang.executable.Permissions;
 import lang.executable.command.Command;
 import lang.executable.command.CommandProperties;
@@ -12,19 +10,23 @@ import net.dv8tion.jda.api.interactions.commands.OptionType;
 
 @CommandProperties(
         names = "clantag",
-        permissions = { Permissions.USER },
+        permissions = Permissions.USER,
         description = "Setze oder ändere den Tag deines Clans.",
-        optionType = { OptionType.STRING },
-        optionName = { "tag" },
-        optionDesc = { "Tag" },
-        optionRequired = { true }
+        optionType = OptionType.STRING,
+        optionName = "tag",
+        optionDesc = "Der Tag, welcher dein Clan und der Name der Clanrolle haben soll. (2-5 Zeichen, a-zäöü.-)",
+        optionRequired = true,
+        embed = "Clantag Änderung"
 )
 public class ClanSetTagCommand extends ClanCommand {
+
+    private String tag = null;
 
     public ClanSetTagCommand() {}
 
     public ClanSetTagCommand(SlashCommandEvent event) {
         super(event);
+        tag = event.getOptionsByName("tag").get(0).getAsString();
     }
 
     @Override
@@ -34,58 +36,38 @@ public class ClanSetTagCommand extends ClanCommand {
 
     @Override
     public boolean isEligible() {
-        return true;
+        return userOwnsClan(user.getUserId())
+                && tagIsValid();
     }
 
     @Override
     public boolean use() {
-
-        String tag = event.getOptionsByName("tag").get(0).getAsString();
-        Server server = Server.servers.get(event.getGuild().getIdLong());
-        if(verifyClanTag(event, tag, server)) {
-            return true;
-        }
-        if(server.getClanIdMap().containsKey(event.getUser().getIdLong())) {
-
-            Clan clan = server.getClanIdMap().get(event.getUser().getIdLong());
-            if (clan.getTag() == null) {
-
-                Role role = event.getGuild().createRole().setName(tag).setMentionable(false).setHoisted(false).complete();
-                clan.setRoleId(role.getIdLong());
-
-                for (Long id : clan.getClanMemberMap().keySet()) {
-                    event.getGuild().addRoleToMember(id, role).complete();
-                }
-
-            } else {
-
-                server.getClanTagMap().remove(clan.getTag());
-                Role role = event.getGuild().getRoleById(clan.getRoleId());
-                role.getManager().setName(tag).complete();
-
+        if (clan.getTag() == null) {
+            Role role = event.getGuild().createRole().setName(tag).setMentionable(false).setHoisted(false).complete();
+            clan.setRoleId(role.getIdLong());
+            for (Long id : clan.getClanMemberMap().keySet()) {
+                event.getGuild().addRoleToMember(id, role).complete();
             }
-
-            clan.setTag(tag);
-            server.getClanTagMap().put(tag, clan);
-            event.replyEmbeds(EmbedFactoryOld.embedSetClantagSuccess(clan, event.getUser())).queue();
-
         } else {
-            event.replyEmbeds(EmbedFactoryOld.embedNotOwnClan(event.getUser())).queue();
+            server.getClanTagMap().remove(clan.getTag());
+            Role role = event.getGuild().getRoleById(clan.getRoleId());
+            role.getManager().setName(tag).complete();
         }
+        clan.setTag(tag);
+        server.getClanTagMap().put(tag, clan);
+        Messenger.respond(event, EmbedFactory.successResponse(this, Messages.CLAN_TAG_SUCCESS, clan.getName(), tag));
         return true;
     }
 
-    public boolean verifyClanTag(SlashCommandEvent event, String tag, Server server) {
-
-        if(server.getClanMap().containsKey(tag) || server.getClanTagMap().containsKey(tag)) {
-            event.replyEmbeds(EmbedFactoryOld.embedClanTagNotAvailable()).queue();
-            return true;
-        } else if(tag.length() > 5 || tag.length() < 2 || !tag.matches("[a-zA-Z0-9äöüÄÖÜ]*")) {
-            event.replyEmbeds(EmbedFactoryOld.embedClanTagNotInFormat()).queue();
-            return true;
-        } else {
+    public boolean tagIsValid() {
+        if(server.getClanMap().containsKey(tag) && server.getClanTagMap().containsKey(tag)) {
+            response = EmbedFactory.errorResponse(this, ErrorMessages.CLAN_TAG_NOT_AVAILABLE, tag);
             return false;
+        } else if(tag.length() > 5 || tag.length() < 2 || !tag.matches("[a-zA-Z0-9äöüÄÖÜ.-]*")) {
+            response = EmbedFactory.errorResponse(this, ErrorMessages.CLAN_TAG_WRONG_FORMAT);
+            return false;
+        } else {
+            return true;
         }
-
     }
 }

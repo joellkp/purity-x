@@ -1,5 +1,9 @@
 package lang.executable.command.moderation_commands;
 
+import io.messenger.EmbedFactory;
+import io.messenger.Messages;
+import io.messenger.Messenger;
+import io.messenger.TeamMessages;
 import lang.executable.command.Command;
 import lang.executable.command.CommandProperties;
 import lang.executable.Permissions;
@@ -16,7 +20,8 @@ import java.util.concurrent.TimeUnit;
         optionType = { OptionType.USER, OptionType.STRING },
         optionName = { "user", "reason" },
         optionDesc = { "User", "reason" },
-        optionRequired = { true, true }
+        optionRequired = { true, true },
+        embed = "Kick"
 )
 public class KickCommand extends ModerationCommand {
 
@@ -45,7 +50,7 @@ public class KickCommand extends ModerationCommand {
     public boolean use() {
 
         kickUser.openPrivateChannel().queue(channel -> {
-            channel.sendMessage("Hinweis 219" + reason + "**").queue();
+            channel.sendMessageEmbeds(EmbedFactory.privateMessage(this, Messages.KICK_DM, event.getGuild().getName(), reason)).queue();
         });
 
         try {
@@ -53,7 +58,7 @@ public class KickCommand extends ModerationCommand {
         } catch (InterruptedException ignored) {}
 
         event.getGuild().kick(kickUser.getId()).queue();
-        event.reply("Hinweis 162" + kickUser.getName() + "Hinweis 220" + reason + "**").queue();
+        Messenger.respond(event, EmbedFactory.teamEmbed(this, TeamMessages.KICK, mentionedUserD.getAsMention(), event.getUser().getAsMention(), reason));
         return true;
     }
 }

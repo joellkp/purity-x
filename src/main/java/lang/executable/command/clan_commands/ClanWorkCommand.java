@@ -1,6 +1,8 @@
 package lang.executable.command.clan_commands;
 
-import io.messenger.EmbedFactoryOld;
+import io.messenger.EmbedFactory;
+import io.messenger.Messages;
+import io.messenger.Messenger;
 import lang.executable.Permissions;
 import lang.executable.command.Command;
 import lang.executable.command.CommandProperties;
@@ -10,7 +12,6 @@ import net.dv8tion.jda.api.events.interaction.SlashCommandEvent;
 import net.dv8tion.jda.api.interactions.commands.OptionType;
 
 import java.time.Duration;
-import java.time.format.DateTimeFormatter;
 
 @CommandProperties(
         names = "clanwork",
@@ -18,7 +19,8 @@ import java.time.format.DateTimeFormatter;
         description = "Arbeite für den Job eines Clans, um seine Gesamtdauer zu reduzieren.",
         optionType = OptionType.STRING,
         optionName = "clan",
-        optionDesc = "Clan"
+        optionDesc = "Der Clan, für den du arbeiten willst",
+        embed = "Clan Arbeit"
 )
 public class ClanWorkCommand extends ClanCommand {
 
@@ -45,7 +47,7 @@ public class ClanWorkCommand extends ClanCommand {
     public boolean use() {
         clan.getCurrentClanJobEnd().reduce(Duration.ofMinutes(15));
         user.getCooldowns().put(CooldownType.CLAN_WORK, new Cooldown(CooldownType.CLAN_WORK));
-        event.replyEmbeds(EmbedFactoryOld.dummy("Hinweis 207" + clan.getCurrentClanJobEnd().getExpireTime().format(DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm:ss")))).queue();
+        Messenger.respond(event, EmbedFactory.successResponse(this, Messages.CLAN_WORK_SUCCESS, clan.getName(), clan.getCurrentClanJob().getName(), clan.getCurrentClanJobEnd().getExpireTime().toEpochSecond()));
         return true;
     }
 }

@@ -1,7 +1,8 @@
 package lang.executable.command.admin_commands;
 
-import lang.Server;
-import lang.User;
+import io.messenger.EmbedFactory;
+import io.messenger.Messenger;
+import io.messenger.TeamMessages;
 import lang.executable.command.Command;
 import lang.executable.command.CommandProperties;
 import lang.executable.Permissions;
@@ -16,7 +17,8 @@ import java.util.stream.Collectors;
         description = "[ADMIN-Befehl]",
         optionType = OptionType.USER,
         optionName = "user",
-        optionDesc = "User"
+        optionDesc = "User",
+        embed = "Permissions"
 )
 public class PermissionShowCommand extends AdminCommand {
 
@@ -38,24 +40,8 @@ public class PermissionShowCommand extends AdminCommand {
 
     @Override
     public boolean use() {
-
-        User user;
-        String name;
-        String permissions;
-        Server server = Server.servers.get(event.getGuild().getIdLong());
-
-        if( event.getOptionsByName("user").isEmpty() ) {
-            user = server.getUsers().get( event.getUser().getIdLong() );
-            name = event.getUser().getName();
-        } else {
-            user = server.getUsers().get(event.getOptionsByName("user").get(0).getAsLong());
-            name = event.getOptionsByName("user").get(0).getAsUser().getName();
-        }
-
-        permissions = user.getPermissions().stream().map(Permissions::toString).collect(Collectors.joining("`, `"));
-        event.reply("Hinweis 162" + name + "Hinweis 163" + permissions + "`.").queue();
-
+        String permissions = mentionedUser.getPermissions().stream().map(Permissions::toString).collect(Collectors.joining("`, `"));
+        Messenger.respond(event, EmbedFactory.teamEmbed(this, TeamMessages.PERMS, mentionedUserD.getAsMention(), permissions));
         return true;
-
     }
 }

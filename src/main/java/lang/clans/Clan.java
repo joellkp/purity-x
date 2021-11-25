@@ -12,7 +12,6 @@ import lang.executable.item.items.valuable_items.Metal;
 import util.UserUtil;
 
 import java.io.IOException;
-import java.time.Duration;
 import java.time.OffsetDateTime;
 import java.util.HashMap;
 import java.util.Map;
@@ -27,6 +26,7 @@ public class Clan {
     private long textMessageChannelId = 0;
     private String tag = null;
     private long roleId = 0;
+    private OffsetDateTime creationDate = null;
     private ClanJobs currentClanJob = ClanJobs.DEFAULT;
     private Cooldown currentClanJobEnd = null;
     private Cooldown clanJobSelectCooldown = null;
@@ -36,6 +36,7 @@ public class Clan {
     public Clan(String name, long ownerId) {
         this.name = name;
         this.ownerId = ownerId;
+        this.creationDate = OffsetDateTime.now();
         clanMemberMap.put(ownerId, ClanRoles.OWNER);
     }
 
@@ -70,7 +71,7 @@ public class Clan {
         public Clan read(JsonReader in) throws IOException {
             in.beginObject();
             Clan clan = new Clan();
-            Long userId;
+            long userId;
             boolean clanMemberBool = true;
 
             while (in.hasNext()) {
@@ -101,6 +102,7 @@ public class Clan {
                     case "text_message_channel_id" -> clan.setTextMessageChannelId(in.nextLong());
                     case "tag" -> clan.setTag(in.nextString());
                     case "role_id" -> clan.setRoleId(in.nextLong());
+                    case "creation_date" -> clan.setCreationDate(OffsetDateTime.parse(in.nextString()));
                     case "clan_job" -> clan.setCurrentClanJob(ClanJobs.valueOf(in.nextString()));
                     case "clan_job_duration" -> clan.setCurrentClanJobEnd(new Cooldown(CooldownType.CLAN_JOB, OffsetDateTime.parse(in.nextString())));
                     case "clan_job_select_cooldown" -> clan.setClanJobSelectCooldown(new Cooldown(CooldownType.CLAN_JOB_SELECT, OffsetDateTime.parse(in.nextString())));
@@ -134,10 +136,14 @@ public class Clan {
             jsonWriter.value(clan.getClanXpAmount());
             jsonWriter.name("text_message_channel_id");
             jsonWriter.value(clan.getTextMessageChannelId());
-            jsonWriter.name("tag");
-            jsonWriter.value(clan.getTag());
+            if(clan.getTag() != null) {
+                jsonWriter.name("tag");
+                jsonWriter.value(clan.getTag());
+            }
             jsonWriter.name("role_id");
             jsonWriter.value(clan.getRoleId());
+            jsonWriter.name("creation_date");
+            jsonWriter.value(clan.getCreationDate().toString());
             jsonWriter.name("clan_job");
             jsonWriter.value(clan.getCurrentClanJob().name());
             if(clan.getCurrentClanJobEnd() != null) {
@@ -206,6 +212,14 @@ public class Clan {
 
     public void setTag(String tag) {
         this.tag = tag;
+    }
+
+    public OffsetDateTime getCreationDate() {
+        return creationDate;
+    }
+
+    public void setCreationDate(OffsetDateTime creationDate) {
+        this.creationDate = creationDate;
     }
 
     public long getRoleId() {

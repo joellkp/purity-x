@@ -1,6 +1,5 @@
 package lang;
 
-import constants.ConstantsColorRoles;
 import lang.clans.Clan;
 import lang.executable.Permissions;
 import lang.executable.cooldown.Cooldown;
@@ -23,6 +22,8 @@ public class User
     private boolean ping = false;
     private int messageCount = 0;
     private int voiceMinutesCount = 0;
+    private int dailyMessageCount = 0;
+    private int dailyVoiceMinutesCount = 0;
     private double xpAmount = 0.0;
     private int level = 0;
     private double xpMultiplier = 1.0;
@@ -129,6 +130,22 @@ public class User
 
     public void setVoiceMinutesCount(int voiceMinutesCount) {
         this.voiceMinutesCount = voiceMinutesCount;
+    }
+
+    public int getDailyMessageCount() {
+        return dailyMessageCount;
+    }
+
+    public void setDailyMessageCount(int dailyMessageCount) {
+        this.dailyMessageCount = dailyMessageCount;
+    }
+
+    public int getDailyVoiceMinutesCount() {
+        return dailyVoiceMinutesCount;
+    }
+
+    public void setDailyVoiceMinutesCount(int dailyVoiceMinutesCount) {
+        this.dailyVoiceMinutesCount = dailyVoiceMinutesCount;
     }
 
     public double getXpAmount() {

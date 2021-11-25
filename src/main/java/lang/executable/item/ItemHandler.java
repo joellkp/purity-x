@@ -66,19 +66,11 @@ public class ItemHandler {
         }
     }
 
-    public static void useItem(SlashCommandEvent event, String itemName) {
+    public static void useItem(SlashCommandEvent event, String itemName, User user) {
+        Item item = itemMap.get(itemName).newInstance(event);
 
-        long serverId = event.getGuild().getIdLong();
-        User user = Server.servers.get(serverId).getUsers().get(event.getUser().getIdLong());
-
-        if(checkIfItemOwned(serverId, user.getUserId(), itemName)) {
-            Item item = itemMap.get(itemName).newInstance(event);
-
-            if(item.isEligible() && item.use()) {
-                user.removeItemFromInventory(item, 1);
-            }
-        } else {
-            event.reply("Hinweis 255").queue();
+        if(item.isEligible() && item.use()) {
+            user.removeItemFromInventory(item, 1);
         }
     }
 
@@ -90,8 +82,7 @@ public class ItemHandler {
         return itemMap.containsKey(itemName);
     }
 
-    public static boolean checkIfItemOwned(long serverId, long userId, String itemName) {
-        User user = Server.servers.get(serverId).getUsers().get(userId);
+    public static boolean checkIfItemOwned(String itemName, User user) {
         Class cls = makeItem(itemName).getClass();
 
         for(Item i : user.getInventory()) {

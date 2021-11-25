@@ -10,7 +10,9 @@ import lang.executable.item.Item;
 import org.apache.commons.io.FileUtils;
 
 import java.io.*;
+import java.text.SimpleDateFormat;
 import java.time.OffsetDateTime;
+import java.time.format.DateTimeFormatter;
 
 public class DataManager {
 
@@ -26,8 +28,12 @@ public class DataManager {
 
     public static void createBackup() throws IOException {
 
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd_MM_yyyy_HH_mm_ss");
+        String now = OffsetDateTime.now().format(formatter);
+
         File source = new File(Constants.PATH);
-        File destination = new File(Constants.BACKUP_PATH);
+        new File(Constants.BACKUP_PATH + now).mkdirs();
+        File destination = new File(Constants.BACKUP_PATH + now);
 
         FileUtils.copyDirectory(source, destination);
 
@@ -61,6 +67,19 @@ public class DataManager {
             writer.close();
         } catch (IOException e) {
             e.printStackTrace();
+        }
+    }
+
+    public static Server loadServerFromFile(File file) {
+        try {
+            reader = new FileReader(file.getAbsolutePath());
+
+            Server server = gson.fromJson(reader, Server.class);
+            reader.close();
+            return server;
+        } catch (IOException e) {
+            e.printStackTrace();
+            return null;
         }
     }
 }

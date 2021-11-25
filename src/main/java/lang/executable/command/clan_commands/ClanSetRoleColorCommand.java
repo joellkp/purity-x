@@ -1,31 +1,35 @@
 package lang.executable.command.clan_commands;
 
-import io.messenger.EmbedFactoryOld;
-import lang.Server;
-import lang.clans.Clan;
+import io.messenger.*;
 import lang.executable.Permissions;
 import lang.executable.command.Command;
 import lang.executable.command.CommandProperties;
+import net.dv8tion.jda.api.entities.Role;
 import net.dv8tion.jda.api.events.interaction.SlashCommandEvent;
 import net.dv8tion.jda.api.interactions.commands.OptionType;
 
 import java.awt.*;
 
 @CommandProperties(
-        names = "option_206",
-        permissions = { Permissions.USER },
+        names = "clanfarbe",
+        permissions = Permissions.USER,
         description = "Setze oder ändere die Farbe deiner Clanrolle.",
-        optionType = { OptionType.STRING },
-        optionName = { "hex" },
-        optionDesc = { "Farbe" },
-        optionRequired = { true }
+        optionType = OptionType.STRING,
+        optionName = "hex",
+        optionDesc = "Der 6-stellige Hexcode, dessen Farbe die Clanrolle haben soll. MUSS mit einem '#' beginnen!",
+        optionRequired = true,
+        embed = "Clantag-Farbe Änderung"
 )
 public class ClanSetRoleColorCommand extends ClanCommand {
+
+    private String hex = null;
+    private Color color = null;
 
     public ClanSetRoleColorCommand() {}
 
     public ClanSetRoleColorCommand(SlashCommandEvent event) {
         super(event);
+        hex = event.getOptionsByName("hex").get(0).getAsString();
     }
 
     @Override
@@ -35,42 +39,39 @@ public class ClanSetRoleColorCommand extends ClanCommand {
 
     @Override
     public boolean isEligible() {
-        return true;
+        return userOwnsClan(user.getUserId())
+                && clanTagSet()
+                && isHexCode();
     }
 
     @Override
     public boolean use() {
-
-        String hex = event.getOptionsByName("hex").get(0).getAsString();
-        Server server = Server.servers.get(event.getGuild().getIdLong());
-
-        if(server.getClanIdMap().containsKey(event.getUser().getIdLong())) {
-
-            Clan clan = server.getClanIdMap().get(event.getUser().getIdLong());
-            if(clan.getRoleId() == 0) {
-                event.replyEmbeds(EmbedFactoryOld.embedNoClantagSet(event.getUser())).queue();
-                return true;
-            }
-
-            if(hex.startsWith("#")) {
-                try {
-                    hex = hex.substring(0, 7);
-                    Color color = Color.decode(hex);
-
-                    event.getGuild().getRoleById(clan.getRoleId()).getManager().setColor(color).complete();
-
-                    event.replyEmbeds(EmbedFactoryOld.embedSetClanRoleColorSuccess(clan, event.getUser())).queue();
-
-                } catch (Exception e) {
-                    event.replyEmbeds(EmbedFactoryOld.embedNoHexcode()).queue();
-                }
-            } else {
-                event.replyEmbeds(EmbedFactoryOld.embedNoHexcode()).queue();
-            }
-        } else {
-            event.replyEmbeds(EmbedFactoryOld.embedNotOwnClan(event.getUser())).queue();
-        }
+        Role clanRole = event.getGuild().getRoleById(clan.getRoleId());
+        clanRole.getManager().setColor(color).complete();
+        Messenger.respond(event, EmbedFactory.successResponse(this, Messages.CLAN_TAG_COLOR_SUCCESS, clanRole.getAsMention(), clan.getName()));
 
         return true;
+    }
+
+    public boolean clanTagSet() {
+        if(clan.getTag() != null) {
+            return true;
+        }
+        response = EmbedFactory.errorResponse(this, ErrorMessages.CLAN_TAG_NOT_SET, clan.getName());
+        return false;
+    }
+
+    public boolean isHexCode() {
+        try {
+            if (hex.startsWith("#") && hex.length() == 7) {
+                color = Color.decode(hex);
+                return true;
+            }
+        } catch (Exception ignored) {
+            response = EmbedFactory.errorResponse(this, ErrorMessages.INVALID_HEX);
+            return false;
+        }
+        response = EmbedFactory.errorResponse(this, ErrorMessages.INVALID_HEX);
+        return false;
     }
 }

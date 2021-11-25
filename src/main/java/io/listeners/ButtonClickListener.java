@@ -15,7 +15,8 @@ public class ButtonClickListener extends ListenerAdapter {
 
         if(Session.activeSessionMap.containsKey(userId)) {
             Session.activeSessionMap.get(userId).handle(event, SessionResponseType.BUTTON, true);
-        } else if(Session.activeAnswerMap.containsKey(userId)) {
+        }
+        if(Session.activeAnswerMap.containsKey(userId)) {
             Session.activeAnswerMap.get(userId).handle(event, SessionResponseType.BUTTON,false);
         }
 

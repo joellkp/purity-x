@@ -1,9 +1,12 @@
 package lang.executable.command.user_commands;
 
-import io.messenger.EmbedFactoryOld;
+import io.messenger.EmbedFactory;
+import io.messenger.Messages;
+import io.messenger.Messenger;
 import lang.executable.command.Command;
 import lang.executable.command.CommandProperties;
 import lang.executable.Permissions;
+import net.dv8tion.jda.api.entities.User;
 import net.dv8tion.jda.api.events.interaction.SlashCommandEvent;
 import net.dv8tion.jda.api.interactions.commands.OptionType;
 import util.CommandUtil;
@@ -13,16 +16,22 @@ import util.CommandUtil;
         permissions = Permissions.USER,
         description = "Überweise Geld an einen anderen User.",
         optionType = { OptionType.USER, OptionType.NUMBER },
-        optionName = { "user", "amount" },
-        optionDesc = { "User", "Menge" },
-        optionRequired = { true, true }
+        optionName = { "user", "menge" },
+        optionDesc = { "Der User, dem du Geld überweisen willst", "Die Menge an Geld, die du überweisen willst" },
+        optionRequired = { true, true },
+        embed = "Überweisung"
 )
 public class PayCommand extends UserCommand {
+
+    private double amount = 0.0;
+    private User mentionedUserD = null;
 
     public PayCommand() {}
 
     public PayCommand(SlashCommandEvent event) {
         super(event);
+        mentionedUserD = event.getOptionsByName("user").get(0).getAsUser();
+        amount = CommandUtil.round2(event.getOptionsByName("menge").get(0).getAsDouble());
     }
 
     @Override
@@ -33,22 +42,17 @@ public class PayCommand extends UserCommand {
     @Override
     public boolean isEligible() {
         return userIsNotSelf(mentionedUser.getUserId())
-                && userIsNotBot();
+                && userIsNotBot()
+                && amountIsPositive(amount)
+                && hasEnoughMoney(amount);
     }
 
     @Override
     public boolean use() {
+        user.setBalance(user.getBalance() - amount);
+        mentionedUser.setBalance(mentionedUser.getBalance() + amount);
 
-        double amount = CommandUtil.round2(event.getOptionsByName("amount").get(0).getAsDouble());
-
-        if(user.getBalance() >= amount) {
-            user.setBalance(user.getBalance() - amount);
-            mentionedUser.setBalance(mentionedUser.getBalance() + amount);
-
-            event.replyEmbeds(EmbedFactoryOld.embedPayMessage(event.getUser(), amount, event.getJDA().retrieveUserById(mentionedUser.getUserId()).complete().getAsMention())).queue();
-        } else {
-            event.replyEmbeds(EmbedFactoryOld.embedNotEnoughCash()).queue();
-        }
+        Messenger.respond(event, EmbedFactory.successResponse(this, Messages.PAY_SUCCESS, amount, mentionedUserD.getAsMention(), user.getBalance()));
         return true;
     }
 }

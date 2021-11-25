@@ -1,16 +1,14 @@
 package lang;
 
 import lang.clans.Clan;
-import lang.clans.ClanJobs;
 import lang.executable.cooldown.CooldownChecker;
-import lang.executable.cooldown.CooldownType;
 import lang.executable.item.RateManager;
 import lang.executable.item.items.valuable_items.Jewelry;
 import lang.executable.item.items.valuable_items.Junk;
 import lang.executable.item.items.valuable_items.Metal;
 import lang.xp.XpManager;
-import net.dv8tion.jda.api.entities.Role;
 
+import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -23,6 +21,7 @@ public class Server {
     private transient boolean antiRaid = false;
     private transient XpManager xpManager;
     private transient CooldownChecker cdChecker;
+    private transient List<Long> teamMemberIds;
     private List<Long> xpChannelIds;
     private List<Long> botChannelIds;
     private List<Long> filterChannelIds;
@@ -89,6 +88,19 @@ public class Server {
         }
     }
 
+    public void onNewDay() {
+        OffsetDateTime now = OffsetDateTime.now();
+        for(User user : users.values()) {
+            if(!user.isBanned()) {
+                user.setDailyVoiceMinutesCount(0);
+                user.setDailyMessageCount(0);
+                if(user.getBirthday().getMonth().equals(now.getMonth()) && user.getBirthday().getDayOfMonth() == now.getDayOfMonth()) {
+                     
+                }
+            }
+        }
+    }
+
     public long getServerId() {
         return serverId;
     }
@@ -143,6 +155,22 @@ public class Server {
 
     public void setUsers(Map<Long, User> users) {
         this.users = users;
+    }
+
+    public CooldownChecker getCdChecker() {
+        return cdChecker;
+    }
+
+    public void setCdChecker(CooldownChecker cdChecker) {
+        this.cdChecker = cdChecker;
+    }
+
+    public List<Long> getTeamMemberIds() {
+        return teamMemberIds;
+    }
+
+    public void setTeamMemberIds(List<Long> teamMemberIds) {
+        this.teamMemberIds = teamMemberIds;
     }
 
     public Map<String, Clan> getClanMap() {

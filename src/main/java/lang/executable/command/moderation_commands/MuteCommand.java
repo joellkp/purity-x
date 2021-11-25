@@ -1,5 +1,9 @@
 package lang.executable.command.moderation_commands;
 
+import io.messenger.EmbedFactory;
+import io.messenger.Messages;
+import io.messenger.Messenger;
+import io.messenger.TeamMessages;
 import lang.executable.Permissions;
 import lang.executable.command.Command;
 import lang.executable.command.CommandProperties;
@@ -11,6 +15,7 @@ import net.dv8tion.jda.api.events.interaction.SlashCommandEvent;
 import net.dv8tion.jda.api.interactions.commands.OptionType;
 
 import java.time.Duration;
+import java.time.OffsetDateTime;
 
 @CommandProperties(
         names = "mute",
@@ -19,7 +24,8 @@ import java.time.Duration;
         optionType = { OptionType.USER, OptionType.INTEGER },
         optionName = { "user", "dauer" },
         optionDesc = { "User", "Dauer (in Min)" },
-        optionRequired = { true, false }
+        optionRequired = { true, false },
+        embed = "Mute"
 )
 public class MuteCommand extends ModerationCommand {
 
@@ -48,18 +54,22 @@ public class MuteCommand extends ModerationCommand {
     public boolean use() {
         Role muteRole = event.getGuild().getRoleById(server.getMuteRoleId());
 
+        OffsetDateTime expire = OffsetDateTime.now().plus(duration);
         if(mentionedUser.getCooldowns().containsKey(CooldownType.MUTE)) {
             event.getGuild().removeRoleFromMember(muteUser.getIdLong(), muteRole).complete();
             mentionedUser.getCooldowns().remove(CooldownType.MUTE);
-
-            event.reply("Hinweis 221").queue();
+            mentionedUserD.openPrivateChannel().queue(channel -> {
+                channel.sendMessageEmbeds(EmbedFactory.privateMessage(this, Messages.UNMUTE_DM, event.getGuild().getName())).queue();
+            });
+            Messenger.respond(event, EmbedFactory.teamEmbed(this, TeamMessages.UNMUTE, mentionedUserD.getAsMention(), event.getUser().getAsMention()));
         } else {
             event.getGuild().addRoleToMember(muteUser.getIdLong(), muteRole).complete();
             mentionedUser.getCooldowns().put(CooldownType.MUTE, new Cooldown(CooldownType.MUTE, duration));
-
-            event.reply("Hinweis 222").queue();
+            mentionedUserD.openPrivateChannel().queue(channel -> {
+                channel.sendMessageEmbeds(EmbedFactory.privateMessage(this, Messages.MUTE_DM, event.getGuild().getName(), expire.toEpochSecond())).queue();
+            });
+            Messenger.respond(event, EmbedFactory.teamEmbed(this, TeamMessages.MUTE, mentionedUserD.getAsMention(), event.getUser().getAsMention(), expire.toEpochSecond()));
         }
-
         return true;
     }
 }

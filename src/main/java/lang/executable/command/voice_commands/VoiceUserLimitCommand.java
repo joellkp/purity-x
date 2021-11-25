@@ -1,29 +1,33 @@
 package lang.executable.command.voice_commands;
 
-import lang.Server;
-import lang.User;
+import io.messenger.EmbedFactory;
+import io.messenger.Messages;
+import io.messenger.Messenger;
 import lang.executable.command.Command;
 import lang.executable.command.CommandProperties;
 import lang.executable.Permissions;
-import net.dv8tion.jda.api.entities.VoiceChannel;
 import net.dv8tion.jda.api.events.interaction.SlashCommandEvent;
 import net.dv8tion.jda.api.interactions.commands.OptionType;
 
 @CommandProperties(
-        names = {"voiceuserlimit"},
+        names = "voiceuserlimit",
         permissions = Permissions.USER,
-        description = "Hinweis 249",
+        description = "Stell das Userlimit deines Voicechannels ein.",
         optionType = OptionType.NUMBER,
-        optionName = "amount",
-        optionDesc = "Anzahl",
-        optionRequired = true
+        optionName = "anzahl",
+        optionDesc = "Der Wert des Voicechannel Userlimits",
+        optionRequired = true,
+        embed = "Sprachchannel-Userlimit Änderung"
 )
 public class VoiceUserLimitCommand extends VoiceCommand {
+
+    private int amount = 0;
 
     public VoiceUserLimitCommand() {}
 
     public VoiceUserLimitCommand(SlashCommandEvent event) {
         super(event);
+        amount = (int) event.getOptionsByName("anzahl").get(0).getAsDouble();
     }
 
     @Override
@@ -33,29 +37,14 @@ public class VoiceUserLimitCommand extends VoiceCommand {
 
     @Override
     public boolean isEligible() {
-        return true;
+        return hasVoiceChannel()
+                && amountIsBetween(amount, 0, 99);
     }
 
     @Override
     public boolean use() {
-
-        if(user.getVoiceChannelId() != 0) {
-
-            try {
-                VoiceChannel voiceChannel = event.getGuild().getVoiceChannelById(user.getVoiceChannelId());
-                int amount = (int) event.getOptionsByName("amount").get(0).getAsDouble();
-
-                if(amount >= 0 && amount <= 99) {
-                    voiceChannel.getManager().setUserLimit(amount).queue();
-                    event.reply("Hinweis 250" + amount + "Hinweis 155").queue();
-                } else {
-                    event.reply("Hinweis 251").queue();
-                }
-            } catch (Exception ignored) {
-
-                event.reply("Hinweis 240").queue();
-            }
-        }
+        voiceChannel.getManager().setUserLimit(amount).queue();
+        Messenger.respond(event, EmbedFactory.successResponse(this, Messages.VOICE_USER_LIMIT_SUCCESS, voiceChannel.getAsMention(), amount));
         return true;
     }
 }

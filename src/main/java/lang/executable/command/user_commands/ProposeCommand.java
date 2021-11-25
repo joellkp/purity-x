@@ -3,7 +3,6 @@ package lang.executable.command.user_commands;
 import lang.executable.Permissions;
 import lang.executable.command.Command;
 import lang.executable.command.CommandProperties;
-import lang.executable.item.ItemHandler;
 import net.dv8tion.jda.api.events.interaction.SlashCommandEvent;
 import net.dv8tion.jda.api.interactions.commands.OptionType;
 
@@ -12,7 +11,7 @@ import net.dv8tion.jda.api.interactions.commands.OptionType;
         permissions = Permissions.USER,
         description = "Hinweis 228",
         optionType = { OptionType.USER, OptionType.STRING },
-        optionName = { "user", "message" },
+        optionName = { "user", "nachricht" },
         optionDesc = { "User", "Antragsnachricht" },
         optionRequired = { true, true }
 )
@@ -22,6 +21,7 @@ public class ProposeCommand extends UseItemCommand {
 
     public ProposeCommand(SlashCommandEvent event) {
         super(event);
+        itemName = "ring";
     }
 
     @Override
@@ -36,11 +36,9 @@ public class ProposeCommand extends UseItemCommand {
 
     @Override
     public boolean use() {
-
-        itemName = "ring";
-
-        super.use();
+        if(super.isEligible()) {
+            super.use();
+        }
         return true;
-
     }
 }

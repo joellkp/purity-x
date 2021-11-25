@@ -1,8 +1,12 @@
 package lang.executable.command.admin_commands;
 
+import io.messenger.EmbedFactory;
+import io.messenger.Messenger;
+import io.messenger.TeamMessages;
 import lang.executable.command.Command;
 import lang.executable.command.CommandProperties;
 import lang.executable.Permissions;
+import lang.executable.item.Item;
 import lang.executable.item.ItemHandler;
 import lang.executable.item.ItemProperties;
 import net.dv8tion.jda.api.events.interaction.SlashCommandEvent;
@@ -10,17 +14,18 @@ import net.dv8tion.jda.api.interactions.commands.OptionType;
 
 @CommandProperties(
         names = "additem",
-        permissions = { Permissions.ADMIN, Permissions.TESTER },
+        permissions = { Permissions.ADMIN },
         description = "[ADMIN-Befehl]",
         optionType = { OptionType.USER, OptionType.STRING, OptionType.INTEGER },
         optionName = { "user", "item", "amount" },
         optionDesc = { "User", "Item", "Amount" },
-        optionRequired = { true, true, true }
+        optionRequired = { true, true, true },
+        embed = "AddItem"
 )
 public class AddItemCommand extends AdminCommand {
 
-    private String itemName;
-    private int amount;
+    private String itemName = null;
+    private int amount = 0;
 
     public AddItemCommand() {}
 
@@ -43,10 +48,9 @@ public class AddItemCommand extends AdminCommand {
     @Override
     public boolean use() {
         if(ItemHandler.itemExists(itemName)) {
-            user.addItemToInventory(ItemHandler.makeItem(itemName), amount);
-            event.reply("Hinweis 150" + amount + "Hinweis 151"
-                    + ItemHandler.itemMap.get(itemName).newInstance().getClass().getAnnotation(ItemProperties.class).name()
-                    + "Hinweis 152" + event.getOptionsByName("user").get(0).getAsUser().getAsMention() + ".").queue();
+            Item i = ItemHandler.makeItem(itemName);
+            mentionedUser.addItemToInventory(ItemHandler.makeItem(itemName), amount);
+            Messenger.respond(event, EmbedFactory.teamEmbed(this, TeamMessages.ADDITEM, amount, i.getClass().getAnnotation(ItemProperties.class).emote(), i.getClass().getAnnotation(ItemProperties.class).name(), mentionedUserD.getAsMention()));
         }
         return true;
     }

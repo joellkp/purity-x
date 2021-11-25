@@ -1,6 +1,6 @@
 package lang.executable.command.moderation_commands;
 
-import io.messenger.EmbedFactoryOld;
+import io.messenger.*;
 import lang.executable.command.Command;
 import lang.executable.command.CommandProperties;
 import lang.executable.Permissions;
@@ -9,7 +9,6 @@ import lang.executable.cooldown.CooldownType;
 import net.dv8tion.jda.api.entities.User;
 import net.dv8tion.jda.api.events.interaction.SlashCommandEvent;
 import net.dv8tion.jda.api.interactions.commands.OptionType;
-import util.Util;
 
 import java.time.Duration;
 import java.time.OffsetDateTime;
@@ -22,7 +21,8 @@ import java.util.concurrent.TimeUnit;
         optionType = { OptionType.USER, OptionType.STRING, OptionType.INTEGER, OptionType.INTEGER },
         optionName = { "user", "grund", "deletiondays", "dauer" },
         optionDesc = { "User", "Grund", "DeletionDays (max. 7)", "Dauer (in h)" },
-        optionRequired = { true, true, false, false }
+        optionRequired = { true, true, false, false },
+        embed = "Bann"
 )
 public class BanCommand extends ModerationCommand {
 
@@ -54,10 +54,10 @@ public class BanCommand extends ModerationCommand {
     @Override
     public boolean use() {
 
-        String expireDate = duration == null ? "permanent" : "Hinweis 211" + Util.properDate(OffsetDateTime.now().plus(duration));
+        String expireDate = duration == null ? "permanent" : "bis zum <t:%d:F>".formatted(OffsetDateTime.now().plus(duration).toEpochSecond());
 
         banUser.openPrivateChannel().queue(channel -> {
-            channel.sendMessageEmbeds(EmbedFactoryOld.dummy("Hinweis 212" + expireDate + "Hinweis 213" + reason + "**" )).queue();
+            channel.sendMessageEmbeds(EmbedFactory.privateMessage(this, Messages.BAN_DM, event.getGuild().getName(), expireDate, reason)).queue();
         });
         try {
             TimeUnit.MILLISECONDS.sleep(200);
@@ -69,7 +69,7 @@ public class BanCommand extends ModerationCommand {
         if(duration != null) {
             mentionedUser.getCooldowns().put(CooldownType.TEMPBAN, new Cooldown(CooldownType.TEMPBAN, duration));
         }
-        event.reply("Hinweis 162" + banUser.getName() + " " + expireDate + "Hinweis 213" + reason).queue();
+        Messenger.respond(event, EmbedFactory.teamEmbed(this, TeamMessages.BAN, banUser.getAsMention(), expireDate, event.getUser().getAsMention()));
         return true;
     }
 }

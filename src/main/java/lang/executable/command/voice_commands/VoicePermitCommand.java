@@ -1,13 +1,14 @@
 package lang.executable.command.voice_commands;
 
-import lang.Server;
-import lang.User;
+import io.messenger.EmbedFactory;
+import io.messenger.Messages;
+import io.messenger.Messenger;
+import lang.clans.Clan;
 import lang.executable.command.Command;
 import lang.executable.command.CommandProperties;
 import lang.executable.Permissions;
 import net.dv8tion.jda.api.Permission;
 import net.dv8tion.jda.api.entities.Member;
-import net.dv8tion.jda.api.entities.VoiceChannel;
 import net.dv8tion.jda.api.events.interaction.SlashCommandEvent;
 import net.dv8tion.jda.api.interactions.commands.OptionType;
 
@@ -18,20 +19,36 @@ import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
 @CommandProperties(
-        names = {"voiceadd"},
+        names = "voiceadd",
         permissions = Permissions.USER,
-        description = "Hinweis 247",
+        description = "Stell ein, wer in deinen Voicechannel darf.",
         optionType = { OptionType.USER, OptionType.USER, OptionType.USER, OptionType.USER, OptionType.USER, OptionType.STRING },
         optionName = { "user1", "user2", "user3", "user4", "user5", "clan" },
         optionDesc = { "User", "User", "User", "User", "User", "Clan" },
-        optionRequired = { false, false, false, false, false, false }
+        optionRequired = { false, false, false, false, false, false },
+        embed = "Sprachchannel Zugriff Änderung"
 )
 public class VoicePermitCommand extends VoiceCommand {
+
+    private List<Member> users = new ArrayList<>();
+    private Clan clan = null;
 
     public VoicePermitCommand() {}
 
     public VoicePermitCommand(SlashCommandEvent event) {
         super(event);
+        for(int i = 1; i < 6; i++) {
+            if(!event.getOptionsByName("user" + i).isEmpty()) {
+                users.add(event.getOptionsByName("user" + i).get(0).getAsMember());
+            }
+        }
+        if(!event.getOptionsByName("clan").isEmpty()) {
+            String clanString = event.getOptionsByName("clan").get(0).getAsString();
+            clan = server.getClanMap().getOrDefault(clanString, null);
+            if(clan == null) {
+                clan = server.getClanTagMap().getOrDefault(clanString, null);
+            }
+        }
     }
 
     @Override
@@ -41,33 +58,26 @@ public class VoicePermitCommand extends VoiceCommand {
 
     @Override
     public boolean isEligible() {
-        return true;
+        return hasVoiceChannel()
+                && clanExists(clan)
+                && userIsNotSelf(users)
+                && userIsNotTeam(users);
     }
 
     @Override
     public boolean use() {
-        if(user.getVoiceChannelId() != 0) {
-
-            List<Member> addList = new ArrayList<>();
-
-            try {
-                VoiceChannel voiceChannel = event.getGuild().getVoiceChannelById(user.getVoiceChannelId());
-
-                for(int i = 1; i < 6; i++) {
-                    if(!event.getOptionsByName("user" + i).isEmpty()) {
-                        Member member = event.getOptionsByName("user" + i).get(0).getAsMember();
-
-                        addList.add(member);
-                        voiceChannel.getManager().putMemberPermissionOverride(member.getIdLong(), EnumSet.of(Permission.VOICE_CONNECT, Permission.VOICE_MOVE_OTHERS), null).queueAfter(500, TimeUnit.MILLISECONDS);
-                    }
+        if(clan != null) {
+            for(Long userId : clan.getClanMemberMap().keySet()) {
+                if(user.getUserId() != userId) {
+                    users.add(event.getGuild().retrieveMemberById(userId).complete());
                 }
-            } catch (Exception ignored) {
-            } finally {
-                event.reply("Hinweis 162" + addList.stream().map(Member::getEffectiveName).collect(Collectors.joining(", ")) + "Hinweis 248").queue();
             }
-        } else {
-            event.reply("Hinweis 240").queue();
         }
+        for(Member member : users) {
+            voiceChannel.getManager().putMemberPermissionOverride(member.getIdLong(), EnumSet.of(Permission.VOICE_CONNECT, Permission.VOICE_MOVE_OTHERS), null).queueAfter(500, TimeUnit.MILLISECONDS);
+        }
+        String userString = users.stream().map(Member::getAsMention).collect(Collectors.joining(", "));
+        Messenger.respond(event, EmbedFactory.successResponse(this, Messages.VOICE_PERMIT_SUCCESS, userString, voiceChannel.getAsMention()));
         return true;
     }
 }

@@ -1,20 +1,21 @@
 package lang.executable.command.voice_commands;
 
-import lang.Server;
-import lang.User;
+import io.messenger.EmbedFactory;
+import io.messenger.Messages;
+import io.messenger.Messenger;
 import lang.executable.command.Command;
 import lang.executable.command.CommandProperties;
 import lang.executable.Permissions;
 import net.dv8tion.jda.api.Permission;
-import net.dv8tion.jda.api.entities.VoiceChannel;
 import net.dv8tion.jda.api.events.interaction.SlashCommandEvent;
 
 import java.util.EnumSet;
 
 @CommandProperties(
-        names = {"voicelock"},
+        names = "voicelock",
         permissions = Permissions.USER,
-        description = "Hinweis 244"
+        description = "Öffne oder schließe deinen Voicechannel.",
+        embed = "Sprachchannel Änderung"
 )
 public class VoiceLockCommand extends VoiceCommand {
 
@@ -31,36 +32,17 @@ public class VoiceLockCommand extends VoiceCommand {
 
     @Override
     public boolean isEligible() {
-        return true;
+        return hasVoiceChannel();
     }
 
     @Override
     public boolean use() {
-
-        Server server = Server.servers.get(event.getGuild().getIdLong());
-        User user = server.getUsers().get(event.getUser().getIdLong());
-
-        if(user.getVoiceChannelId() != 0) {
-
-            try {
-                VoiceChannel voiceChannel = event.getGuild().getVoiceChannelById(user.getVoiceChannelId());
-
-                if(voiceChannel.getRolePermissionOverrides().isEmpty() || voiceChannel.getRolePermissionOverrides().get(0).getAllowed().contains(EnumSet.of(Permission.VOICE_CONNECT))) {
-                    voiceChannel.getManager().putRolePermissionOverride(event.getGuild().getPublicRole().getIdLong(), null, EnumSet.of(Permission.VOICE_CONNECT)).queue();
-                    event.reply("Hinweis 245").queue();
-                } else {
-                    voiceChannel.getManager().putRolePermissionOverride(event.getGuild().getPublicRole().getIdLong(), EnumSet.of(Permission.VOICE_CONNECT), null).queue();
-                    event.reply("Hinweis 246").queue();
-                }
-
-            } catch (Exception e) {
-
-                System.err.println(e.getStackTrace().toString());
-                event.reply("Fehler").queue();
-
-            }
+        if(voiceChannel.getRolePermissionOverrides().isEmpty() || voiceChannel.getRolePermissionOverrides().get(0).getAllowed().contains(EnumSet.of(Permission.VOICE_CONNECT))) {
+            voiceChannel.getManager().putRolePermissionOverride(event.getGuild().getPublicRole().getIdLong(), null, EnumSet.of(Permission.VOICE_CONNECT)).queue();
+            Messenger.respond(event, EmbedFactory.successResponse(this, Messages.VOICE_LOCK_SUCCESS, voiceChannel.getAsMention(), "gelockt"));
         } else {
-            event.reply("Hinweis 240").queue();
+            voiceChannel.getManager().putRolePermissionOverride(event.getGuild().getPublicRole().getIdLong(), EnumSet.of(Permission.VOICE_CONNECT), null).queue();
+            Messenger.respond(event, EmbedFactory.successResponse(this, Messages.VOICE_LOCK_SUCCESS, voiceChannel.getAsMention(), "entlockt"));
         }
         return true;
     }

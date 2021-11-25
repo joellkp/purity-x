@@ -1,12 +1,13 @@
 package lang.executable.command.admin_commands;
 
+import io.messenger.EmbedFactory;
+import io.messenger.Messenger;
+import io.messenger.TeamMessages;
 import lang.executable.command.Command;
 import lang.executable.command.CommandProperties;
 import lang.executable.Permissions;
 import net.dv8tion.jda.api.events.interaction.SlashCommandEvent;
 import net.dv8tion.jda.api.interactions.commands.OptionType;
-
-import java.util.Locale;
 
 @CommandProperties(
         names = "permit",
@@ -15,14 +16,18 @@ import java.util.Locale;
         optionType = { OptionType.USER, OptionType.STRING },
         optionName = { "user", "permission" },
         optionDesc = { "User", "Permission" },
-        optionRequired = { true, true }
+        optionRequired = { true, true },
+        embed = "Permit"
 )
 public class PermissionGiveCommand extends AdminCommand {
+
+    private String permission = null;
 
     public PermissionGiveCommand() {}
 
     public PermissionGiveCommand(SlashCommandEvent event) {
         super(event);
+
     }
 
     @Override
@@ -37,20 +42,15 @@ public class PermissionGiveCommand extends AdminCommand {
 
     @Override
     public boolean use() {
-
-        try {
-            Permissions permission = Permissions.valueOf(event.getOptionsByName("permission").get(0).getAsString().toUpperCase(Locale.ROOT));
-            if(user.getPermissions().contains(permission)) {
-                user.removePermission(permission);
-                event.reply("Hinweis 156" + permission + "Hinweis 157" + event.getOptionsByName("user").get(0).getAsUser().getName() + "`.").queue();
-            } else {
-                user.addPermission(permission);
-                event.reply("Hinweis 158" + permission + "Hinweis 159" + event.getOptionsByName("user").get(0).getAsUser().getName() + "`.").queue();
-            }
-        } catch(IllegalArgumentException e) {
-            event.reply("Hinweis 160" + event.getOptionsByName("permission").get(0).getAsString().toUpperCase() + "Hinweis 161").queue();
+        String g = "gegeben";
+        Permissions permission = Permissions.valueOf(event.getOptionsByName("permission").get(0).getAsString().toUpperCase());
+        if(mentionedUser.getPermissions().contains(permission)) {
+            mentionedUser.removePermission(permission);
+            g = "entfernt";
+        } else {
+            mentionedUser.addPermission(permission);
         }
-
+        Messenger.respond(event, EmbedFactory.teamEmbed(this, TeamMessages.PERM, mentionedUserD.getAsMention(), permission.toString(), g));
         return true;
     }
 }

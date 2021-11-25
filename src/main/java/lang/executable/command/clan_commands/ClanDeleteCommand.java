@@ -1,21 +1,20 @@
 package lang.executable.command.clan_commands;
 
-import io.messenger.EmbedFactoryOld;
+import io.messenger.*;
 import lang.User;
 import lang.executable.Permissions;
 import lang.executable.command.Command;
 import lang.executable.command.CommandProperties;
-import lang.executable.sessions.Session;
 import lang.executable.sessions.SessionResponseType;
+import net.dv8tion.jda.api.entities.MessageEmbed;
 import net.dv8tion.jda.api.events.interaction.ButtonClickEvent;
 import net.dv8tion.jda.api.events.interaction.SlashCommandEvent;
-import net.dv8tion.jda.api.interactions.components.Button;
-import net.dv8tion.jda.api.requests.restaction.interactions.UpdateInteractionAction;
 
 @CommandProperties(
         names = "clandelete",
         permissions = Permissions.USER,
-        description = "Lösche deinen Clan mitsamt der Clanrolle, Tag und Channel."
+        description = "Lösche deinen Clan mitsamt der Clanrolle, Tag und Channel.",
+        embed = "Clanlöschung"
 )
 public class ClanDeleteCommand extends ClanCommand{
 
@@ -37,48 +36,41 @@ public class ClanDeleteCommand extends ClanCommand{
 
     @Override
     public boolean use() {
-        event.replyEmbeds(EmbedFactoryOld.dummy("Hinweis 173"))
-                .addActionRow(
-                        Button.danger("y", "Löschen"),
-                        Button.success("n", "Abbrechen"))
-                .queue((reply) -> {
-                    Long interactionId = reply.getInteraction().getIdLong();
-                    session = new Session(user.getUserId(), event, this, interactionId, null, SessionResponseType.BUTTON);
-                });
-        return true;
+        MessageEmbed embed = EmbedFactory.askResponse(this, Messages.CLAN_DELETE_QUESTION, clan.getName());
+        Messenger.respond(this, event, embed, ActionRowFactory.acceptButtons("Abbrechen", "Löschen"), SessionResponseType.BUTTON);
 
+        return true;
     }
 
     @Override
     public boolean state_0() {
-        ButtonClickEvent event = (ButtonClickEvent) session.getNewEvent();
-        UpdateInteractionAction embed;
+        ButtonClickEvent newEvent = (ButtonClickEvent) session.getNewEvent();
 
-        if(event.getButton().getId().equals("y")) {
+        if(newEvent.getButton().getId().startsWith("n")) {
             for(Long userId : clan.getClanMemberMap().keySet()) {
-                User user = server.getUsers().get(userId);
-                user.getClans().remove(clan);
+                User us = server.getUsers().get(userId);
+                us.getClans().remove(clan);
             }
             if(clan.getRoleId() != 0) {
-                event.getGuild().getRoleById(clan.getRoleId()).delete().complete();
+                newEvent.getGuild().getRoleById(clan.getRoleId()).delete().complete();
             }
             if(clan.getTextMessageChannelId() != 0) {
-                event.getGuild().getTextChannelById(clan.getTextMessageChannelId()).delete().complete();
+                newEvent.getGuild().getTextChannelById(clan.getTextMessageChannelId()).delete().complete();
             }
             server.getClanMap().remove(clan.getName());
             server.getClanIdMap().remove(user.getUserId());
             if(clan.getTag() != null) {
                 server.getClanTagMap().remove(clan.getTag());
             }
-            embed = event.editMessageEmbeds(EmbedFactoryOld.dummy("Hinweis 174"));
+            Messenger.edit(newEvent,
+                    EmbedFactory.successResponse(this, Messages.CLAN_DELETE_SUCCESS),
+                    ActionRowFactory.disableButtons(newEvent.getMessage().getActionRows().get(0)));
         } else {
-            embed = event.editMessageEmbeds(EmbedFactoryOld.dummy("Hinweis 175"));
+            Messenger.edit(newEvent,
+                    EmbedFactory.cancelResponse(this),
+                    ActionRowFactory.disableButtons(newEvent.getMessage().getActionRows().get(0)));
         }
 
-        embed.setActionRow(
-                Button.danger("y", "Löschen").asDisabled(),
-                Button.success("n", "Abbrechen").asDisabled())
-                .queue();
         return true;
     }
 }

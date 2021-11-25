@@ -1,17 +1,13 @@
 package lang.executable.command.moderation_commands;
 
-import lang.User;
-import lang.executable.command.Command;
+import lang.executable.command.info_commands.InfoCommand;
 import net.dv8tion.jda.api.events.interaction.SlashCommandEvent;
 
-public abstract class ModerationCommand extends Command {
-
-    protected User mentionedUser = null;
+public abstract class ModerationCommand extends InfoCommand {
 
     public ModerationCommand() {}
 
     public ModerationCommand(SlashCommandEvent event) {
         super(event);
-        mentionedUser = event.getOptionsByName("user").isEmpty() ? null : server.getUsers().get(event.getOptionsByName("user").get(0).getAsUser().getIdLong());
     }
 }

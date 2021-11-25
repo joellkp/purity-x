@@ -1,17 +1,14 @@
 package lang.executable.command.clan_commands;
 
-import io.messenger.EmbedFactoryOld;
+import io.messenger.*;
 import lang.executable.Permissions;
 import lang.executable.command.Command;
 import lang.executable.command.CommandProperties;
-import lang.executable.sessions.Session;
 import lang.executable.sessions.SessionResponseType;
 import net.dv8tion.jda.api.entities.Role;
 import net.dv8tion.jda.api.events.interaction.ButtonClickEvent;
 import net.dv8tion.jda.api.events.interaction.SlashCommandEvent;
 import net.dv8tion.jda.api.interactions.commands.OptionType;
-import net.dv8tion.jda.api.interactions.components.Button;
-import net.dv8tion.jda.api.requests.restaction.interactions.UpdateInteractionAction;
 
 @CommandProperties(
         names = "clanleave",
@@ -19,7 +16,9 @@ import net.dv8tion.jda.api.requests.restaction.interactions.UpdateInteractionAct
         description = "Verlasse einen deiner Clans.",
         optionType = OptionType.STRING,
         optionName = "clan",
-        optionDesc = "Clan"
+        optionDesc = "Der Clan, den du verlassen willst",
+        optionRequired = true,
+        embed = "Clan Verlassen"
 )
 public class ClanLeaveCommand extends ClanCommand {
 
@@ -43,39 +42,30 @@ public class ClanLeaveCommand extends ClanCommand {
 
     @Override
     public boolean use() {
-        event.replyEmbeds(EmbedFactoryOld.dummy("Hinweis 200" + clan.getName()))
-                .addActionRow(
-                        Button.danger("y", "Verlassen"),
-                        Button.success("n", "Abbrechen"))
-                .queue((reply) -> {
-                    Long interactionId = reply.getInteraction().getIdLong();
-                    session = new Session(user.getUserId(), event, this, interactionId, null, SessionResponseType.BUTTON);
-                });
+        Messenger.respond(this, event, EmbedFactory.askResponse(this, Messages.CLAN_LEAVE_QUESTION, clan.getName()), ActionRowFactory.acceptButtons("Verlassen", null), SessionResponseType.BUTTON);
         return true;
     }
 
     @Override
     public boolean state_0() {
-        ButtonClickEvent event = (ButtonClickEvent) session.getNewEvent();
-        UpdateInteractionAction embed;
+        ButtonClickEvent newEvent = (ButtonClickEvent) session.getNewEvent();
 
-        if(event.getButton().getId().equals("y")) {
+        if(newEvent.getButton().getId().equals("y")) {
             clan.getClanMemberMap().remove(user.getUserId());
             user.getClans().remove(clan);
 
             if(clan.getRoleId() != 0) {
-                Role role = event.getGuild().getRoleById(clan.getRoleId());
-                event.getGuild().removeRoleFromMember(user.getUserId(), role).complete();
+                Role role = newEvent.getGuild().getRoleById(clan.getRoleId());
+                newEvent.getGuild().removeRoleFromMember(user.getUserId(), role).complete();
             }
-            embed = event.editMessageEmbeds(EmbedFactoryOld.dummy("Hinweis 201"));
+            Messenger.edit(newEvent,
+                    EmbedFactory.successResponse(this, Messages.CLAN_LEAVE_SUCCESS, clan.getName()),
+                    ActionRowFactory.disableButtons(newEvent.getMessage().getActionRows().get(0)));
         } else {
-            embed = event.editMessageEmbeds(EmbedFactoryOld.dummy("Hinweis 202"));
+            Messenger.edit(newEvent,
+                    EmbedFactory.cancelResponse(this),
+                    ActionRowFactory.disableButtons(newEvent.getMessage().getActionRows().get(0)));
         }
-
-        embed.setActionRow(
-                        Button.danger("y", "Verlassen").asDisabled(),
-                        Button.success("n", "Abbrechen").asDisabled())
-                .queue();
         return true;
     }
 
@@ -83,7 +73,7 @@ public class ClanLeaveCommand extends ClanCommand {
         if(clan.getOwnerId() != user.getUserId()) {
             return true;
         }
-        event.replyEmbeds(EmbedFactoryOld.dummy("Hinweis 203")).queue();
+        Messenger.respond(event, EmbedFactory.errorResponse(this, ErrorMessages.CLAN_OWNER_NOT_LEAVE));
         return false;
     }
 }

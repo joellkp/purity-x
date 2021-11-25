@@ -1,6 +1,6 @@
 package lang.executable.command.moderation_commands;
 
-import io.messenger.EmbedFactoryOld;
+import io.messenger.*;
 import lang.executable.Permissions;
 import lang.executable.command.Command;
 import lang.executable.command.CommandProperties;
@@ -16,7 +16,8 @@ import net.dv8tion.jda.api.interactions.commands.OptionType;
         optionType = { OptionType.USER, OptionType.STRING },
         optionName = { "user", "grund" },
         optionDesc = { "User", "Grund" },
-        optionRequired = { true, true }
+        optionRequired = { true, true },
+        embed = "Jail"
 )
 public class JailCommand extends ModerationCommand {
 
@@ -44,19 +45,21 @@ public class JailCommand extends ModerationCommand {
     @Override
     public boolean use() {
         Role jailRole = event.getGuild().getRoleById(server.getJailRoleId());
+        String jl = "entjailt";
         if(event.getGuild().getMember(jailUser).getRoles().contains(jailRole)) {
+
             jailUser.openPrivateChannel().queue(channel -> {
-                channel.sendMessageEmbeds(EmbedFactoryOld.dummy("Hinweis 215" + reason + "**" )).queue();
+                channel.sendMessageEmbeds(EmbedFactory.privateMessage(this, Messages.JAIL_DM, event.getGuild().getName(), "entjailt", reason)).queue();
             });
             event.getGuild().removeRoleFromMember(jailUser.getIdLong(), jailRole).queue();
-            event.reply("Hinweis 216").queue();
         } else {
+            jl = "gejailt";
             jailUser.openPrivateChannel().queue(channel -> {
-                channel.sendMessageEmbeds(EmbedFactoryOld.dummy("Hinweis 217" + reason + "**" )).queue();
+                channel.sendMessageEmbeds(EmbedFactory.privateMessage(this, Messages.JAIL_DM, event.getGuild().getName(), "gejailt", reason)).queue();
             });
             event.getGuild().addRoleToMember(jailUser.getIdLong(), jailRole).queue();
-            event.reply("Hinweis 218").queue();
         }
+        Messenger.respond(event, EmbedFactory.teamEmbed(this, TeamMessages.JAIL, mentionedUserD.getAsMention(), event.getUser().getAsMention(), jl, reason));
         return true;
     }
 }

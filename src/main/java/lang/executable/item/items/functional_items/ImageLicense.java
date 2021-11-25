@@ -1,5 +1,7 @@
 package lang.executable.item.items.functional_items;
 
+import lang.Server;
+import lang.User;
 import lang.executable.item.Item;
 import lang.executable.item.ItemProperties;
 import net.dv8tion.jda.api.events.interaction.SlashCommandEvent;
@@ -42,6 +44,8 @@ public class ImageLicense extends Item {
     }
 
     public void handleImage(MessageReceivedEvent event) {
+
+        User user = Server.servers.get(event.getGuild().getIdLong()).getUsers().get(event.getAuthor().getIdLong());
 
         if(user.getItemAmount(new ImageLicense()) >= event.getMessage().getAttachments().size()) {
 

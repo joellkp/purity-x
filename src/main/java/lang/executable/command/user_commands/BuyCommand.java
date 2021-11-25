@@ -1,4 +1,113 @@
 package lang.executable.command.user_commands;
 
-public class BuyCommand {
+import io.messenger.*;
+import lang.executable.Permissions;
+import lang.executable.command.Command;
+import lang.executable.command.CommandProperties;
+import lang.executable.item.Item;
+import lang.executable.item.ItemHandler;
+import lang.executable.item.ItemProperties;
+import lang.executable.item.items.valuable_items.Jewelry;
+import lang.executable.item.items.valuable_items.Junk;
+import lang.executable.item.items.valuable_items.Metal;
+import lang.executable.sessions.SessionResponseType;
+import net.dv8tion.jda.api.entities.MessageEmbed;
+import net.dv8tion.jda.api.events.interaction.ButtonClickEvent;
+import net.dv8tion.jda.api.events.interaction.SlashCommandEvent;
+import net.dv8tion.jda.api.interactions.commands.OptionType;
+
+@CommandProperties(
+        names = "buy",
+        permissions = Permissions.USER,
+        description = "Hinweis 330",
+        optionType = { OptionType.STRING, OptionType.NUMBER },
+        optionName = { "item", "menge" },
+        optionDesc = { "Das Item, welches du kaufen willst", "(Optional) Die Menge, wie oft das Item gekauft werden soll" },
+        optionRequired = { true, false },
+        embed = "Shopping Mall - Kauf"
+)
+public class BuyCommand extends UserCommand {
+
+    private String itemName;
+    private Item item;
+    private int amount;
+    private double price = 0.0;
+
+    public BuyCommand() {
+    }
+
+    public BuyCommand(SlashCommandEvent event) {
+        super(event);
+        itemName = event.getOptionsByName("item").get(0).getAsString().toLowerCase();
+        amount = event.getOptionsByName("menge").isEmpty() ? 1 : (int) event.getOptionsByName("menge").get(0).getAsDouble();
+    }
+
+    @Override
+    public Command newInstance(SlashCommandEvent event) {
+        return new BuyCommand(event);
+    }
+
+    @Override
+    public boolean isEligible() {
+        if (!itemExists(itemName)) {
+            return false;
+        }
+        item = ItemHandler.makeItem(itemName);
+        return itemIsBuyable()
+                && hasEnoughMoney();
+    }
+
+    @Override
+    public boolean use() {
+        switch (item.getClass().getSimpleName()) {
+            case "Junk" -> price = server.getRateManager().getJunkRate() * amount;
+            case "Metal" -> price = server.getRateManager().getMetalRate() * amount;
+            case "Jewelry" -> price = server.getRateManager().getJewelryRate() * amount;
+            default -> price = item.getClass().getAnnotation(ItemProperties.class).sellValue() * amount;
+        }
+        MessageEmbed embed = EmbedFactory.askResponse(this, Messages.BUY_ITEM_QUESTION, item.getClass().getAnnotation(ItemProperties.class).emote(), item.getClass().getAnnotation(ItemProperties.class).name(), amount, price);
+        Messenger.respond(this, event, embed, ActionRowFactory.acceptButtons("Kaufen", null), SessionResponseType.BUTTON);
+        return true;
+    }
+
+    @Override
+    public boolean state_0() {
+        ButtonClickEvent newEvent = (ButtonClickEvent) session.getNewEvent();
+        String buttonId = newEvent.getButton().getId();
+
+        if (buttonId.startsWith("y")) {
+            if (!isEligible()) {
+                Messenger.edit(newEvent, response, ActionRowFactory.disableButtons(((ButtonClickEvent) session.getNewEvent()).getMessage().getActionRows().get(0)));
+                return true;
+            }
+            item.buy(user, amount, price);
+            if (item.getClass() == Junk.class || item.getClass() == Metal.class || item.getClass() == Jewelry.class) {
+                server.getRateManager().changeRate(item, amount, false);
+            }
+            Messenger.edit((ButtonClickEvent) session.getNewEvent(),
+                    EmbedFactory.successResponse(this, Messages.BUY_ITEM_SUCCESS, item.getClass().getAnnotation(ItemProperties.class).emote(), item.getClass().getAnnotation(ItemProperties.class).name(), amount, price, user.getBalance()),
+                    ActionRowFactory.disableButtons(((ButtonClickEvent) session.getNewEvent()).getMessage().getActionRows().get(0)));
+        } else {
+            Messenger.edit((ButtonClickEvent) session.getNewEvent(),
+                    EmbedFactory.cancelResponse(this),
+                    ActionRowFactory.disableButtons(((ButtonClickEvent) session.getNewEvent()).getMessage().getActionRows().get(0)));
+        }
+        return true;
+    }
+
+    public boolean itemIsBuyable() {
+        if(item.getClass().getAnnotation(ItemProperties.class).shopPrice() > 0.0) {
+            return true;
+        }
+        response = EmbedFactory.errorResponse(this, ErrorMessages.ITEM_NOT_BUYABLE, item.getClass().getAnnotation(ItemProperties.class).emote(), item.getClass().getAnnotation(ItemProperties.class).name());
+        return false;
+    }
+
+    public boolean hasEnoughMoney() {
+        if(user.getBalance() >= price) {
+            return true;
+        }
+        response = EmbedFactory.errorResponse(this, ErrorMessages.NOT_ENOUGH_MONEY);
+        return false;
+    }
 }

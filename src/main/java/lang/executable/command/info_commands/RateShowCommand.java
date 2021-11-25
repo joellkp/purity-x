@@ -1,30 +1,29 @@
-package lang.executable.command.user_commands;
+package lang.executable.command.info_commands;
 
+import io.messenger.EmbedFactory;
+import io.messenger.Messenger;
 import lang.executable.Permissions;
 import lang.executable.command.Command;
 import lang.executable.command.CommandProperties;
 import net.dv8tion.jda.api.events.interaction.SlashCommandEvent;
-import net.dv8tion.jda.api.interactions.commands.OptionType;
 
 @CommandProperties(
-        names = "userinfo",
+        names = "rates",
         permissions = Permissions.USER,
-        description = "Hinweis 235",
-        optionType = OptionType.USER,
-        optionName = "user",
-        optionDesc = "User"
+        description = "Lass dir die aktuellen Kurse von Junk, Metall und Schmuck anzeigen.",
+        embed = "Aktuelle Kurse"
 )
-public class UserInfoCommand extends UserCommand{
+public class RateShowCommand extends Command {
 
-    public UserInfoCommand() {}
+    public RateShowCommand() {}
 
-    public UserInfoCommand(SlashCommandEvent event) {
+    public RateShowCommand(SlashCommandEvent event) {
         super(event);
     }
 
     @Override
     public Command newInstance(SlashCommandEvent event) {
-        return new UserInfoCommand(event);
+        return new RateShowCommand(event);
     }
 
     @Override
@@ -34,10 +33,7 @@ public class UserInfoCommand extends UserCommand{
 
     @Override
     public boolean use() {
-
-
+        Messenger.respond(event, EmbedFactory.rateShow(this, server));
         return true;
     }
-
-
 }

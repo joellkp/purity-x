@@ -1,6 +1,8 @@
 package lang.executable.command.clan_commands;
 
-import io.messenger.EmbedFactoryOld;
+import io.messenger.EmbedFactory;
+import io.messenger.Messages;
+import io.messenger.Messenger;
 import lang.clans.ClanRoles;
 import lang.executable.Permissions;
 import lang.executable.command.Command;
@@ -14,12 +16,13 @@ import net.dv8tion.jda.api.interactions.commands.OptionType;
         description = "Hinweis 176",
         optionType = OptionType.USER,
         optionName = "user",
-        optionDesc = "User",
-        optionRequired = true
+        optionDesc = "Der User, der degradiert werden soll",
+        optionRequired = true,
+        embed = "Clan Degradierung"
 )
 public class ClanDemoteCommand extends ClanCommand {
 
-    private Long mentionedUserId;
+    private long mentionedUserId;
 
     public ClanDemoteCommand() {}
 
@@ -43,7 +46,7 @@ public class ClanDemoteCommand extends ClanCommand {
     @Override
     public boolean use() {
         clan.getClanMemberMap().put(mentionedUserId, ClanRoles.USER);
-        event.replyEmbeds(EmbedFactoryOld.dummy("Hinweis 177")).queue();
+        Messenger.respond(event, EmbedFactory.successResponse(this, Messages.CLAN_DEMOTE_SUCCESS, event.getGuild().retrieveMemberById(mentionedUserId).complete().getAsMention(), clan.getName()));
         return true;
     }
 }

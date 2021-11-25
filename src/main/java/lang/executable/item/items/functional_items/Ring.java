@@ -45,7 +45,7 @@ public class Ring extends Item {
     @Override
     public boolean use() {
 
-        if(event.getOptionsByName("message").isEmpty() && (event.getOptionsByName("user").isEmpty() || event.getOptionsByName("text").isEmpty())) {
+        if(event.getOptionsByName("nachricht").isEmpty() && (event.getOptionsByName("user").isEmpty() || event.getOptionsByName("nachricht").isEmpty())) {
 
             String description = "Hinweis 279";
 
@@ -56,7 +56,7 @@ public class Ring extends Item {
 
         User proposer = event.getUser();
         User proposedUser = event.getOptionsByName("user").get(0).getAsUser();
-        String proposeMessage = event.getOptionsByName("message").isEmpty() ? event.getOptionsByName("text").get(0).getAsString() : event.getOptionsByName("message").get(0).getAsString();
+        String proposeMessage = event.getOptionsByName("nachricht").isEmpty() ? event.getOptionsByName("nachricht").get(0).getAsString() : event.getOptionsByName("nachricht").get(0).getAsString();
 
         lang.User user1 = user;
         lang.User user2 = server.getUsers().get(proposedUser.getIdLong());

@@ -15,7 +15,8 @@ public class SelectionMenuListener extends ListenerAdapter {
 
         if(Session.activeSessionMap.containsKey(userId)) {
             Session.activeSessionMap.get(userId).handle(event, SessionResponseType.SELECTION, true);
-        } else if(Session.activeAnswerMap.containsKey(userId)) {
+        }
+        if(Session.activeAnswerMap.containsKey(userId)) {
             Session.activeAnswerMap.get(userId).handle(event, SessionResponseType.SELECTION,false);
         }
 

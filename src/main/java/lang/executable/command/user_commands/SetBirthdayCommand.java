@@ -1,6 +1,6 @@
 package lang.executable.command.user_commands;
 
-import io.messenger.EmbedFactoryOld;
+import io.messenger.*;
 import lang.executable.Permissions;
 import lang.executable.command.Command;
 import lang.executable.command.CommandProperties;
@@ -16,8 +16,9 @@ import java.time.ZoneOffset;
         description = "Setze dein Geburtsdatum, um an deinem Geburtstag eine Überraschung zu erhalten!",
         optionType = { OptionType.NUMBER, OptionType.NUMBER },
         optionName = { "tag", "monat" },
-        optionDesc = { "Tag", "Monat" },
-        optionRequired = { true, true }
+        optionDesc = { "Der Tag deines Geburtsdatums", "Der Monat deines Geburtsdatums" },
+        optionRequired = { true, true },
+        embed = "Geburtstag"
 )
 public class SetBirthdayCommand extends Command {
 
@@ -39,16 +40,14 @@ public class SetBirthdayCommand extends Command {
 
     @Override
     public boolean isEligible() {
-        return isCorrectDate()
-                && birthdayNotSet();
+        return birthdayNotSet()
+                && isCorrectDate();
     }
 
     @Override
     public boolean use() {
-
         user.setBirthday(OffsetDateTime.of(0, month, day, 0, 0, 0, 0, ZoneOffset.UTC));
-        event.replyEmbeds(EmbedFactoryOld.dummy("Hinweis 229")).queue();
-
+        Messenger.respond(event, EmbedFactory.successResponse(this, Messages.BIRTHDAY_SET_SUCCESS, day, month));
         return true;
     }
 
@@ -72,7 +71,7 @@ public class SetBirthdayCommand extends Command {
                 }
              }
         }
-        event.replyEmbeds(EmbedFactoryOld.dummy("Hinweis 230")).queue();
+        response = EmbedFactory.errorResponse(this, ErrorMessages.WRONG_DATE);
         return false;
     }
 
@@ -80,7 +79,7 @@ public class SetBirthdayCommand extends Command {
         if(user.getBirthday() == null) {
             return true;
         }
-        event.replyEmbeds(EmbedFactoryOld.dummy("Hinweis 231")).queue();
+        response = EmbedFactory.errorResponse(this, ErrorMessages.BIRTHDAY_ALREADY_SET);
         return false;
     }
 }

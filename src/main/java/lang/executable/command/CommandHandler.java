@@ -1,11 +1,14 @@
 package lang.executable.command;
 
-import io.messenger.EmbedFactoryOld;
+import io.messenger.EmbedFactory;
+import io.messenger.ErrorMessages;
+import io.messenger.Messenger;
 import lang.PurityBot;
 import lang.Server;
 import lang.executable.Permissions;
 import lang.executable.command.admin_commands.*;
 import lang.executable.command.clan_commands.*;
+import lang.executable.command.info_commands.*;
 import lang.executable.command.moderation_commands.*;
 import lang.executable.command.voice_commands.*;
 import lang.executable.command.user_commands.*;
@@ -30,6 +33,7 @@ public class CommandHandler {
         commandList.add(new CheckInCommand());
         commandList.add(new XpShowCommand());
         commandList.add(new PermissionGiveCommand());
+        commandList.add(new ReloadCommand());
         commandList.add(new KickCommand());
         commandList.add(new BanCommand());
         commandList.add(new UnbanCommand());
@@ -37,9 +41,9 @@ public class CommandHandler {
         commandList.add(new MuteCommand());
         commandList.add(new JailCommand());
         commandList.add(new ClearMessagesCommand());
+        commandList.add(new AnnounceCommand());
         commandList.add(new PayCommand());
         commandList.add(new AddMoneyCommand());
-        commandList.add(new RemoveMoneyCommand());
         commandList.add(new UseItemCommand());
         commandList.add(new AddItemCommand());
         commandList.add(new RemoveItemCommand());
@@ -47,8 +51,11 @@ public class CommandHandler {
         commandList.add(new SetBirthdayCommand());
         commandList.add(new UserInfoCommand());
         commandList.add(new SellCommand());
+        commandList.add(new BuyCommand());
         commandList.add(new ProposeCommand());
+        commandList.add(new RateShowCommand());
         commandList.add(new DivorceCommand());
+        commandList.add(new VoiceMuteCommand());
         commandList.add(new VoiceLockCommand());
         commandList.add(new VoiceUserLimitCommand());
         commandList.add(new VoiceKickCommand());
@@ -106,9 +113,11 @@ public class CommandHandler {
             Command command = commandMap.get(commandName).newInstance(event);
             if(command.isEligible()) {
                 command.use();
+            } else {
+                Messenger.respond(command);
             }
         } else {
-            event.replyEmbeds(EmbedFactoryOld.embedNoPermissionsMessage()).queue();
+            Messenger.respond(event, EmbedFactory.errorResponse(commandMap.get(commandName).newInstance(event), ErrorMessages.INSUFFICIENT_PERMISSIONS));
         }
 
     }

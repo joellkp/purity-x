@@ -1,15 +1,18 @@
 package lang.executable.command;
 
-import io.messenger.EmbedFactoryOld;
+import io.messenger.EmbedFactory;
+import io.messenger.ErrorMessages;
 import lang.Server;
 import lang.User;
 import lang.executable.Executable;
 import lang.executable.Permissions;
 import lang.executable.cooldown.Cooldown;
+import net.dv8tion.jda.api.entities.Member;
+import net.dv8tion.jda.api.entities.MessageEmbed;
 import net.dv8tion.jda.api.events.interaction.SlashCommandEvent;
 import net.dv8tion.jda.api.interactions.commands.OptionType;
 
-import java.time.format.DateTimeFormatter;
+import java.util.List;
 
 
 @CommandProperties(
@@ -18,12 +21,13 @@ import java.time.format.DateTimeFormatter;
         description = "Description",
         optionType = { OptionType.USER },
         optionName = { "optionname" }, // has to be lowercase
-        optionDesc = {"Option Description" },
+        optionDesc = { "Option Description" },
         optionRequired = { false }
 )
 public abstract class Command extends Executable implements CommandFactory {
 
     protected SlashCommandEvent event;
+    protected MessageEmbed response;
     protected Server server;
     protected User user;
 
@@ -40,25 +44,58 @@ public abstract class Command extends Executable implements CommandFactory {
         if(user.getUserId() != userId) {
             return true;
         }
-        event.replyEmbeds(EmbedFactoryOld.dummy("Hinweis 146"))
-                .queue();
+        response = EmbedFactory.errorResponse(this, ErrorMessages.SELF_TAG);
         return false;
+    }
+
+    public boolean userIsNotSelf(List<Member> users) {
+        for(Member member : users) {
+            if(!userIsNotSelf(member.getIdLong())) {
+                return false;
+            }
+        }
+        return true;
     }
 
     public boolean userIsNotBot() {
         if(!event.getOptionsByName("user").isEmpty() && event.getOptionsByName("user").get(0).getAsUser().isBot()) {
-            event.replyEmbeds(EmbedFactoryOld.dummy("Hinweis 147")).queue();
+            response = EmbedFactory.errorResponse(this, ErrorMessages.USER_IS_BOT);
             return false;
         }
         return true;
+    }
+
+    public boolean amountIsBetween(int amount, int a, int b) {
+        if(amount >= a && amount <= b) {
+            return true;
+        }
+        response = EmbedFactory.errorResponse(this, ErrorMessages.AMOUNT_INCORRECT, a, b);
+        return false;
     }
 
     public boolean cooldownUp(Cooldown cooldown) {
         if(cooldown.expired()) {
             return true;
         }
-        event.replyEmbeds(EmbedFactoryOld.dummy("Hinweis 148" + cooldown.getCooldownType().getName() + "Hinweis 149" + cooldown.getExpireTime().format(DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm:ss")))).queue();
+        response = EmbedFactory.errorResponse(this, ErrorMessages.COOLDOWN_NOT_UP, cooldown.getCooldownType().getName(), cooldown.getExpireTime().toEpochSecond());
         return false;
+    }
+
+    public boolean userIsNotTeam(Member member) {
+        if(!server.getTeamMemberIds().contains(member.getIdLong())) {
+            return true;
+        }
+        response = EmbedFactory.errorResponse(this, ErrorMessages.IS_TEAM_MEMBER, member.getAsMention());
+        return false;
+    }
+
+    public boolean userIsNotTeam(List<Member> users) {
+        for(Member member : users) {
+            if(!userIsNotTeam(member)) {
+                return false;
+            }
+        }
+        return true;
     }
 
     public SlashCommandEvent getEvent() {
@@ -67,6 +104,14 @@ public abstract class Command extends Executable implements CommandFactory {
 
     public void setEvent(SlashCommandEvent event) {
         this.event = event;
+    }
+
+    public MessageEmbed getResponse() {
+        return response;
+    }
+
+    public void setResponse(MessageEmbed response) {
+        this.response = response;
     }
 
     public Server getServer() {

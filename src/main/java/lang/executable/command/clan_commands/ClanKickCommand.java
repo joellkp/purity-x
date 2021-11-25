@@ -1,6 +1,9 @@
 package lang.executable.command.clan_commands;
 
+import io.messenger.EmbedFactory;
 import io.messenger.EmbedFactoryOld;
+import io.messenger.Messages;
+import io.messenger.Messenger;
 import lang.User;
 import lang.executable.Permissions;
 import lang.executable.command.Command;
@@ -15,8 +18,9 @@ import net.dv8tion.jda.api.interactions.commands.OptionType;
         description = "Kicke einen Member aus deinem Clan.",
         optionType = OptionType.USER,
         optionName = "user",
-        optionDesc = "User",
-        optionRequired = true
+        optionDesc = "Der User, der aus deinen Clan entfernt werden soll.",
+        optionRequired = true,
+        embed = "Clankick"
 )
 public class ClanKickCommand extends ClanCommand {
 
@@ -53,7 +57,7 @@ public class ClanKickCommand extends ClanCommand {
             event.getGuild().removeRoleFromMember(mentionedUserId, role).complete();
         }
 
-        event.replyEmbeds(EmbedFactoryOld.dummy("Hinweis 199")).queue();
+        Messenger.respond(event, EmbedFactory.successResponse(this, Messages.CLAN_KICK_SUCCESS, event.getGuild().retrieveMemberById(mentionedUserId).complete().getAsMention(), clan.getName()));
         return true;
     }
 }

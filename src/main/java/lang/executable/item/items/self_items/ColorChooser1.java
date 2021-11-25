@@ -21,7 +21,7 @@ import java.util.stream.Collectors;
 @ItemProperties(
         name = "Farbwähler I",
         alias = { "farbwähler 1", "fw1", "colorchooser 1", "colorchooser i", "colorchooser1" },
-        emote = "value_285",
+        emote = "\uD83D\uDD8C",
         description = " ",
         sellValue = 250.0,
         shopPrice = 1000.0

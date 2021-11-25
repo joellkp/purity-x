@@ -10,10 +10,10 @@ import net.dv8tion.jda.api.interactions.commands.OptionType;
 @CommandProperties(
         names = "claninfo",
         permissions = Permissions.USER,
-        description = "Hinweis 178",
+        description = "Lasse dir eine Übersicht über einen Clan anzeigen.",
         optionType = OptionType.STRING,
         optionName = "clan",
-        optionDesc = "Clan"
+        optionDesc = "(Optional) Der Clan, dessen Übersicht du sehen willst"
 )
 public class ClanInfoCommand extends ClanCommand {
 

@@ -1,12 +1,13 @@
 package lang.executable.command.voice_commands;
 
-import lang.Server;
+import io.messenger.EmbedFactory;
+import io.messenger.Messages;
+import io.messenger.Messenger;
 import lang.executable.command.Command;
 import lang.executable.command.CommandProperties;
 import lang.executable.Permissions;
 import net.dv8tion.jda.api.Permission;
 import net.dv8tion.jda.api.entities.Member;
-import net.dv8tion.jda.api.entities.VoiceChannel;
 import net.dv8tion.jda.api.events.interaction.SlashCommandEvent;
 import net.dv8tion.jda.api.interactions.commands.OptionType;
 
@@ -14,20 +15,24 @@ import java.util.EnumSet;
 import java.util.concurrent.TimeUnit;
 
 @CommandProperties(
-        names = {"voicekick"},
+        names = "voicekick",
         permissions = Permissions.USER,
-        description = "Hinweis 241",
+        description = "Kicke jemanden aus deinem Voicechannel und sperre seinen Zugriff, zu joinen.",
         optionType = OptionType.USER,
         optionName = "user",
-        optionDesc = "User",
-        optionRequired = true
+        optionDesc = "Der User, der aus deinem Voicechannel gekickt werden soll",
+        optionRequired = true,
+        embed = "Sprachchannel Kick"
 )
 public class VoiceKickCommand extends VoiceCommand {
+
+    private Member kickMember = null;
 
     public VoiceKickCommand() {}
 
     public VoiceKickCommand(SlashCommandEvent event) {
         super(event);
+        kickMember = event.getOptionsByName("user").get(0).getAsMember();
     }
 
     @Override
@@ -37,33 +42,19 @@ public class VoiceKickCommand extends VoiceCommand {
 
     @Override
     public boolean isEligible() {
-        return true;
+        return hasVoiceChannel()
+                && userIsNotSelf(kickMember.getIdLong())
+                && userInVoiceChannel(kickMember)
+                && userIsNotTeam(kickMember);
     }
 
     @Override
     public boolean use() {
-        if(user.getVoiceChannelId() != 0) {
-
-            try {
-                VoiceChannel voiceChannel = event.getGuild().getVoiceChannelById(user.getVoiceChannelId());
-                Member kickMember = event.getOptionsByName("user").get(0).getAsMember();
-
-                if(voiceChannel.getMembers().contains(kickMember)) {
-                    event.getGuild().kickVoiceMember(kickMember).queue();
-                    voiceChannel.getManager().putMemberPermissionOverride(kickMember.getIdLong(), null, EnumSet.of(Permission.VOICE_CONNECT, Permission.VOICE_MOVE_OTHERS)).queueAfter(500, TimeUnit.MILLISECONDS);
-                    event.reply("Hinweis 242").queue();
-                } else {
-                    event.reply("Hinweis 243").queue();
-                }
-
-            } catch (Exception ignored) {
-
-                event.reply("Hinweis 240").queue();
-
-            }
-        } else {
-            event.reply("Hinweis 240").queue();
+        event.getGuild().kickVoiceMember(kickMember).queue();
+        if(!event.getGuild().getVoiceChannelById(voiceChannelId).getMembers().isEmpty()) {
+            voiceChannel.getManager().putMemberPermissionOverride(kickMember.getIdLong(), null, EnumSet.of(Permission.VOICE_CONNECT, Permission.VOICE_MOVE_OTHERS)).queueAfter(500, TimeUnit.MILLISECONDS);
         }
+        Messenger.respond(event, EmbedFactory.successResponse(this, Messages.VOICE_KICK_SUCCESS, kickMember.getAsMention()));
         return true;
     }
 }
