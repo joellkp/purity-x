@@ -1,6 +1,7 @@
 package lang.executable.command.clan_commands;
 
-import io.messenger.EmbedFactoryOld;
+import io.messenger.EmbedFactory;
+import io.messenger.Messenger;
 import lang.executable.Permissions;
 import lang.executable.command.Command;
 import lang.executable.command.CommandProperties;
@@ -13,7 +14,8 @@ import net.dv8tion.jda.api.interactions.commands.OptionType;
         description = "Lasse dir eine Übersicht über einen Clan anzeigen.",
         optionType = OptionType.STRING,
         optionName = "clan",
-        optionDesc = "(Optional) Der Clan, dessen Übersicht du sehen willst"
+        optionDesc = "(Optional) Der Clan, dessen Übersicht du sehen willst",
+        embed = "Clanübersicht"
 )
 public class ClanInfoCommand extends ClanCommand {
 
@@ -35,14 +37,7 @@ public class ClanInfoCommand extends ClanCommand {
 
     @Override
     public boolean use() {
-        StringBuilder memberList = new StringBuilder("\n" + event.getGuild().retrieveMemberById(clan.getOwnerId()).complete().getAsMention() + "Hinweis 179");
-        for(var entry : clan.getClanMemberMap().entrySet()) {
-            if(entry.getKey() != clan.getOwnerId()) {
-                memberList.append("\n" + event.getGuild().retrieveMemberById(entry.getKey()).complete().getAsMention() + " - `" + entry.getValue().name() + "`");
-            }
-        }
-        event.replyEmbeds(EmbedFactoryOld.dummy("Hinweis 180" + clan.getName() + "Hinweis 181" + clan.getClanXpAmount() + "value_182" + memberList + "Hinweis 183" + clan.getTag() + "Hinweis 184" + clan.getCurrentClanJob().getName())).queue();
-
+        Messenger.respond(event, EmbedFactory.clanInfo(this, clan), false);
         return true;
     }
 }

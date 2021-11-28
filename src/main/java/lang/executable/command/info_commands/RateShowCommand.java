@@ -33,7 +33,7 @@ public class RateShowCommand extends Command {
 
     @Override
     public boolean use() {
-        Messenger.respond(event, EmbedFactory.rateShow(this, server));
+        Messenger.respond(event, EmbedFactory.rateShow(this, server), false);
         return true;
     }
 }

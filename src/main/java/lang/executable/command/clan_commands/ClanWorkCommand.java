@@ -47,7 +47,7 @@ public class ClanWorkCommand extends ClanCommand {
     public boolean use() {
         clan.getCurrentClanJobEnd().reduce(Duration.ofMinutes(15));
         user.getCooldowns().put(CooldownType.CLAN_WORK, new Cooldown(CooldownType.CLAN_WORK));
-        Messenger.respond(event, EmbedFactory.successResponse(this, Messages.CLAN_WORK_SUCCESS, clan.getName(), clan.getCurrentClanJob().getName(), clan.getCurrentClanJobEnd().getExpireTime().toEpochSecond()));
+        Messenger.respond(event, EmbedFactory.successResponse(this, Messages.CLAN_WORK_SUCCESS, clan.getName(), clan.getCurrentClanJob().getName(), clan.getCurrentClanJobEnd().getExpireTime().toEpochSecond()), false);
         return true;
     }
 }

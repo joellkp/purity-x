@@ -2,7 +2,6 @@ package lang.executable.command.info_commands;
 
 import io.messenger.EmbedFactory;
 import io.messenger.Messenger;
-import lang.User;
 import lang.executable.command.Command;
 import lang.executable.command.CommandProperties;
 import lang.executable.Permissions;
@@ -38,7 +37,7 @@ public class XpShowCommand extends InfoCommand {
 
     @Override
     public boolean use() {
-        Messenger.respond(event, EmbedFactory.xpDisplay(this, mentionedUser, mentionedUserD));
+        Messenger.respond(event, EmbedFactory.xpDisplay(this, mentionedUser, mentionedUserD), false);
         return true;
     }
 }

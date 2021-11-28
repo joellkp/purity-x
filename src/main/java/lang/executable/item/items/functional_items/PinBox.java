@@ -1,8 +1,11 @@
 package lang.executable.item.items.functional_items;
 
+import io.messenger.EmbedFactory;
+import io.messenger.Messages;
+import io.messenger.Messenger;
+import lang.executable.command.user_commands.UseItemCommand;
 import lang.executable.item.Item;
 import lang.executable.item.ItemProperties;
-import net.dv8tion.jda.api.events.interaction.SlashCommandEvent;
 
 @ItemProperties(
         name = "Pinbox",
@@ -12,12 +15,12 @@ import net.dv8tion.jda.api.events.interaction.SlashCommandEvent;
         sellValue = 100.0,
         shopPrice = 500.0
 )
-public class PinBox extends Item {
+public class PinBox extends FunctionalItem {
 
     public PinBox() {}
 
-    public PinBox(SlashCommandEvent event) {
-        super(event);
+    public PinBox(UseItemCommand command) {
+        super(command);
     }
 
     @Override
@@ -26,29 +29,20 @@ public class PinBox extends Item {
     }
 
     @Override
-    public Item newInstance(SlashCommandEvent event) {
-        return new PinBox(event);
+    public Item newInstance(UseItemCommand command) {
+        return new PinBox(command);
     }
 
     @Override
     public boolean isEligible() {
-        return true;
+        return userHasItemAmount(amount);
     }
 
     @Override
     public boolean use() {
-        int amount = (int) event.getOptionsByName("amount").get(0).getAsDouble() == 0 ? 1 : (int) event.getOptionsByName("amount").get(0).getAsDouble();
-
-        if(user.getItemAmount(new PinBox()) >= amount) {
-
-            user.addItemToInventory(new Pin(), 10 * amount);
-            user.removeItemFromInventory(new PinBox(), amount - 1);
-
-            event.reply("Hinweis 269" + 10 * amount + "Hinweis 277").queue();
-        } else {
-            event.reply("Hinweis 271").queue();
-        }
-
+        user.addItemToInventory(new Pin(), 10 * amount);
+        user.removeItemFromInventory(new PinBox(), amount - 1);
+        Messenger.respond(event, EmbedFactory.successResponse(command, Messages.PINBOX_SUCCESS, amount, 10 * amount), false);
         return true;
     }
 }

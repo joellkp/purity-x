@@ -9,7 +9,7 @@ import net.dv8tion.jda.api.events.interaction.SlashCommandEvent;
 import net.dv8tion.jda.api.interactions.commands.OptionType;
 
 @CommandProperties(
-        names = "userinfo",
+        names = "option_346",
         permissions = Permissions.USER,
         description = "Lass dir das Profil und Informationen von dir oder eines Users anzeigen.",
         optionType = OptionType.USER,
@@ -37,7 +37,7 @@ public class UserInfoCommand extends InfoCommand {
 
     @Override
     public boolean use() {
-        Messenger.respond(event, EmbedFactory.userInfo(this, mentionedUser, mentionedUserD));
+        Messenger.respond(event, EmbedFactory.userInfo(this, mentionedUser, mentionedUserD), false);
         return true;
     }
 

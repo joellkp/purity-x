@@ -51,7 +51,7 @@ public class BadReputationCommand extends ModerationCommand {
         if(degree < 0) {
             mentionedUser.setBadReputationLevel(0);
             mentionedUser.getCooldowns().remove(CooldownType.BAD_REP);
-            Messenger.respond(event, EmbedFactory.teamEmbed(this, TeamMessages.BADREPREMOVE, mentionedUserD.getAsMention()));
+            Messenger.respond(event, EmbedFactory.teamEmbed(this, TeamMessages.BADREPREMOVE, mentionedUserD.getAsMention()), true);
             return true;
         } else if(mentionedUser.getBadReputationLevel() > 0) {
             mentionedUser.setBadReputationLevel(mentionedUser.getBadReputationLevel() + degree);
@@ -66,7 +66,7 @@ public class BadReputationCommand extends ModerationCommand {
                 mentionedUser.getCooldowns().put(CooldownType.BAD_REP, new Cooldown(CooldownType.BAD_REP, duration));
             }
         }
-        Messenger.respond(event, EmbedFactory.teamEmbed(this, TeamMessages.BADREPREMOVE, mentionedUserD.getAsMention(), user.getBadReputationLevel(), mentionedUser.getCooldown(CooldownType.BAD_REP).getExpireTime().toEpochSecond()));
+        Messenger.respond(event, EmbedFactory.teamEmbed(this, TeamMessages.BADREPREMOVE, mentionedUserD.getAsMention(), user.getBadReputationLevel(), mentionedUser.getCooldown(CooldownType.BAD_REP).getExpireTime().toEpochSecond()), true);
         return true;
     }
 }

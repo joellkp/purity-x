@@ -2,7 +2,10 @@ package constants;
 
 import java.awt.*;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
+
+import static constants.ConstantsColorRoles.*;
 
 public class Constants {
 

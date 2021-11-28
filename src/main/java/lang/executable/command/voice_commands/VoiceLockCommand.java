@@ -39,10 +39,10 @@ public class VoiceLockCommand extends VoiceCommand {
     public boolean use() {
         if(voiceChannel.getRolePermissionOverrides().isEmpty() || voiceChannel.getRolePermissionOverrides().get(0).getAllowed().contains(EnumSet.of(Permission.VOICE_CONNECT))) {
             voiceChannel.getManager().putRolePermissionOverride(event.getGuild().getPublicRole().getIdLong(), null, EnumSet.of(Permission.VOICE_CONNECT)).queue();
-            Messenger.respond(event, EmbedFactory.successResponse(this, Messages.VOICE_LOCK_SUCCESS, voiceChannel.getAsMention(), "gelockt"));
+            Messenger.respond(event, EmbedFactory.successResponse(this, Messages.VOICE_LOCK_SUCCESS, voiceChannel.getAsMention(), "gelockt"), true);
         } else {
             voiceChannel.getManager().putRolePermissionOverride(event.getGuild().getPublicRole().getIdLong(), EnumSet.of(Permission.VOICE_CONNECT), null).queue();
-            Messenger.respond(event, EmbedFactory.successResponse(this, Messages.VOICE_LOCK_SUCCESS, voiceChannel.getAsMention(), "entlockt"));
+            Messenger.respond(event, EmbedFactory.successResponse(this, Messages.VOICE_LOCK_SUCCESS, voiceChannel.getAsMention(), "entlockt"), true);
         }
         return true;
     }

@@ -57,7 +57,7 @@ public class ClanKickCommand extends ClanCommand {
             event.getGuild().removeRoleFromMember(mentionedUserId, role).complete();
         }
 
-        Messenger.respond(event, EmbedFactory.successResponse(this, Messages.CLAN_KICK_SUCCESS, event.getGuild().retrieveMemberById(mentionedUserId).complete().getAsMention(), clan.getName()));
+        Messenger.respond(event, EmbedFactory.successResponse(this, Messages.CLAN_KICK_SUCCESS, event.getGuild().retrieveMemberById(mentionedUserId).complete().getAsMention(), clan.getName()), false);
         return true;
     }
 }

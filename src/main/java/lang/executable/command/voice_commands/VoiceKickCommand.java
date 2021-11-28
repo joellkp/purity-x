@@ -54,7 +54,7 @@ public class VoiceKickCommand extends VoiceCommand {
         if(!event.getGuild().getVoiceChannelById(voiceChannelId).getMembers().isEmpty()) {
             voiceChannel.getManager().putMemberPermissionOverride(kickMember.getIdLong(), null, EnumSet.of(Permission.VOICE_CONNECT, Permission.VOICE_MOVE_OTHERS)).queueAfter(500, TimeUnit.MILLISECONDS);
         }
-        Messenger.respond(event, EmbedFactory.successResponse(this, Messages.VOICE_KICK_SUCCESS, kickMember.getAsMention()));
+        Messenger.respond(event, EmbedFactory.successResponse(this, Messages.VOICE_KICK_SUCCESS, kickMember.getAsMention()), true);
         return true;
     }
 }

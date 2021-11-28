@@ -28,4 +28,13 @@ public enum ConstantsBorderRoles {
         return emote;
     }
 
+    public static ConstantsBorderRoles valueOfS(String s) {
+        for(ConstantsBorderRoles border : ConstantsBorderRoles.values()) {
+            if(border.name.equals(s)) {
+                return border;
+            }
+        }
+        return ONE;
+    }
+
 }

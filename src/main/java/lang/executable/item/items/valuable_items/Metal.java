@@ -1,13 +1,16 @@
 package lang.executable.item.items.valuable_items;
 
+import io.messenger.EmbedFactory;
+import io.messenger.ErrorMessages;
+import io.messenger.Messenger;
+import lang.executable.command.user_commands.UseItemCommand;
 import lang.executable.item.Item;
 import lang.executable.item.ItemProperties;
-import net.dv8tion.jda.api.events.interaction.SlashCommandEvent;
 
 @ItemProperties(
         name = "Metall",
         alias = { "m", "metal" },
-        emote = "value_295",
+        emote = "<:icon_400176:400176>", //":nut_and_bolt:",
         description = " ",
         sellValue = 1.0,
         shopPrice = 1.0
@@ -16,8 +19,8 @@ public class Metal extends Item {
 
     public Metal() {}
 
-    public Metal(SlashCommandEvent event) {
-        super(event);
+    public Metal(UseItemCommand command) {
+        super(command);
     }
 
     @Override
@@ -26,8 +29,8 @@ public class Metal extends Item {
     }
 
     @Override
-    public Item newInstance(SlashCommandEvent event) {
-        return new Metal(event);
+    public Item newInstance(UseItemCommand command) {
+        return new Metal(command);
     }
 
     @Override
@@ -37,6 +40,7 @@ public class Metal extends Item {
 
     @Override
     public boolean use() {
+        Messenger.respond(event, EmbedFactory.errorResponse(command, ErrorMessages.ITEM_NOT_USABLE, this.getClass().getAnnotation(ItemProperties.class).emote(), this.getClass().getAnnotation(ItemProperties.class).name()), true);
         return false;
     }
 }

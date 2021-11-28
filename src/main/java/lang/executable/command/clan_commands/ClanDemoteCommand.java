@@ -46,7 +46,7 @@ public class ClanDemoteCommand extends ClanCommand {
     @Override
     public boolean use() {
         clan.getClanMemberMap().put(mentionedUserId, ClanRoles.USER);
-        Messenger.respond(event, EmbedFactory.successResponse(this, Messages.CLAN_DEMOTE_SUCCESS, event.getGuild().retrieveMemberById(mentionedUserId).complete().getAsMention(), clan.getName()));
+        Messenger.respond(event, EmbedFactory.successResponse(this, Messages.CLAN_DEMOTE_SUCCESS, event.getGuild().retrieveMemberById(mentionedUserId).complete().getAsMention(), clan.getName()), false);
         return true;
     }
 }

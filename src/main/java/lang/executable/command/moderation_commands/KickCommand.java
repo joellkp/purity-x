@@ -58,7 +58,7 @@ public class KickCommand extends ModerationCommand {
         } catch (InterruptedException ignored) {}
 
         event.getGuild().kick(kickUser.getId()).queue();
-        Messenger.respond(event, EmbedFactory.teamEmbed(this, TeamMessages.KICK, mentionedUserD.getAsMention(), event.getUser().getAsMention(), reason));
+        Messenger.respond(event, EmbedFactory.teamEmbed(this, TeamMessages.KICK, mentionedUserD.getAsMention(), event.getUser().getAsMention(), reason), true);
         return true;
     }
 }

@@ -52,7 +52,7 @@ public class PayCommand extends UserCommand {
         user.setBalance(user.getBalance() - amount);
         mentionedUser.setBalance(mentionedUser.getBalance() + amount);
 
-        Messenger.respond(event, EmbedFactory.successResponse(this, Messages.PAY_SUCCESS, amount, mentionedUserD.getAsMention(), user.getBalance()));
+        Messenger.respond(event, EmbedFactory.successResponse(this, Messages.PAY_SUCCESS, amount, mentionedUserD.getAsMention(), user.getBalance()), false);
         return true;
     }
 }

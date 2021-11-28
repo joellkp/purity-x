@@ -1,11 +1,13 @@
 package lang.executable.item.items.functional_items;
 
-import io.messenger.EmbedFactoryOld;
+import io.messenger.EmbedFactory;
+import io.messenger.Messages;
+import io.messenger.Messenger;
+import lang.executable.command.user_commands.UseItemCommand;
 import lang.executable.cooldown.Cooldown;
 import lang.executable.cooldown.CooldownType;
 import lang.executable.item.Item;
 import lang.executable.item.ItemProperties;
-import net.dv8tion.jda.api.events.interaction.SlashCommandEvent;
 
 @ItemProperties(
         name = "Hinweis 272",
@@ -15,12 +17,12 @@ import net.dv8tion.jda.api.events.interaction.SlashCommandEvent;
         sellValue = 5000.0,
         shopPrice = 25000.0
 )
-public class ImagePermission extends Item {
+public class ImagePermission extends FunctionalItem {
 
     public ImagePermission() {}
 
-    public ImagePermission(SlashCommandEvent event) {
-        super(event);
+    public ImagePermission(UseItemCommand command) {
+        super(command);
     }
 
     @Override
@@ -29,23 +31,24 @@ public class ImagePermission extends Item {
     }
 
     @Override
-    public Item newInstance(SlashCommandEvent event) {
-        return new ImagePermission(event);
+    public Item newInstance(UseItemCommand command) {
+        return new ImagePermission(command);
     }
 
     @Override
     public boolean isEligible() {
-        return true;
+        return userHasItemAmount(amount);
     }
 
     @Override
     public boolean use() {
         if(!user.getCooldowns().containsKey(CooldownType.IMAGE_PERMISSION)) {
-            user.getCooldowns().put(CooldownType.IMAGE_PERMISSION, new Cooldown(CooldownType.IMAGE_PERMISSION));
+            user.getCooldowns().put(CooldownType.IMAGE_PERMISSION, new Cooldown(CooldownType.IMAGE_PERMISSION, CooldownType.IMAGE_PERMISSION.getDuration().multipliedBy(amount)));
         } else {
-            user.getCooldown(CooldownType.IMAGE_PERMISSION).extend(CooldownType.IMAGE_PERMISSION.getDuration());
+            user.getCooldown(CooldownType.IMAGE_PERMISSION).extend(CooldownType.IMAGE_PERMISSION.getDuration().multipliedBy(amount));
         }
-        event.replyEmbeds(EmbedFactoryOld.dummy("Hinweis 275" + user.getCooldown(CooldownType.IMAGE_PERMISSION).getExpireTime())).queue();
+        Messenger.respond(event, EmbedFactory.successResponse(command, Messages.IMAGEPERMISSION_SUCCESS, amount, user.getCooldown(CooldownType.IMAGE_PERMISSION).getExpireTime().toEpochSecond()), false);
+        user.removeItemFromInventory(this, amount - 1);
         return true;
     }
 }

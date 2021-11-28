@@ -9,6 +9,7 @@ public @interface ItemProperties {
     String name();
     String[] alias() default "";
     String emote();
+    String imageUrl() default "";
     String description() default "";
     double sellValue() default 0.0;
     double shopPrice() default 0.0;

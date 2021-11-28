@@ -1,18 +1,16 @@
 package lang.executable.item.items.clan_items;
 
-import io.messenger.EmbedFactoryOld;
+import io.messenger.*;
 import lang.clans.Clan;
+import lang.executable.command.user_commands.UseItemCommand;
 import lang.executable.item.Item;
 import lang.executable.item.ItemProperties;
-import lang.executable.sessions.Session;
 import lang.executable.sessions.SessionResponseType;
 import net.dv8tion.jda.api.Permission;
 import net.dv8tion.jda.api.entities.Category;
 import net.dv8tion.jda.api.entities.TextChannel;
 import net.dv8tion.jda.api.events.interaction.ButtonClickEvent;
-import net.dv8tion.jda.api.events.interaction.SlashCommandEvent;
 import net.dv8tion.jda.api.interactions.components.ActionRow;
-import net.dv8tion.jda.api.interactions.components.Button;
 
 import java.util.EnumSet;
 
@@ -24,12 +22,12 @@ import java.util.EnumSet;
         sellValue = 5000.0,
         shopPrice = 10000.0
 )
-public class QuarterLicense extends Item {
+public class QuarterLicense extends ClanItem {
 
     public QuarterLicense() {}
 
-    public QuarterLicense(SlashCommandEvent event) {
-        super(event);
+    public QuarterLicense(UseItemCommand command) {
+        super(command);
     }
 
     @Override
@@ -38,56 +36,38 @@ public class QuarterLicense extends Item {
     }
 
     @Override
-    public Item newInstance(SlashCommandEvent event) {
-        return new QuarterLicense(event);
+    public Item newInstance(UseItemCommand command) {
+        return new QuarterLicense(command);
     }
 
     @Override
     public boolean isEligible() {
-        return true;
+        if(clanCommand.clanExists()
+                && clanCommand.userOwnsClan(user.getUserId())
+                && clanTagSet()
+                && notAlreadyUsed()) {
+            return true;
+        } else {
+            if(clanCommand.getResponse() != null) {
+                response = clanCommand.getResponse();
+            }
+            return false;
+        }
     }
 
     @Override
     public boolean use() {
-        if(server.getClanIdMap().containsKey(event.getUser().getIdLong())) {
-
-            Clan clan = server.getClanIdMap().get(event.getUser().getIdLong());
-            if(clan.getRoleId() == 0) {
-
-                event.replyEmbeds(EmbedFactoryOld.embedNoClantagSet(event.getUser())).queue();
-                return false;
-
-            }
-
-
-            if(clan.getUserLimit() == 5) {
-
-                event.replyEmbeds(EmbedFactoryOld.embedQuarterLicenseConfirm(clan, event.getUser()))
-                        .addActionRow(
-                                Button.success("y", "Bestätigen"),
-                                Button.danger("n", "Abbrechen"))
-                        .queue((reply) -> {
-                            long interactionId = reply.getInteraction().getIdLong();
-                            session = new Session(user.getUserId(), event, this, interactionId, null, SessionResponseType.BUTTON);
-                        });
-            } else {
-                event.replyEmbeds(EmbedFactoryOld.embedQuarterLicenseAlreadyUsed(clan, event.getUser())).queue();
-            }
-        } else {
-            event.replyEmbeds(EmbedFactoryOld.embedNotOwnClan(event.getUser())).queue();
-        }
+        Messenger.respond(this, event, EmbedFactory.askResponse(command, Messages.QUARTERLICENSE_QUESTION, clanCommand.getClan().getName()), ActionRowFactory.acceptButtons("Benutzen", null), SessionResponseType.BUTTON);
         return false;
     }
 
     @Override
     public boolean state_0() {
-
         ButtonClickEvent newEvent = (ButtonClickEvent) session.getNewEvent();
 
         if(newEvent.getButton().getId().startsWith("y")) {
-            Clan clan = server.getClanIdMap().get(newEvent.getUser().getIdLong());
-            long clanCategoryId = server.getClanCategoryId();
-            Category clanCategory = newEvent.getGuild().getCategoryById(clanCategoryId);
+            Clan clan = clanCommand.getClan();
+            Category clanCategory = newEvent.getGuild().getCategoryById(server.getClanCategoryId());
 
             TextChannel channel = newEvent.getGuild().createTextChannel(clan.getName() + "-clanchannel", clanCategory)
                             .addPermissionOverride(newEvent.getGuild().getPublicRole(), null, EnumSet.of(Permission.VIEW_CHANNEL))
@@ -97,26 +77,31 @@ public class QuarterLicense extends Item {
             clan.setTextMessageChannelId(channel.getIdLong());
             clan.setUserLimit(10);
 
-            newEvent.editMessageEmbeds(EmbedFactoryOld.embedQuarterLicenseSuccess(clan, newEvent.getUser(), channel.getAsMention()))
-                    .setActionRow(
-                            Button.success("y", "Bestätigen").asDisabled(),
-                            Button.danger("n", "Abbrechen").asDisabled())
-                    .queue();
+            response = EmbedFactory.successResponse(command, Messages.QUARTERLICENSE_SUCCESS, clan.getName(), channel.getAsMention());
 
             user.removeItemFromInventory(new QuarterLicense(), 1);
-
         } else {
-
-            String title = "Hinweis 104" + newEvent.getUser().getName();
-            newEvent.editMessageEmbeds(EmbedFactoryOld.embedMessageCancel(newEvent.getUser().getAvatarUrl(), title))
-                    .setActionRows(
-                            ActionRow.of(
-                                    Button.success("y", "Bestätigen").asDisabled(),
-                                    Button.danger("n", "Abbrechen").asDisabled()))
-                    .queue();
-
+            response = EmbedFactory.cancelResponse(command);
         }
 
+        ActionRow buttons = ActionRowFactory.disableButtons(ActionRowFactory.acceptButtons("Benutzen", "Abbrechen"));
+        Messenger.edit(newEvent, response, buttons);
         return true;
+    }
+
+    public boolean notAlreadyUsed() {
+        if(clanCommand.getClan().getUserLimit() == 5) {
+            return true;
+        }
+        response = EmbedFactory.errorResponse(command, ErrorMessages.QUARTERLICENSE_ALREADY_USED, clanCommand.getClan().getName());
+        return false;
+    }
+
+    public boolean clanTagSet() {
+        if(clanCommand.getClan().getTag() != null) {
+            return true;
+        }
+        response = EmbedFactory.errorResponse(command, ErrorMessages.QUARTERLICENSE_CLAN_TAG_NOT_SET, clanCommand.getClan().getName());
+        return false;
     }
 }

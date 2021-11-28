@@ -50,7 +50,7 @@ public class PermissionGiveCommand extends AdminCommand {
         } else {
             mentionedUser.addPermission(permission);
         }
-        Messenger.respond(event, EmbedFactory.teamEmbed(this, TeamMessages.PERM, mentionedUserD.getAsMention(), permission.toString(), g));
+        Messenger.respond(event, EmbedFactory.teamEmbed(this, TeamMessages.PERM, mentionedUserD.getAsMention(), permission.toString(), g), true);
         return true;
     }
 }

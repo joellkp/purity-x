@@ -25,7 +25,7 @@ public class UseItemCommand extends UserCommand {
 
     public UseItemCommand(SlashCommandEvent event) {
         super(event);
-        itemName = event.getOptionsByName("item").get(0).getAsString();
+        itemName = event.getOptionsByName("item").isEmpty() ? null : event.getOptionsByName("item").get(0).getAsString();
     }
 
     @Override
@@ -41,7 +41,7 @@ public class UseItemCommand extends UserCommand {
 
     @Override
     public boolean use() {
-        ItemHandler.useItem(event, itemName, user);
+        ItemHandler.useItem(this, itemName, user);
         return true;
     }
 

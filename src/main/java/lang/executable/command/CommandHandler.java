@@ -51,6 +51,7 @@ public class CommandHandler {
         commandList.add(new SetBirthdayCommand());
         commandList.add(new UserInfoCommand());
         commandList.add(new SellCommand());
+        commandList.add(new CooldownsShowCommand());
         commandList.add(new BuyCommand());
         commandList.add(new ProposeCommand());
         commandList.add(new RateShowCommand());
@@ -117,7 +118,7 @@ public class CommandHandler {
                 Messenger.respond(command);
             }
         } else {
-            Messenger.respond(event, EmbedFactory.errorResponse(commandMap.get(commandName).newInstance(event), ErrorMessages.INSUFFICIENT_PERMISSIONS));
+            Messenger.respond(event, EmbedFactory.errorResponse(commandMap.get(commandName).newInstance(event), ErrorMessages.INSUFFICIENT_PERMISSIONS), true);
         }
 
     }

@@ -59,7 +59,7 @@ public class JailCommand extends ModerationCommand {
             });
             event.getGuild().addRoleToMember(jailUser.getIdLong(), jailRole).queue();
         }
-        Messenger.respond(event, EmbedFactory.teamEmbed(this, TeamMessages.JAIL, mentionedUserD.getAsMention(), event.getUser().getAsMention(), jl, reason));
+        Messenger.respond(event, EmbedFactory.teamEmbed(this, TeamMessages.JAIL, mentionedUserD.getAsMention(), event.getUser().getAsMention(), jl, reason), true);
         return true;
     }
 }

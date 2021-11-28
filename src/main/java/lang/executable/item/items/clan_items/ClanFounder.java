@@ -1,21 +1,21 @@
 package lang.executable.item.items.clan_items;
 
 import constants.Constants;
-import io.messenger.EmbedFactoryOld;
+import io.messenger.*;
 import lang.clans.Clan;
+import lang.executable.command.user_commands.UseItemCommand;
 import lang.executable.item.Item;
 import lang.executable.item.ItemProperties;
 import lang.executable.sessions.Session;
 import lang.executable.sessions.SessionResponseType;
 import lang.executable.sessions.SessionState;
+import net.dv8tion.jda.api.entities.MessageEmbed;
 import net.dv8tion.jda.api.events.interaction.ButtonClickEvent;
-import net.dv8tion.jda.api.events.interaction.SlashCommandEvent;
 import net.dv8tion.jda.api.events.message.MessageReceivedEvent;
 import net.dv8tion.jda.api.interactions.components.ActionRow;
-import net.dv8tion.jda.api.interactions.components.Button;
 import util.UserUtil;
 
-import java.util.stream.Collectors;
+import java.util.List;
 
 @ItemProperties(
         name = "option_256",
@@ -25,12 +25,18 @@ import java.util.stream.Collectors;
         sellValue = 4000.0,
         shopPrice = 5000.0
 )
-public class ClanFounder extends Item {
+public class ClanFounder extends ClanItem {
+
+    private transient String clanName = "[Nicht gesetzt]";
+    private transient Clan newClan;
 
     public ClanFounder() {}
 
-    public ClanFounder(SlashCommandEvent event) {
-        super(event);
+    public ClanFounder(UseItemCommand command) {
+        super(command);
+        if(!event.getOptionsByName("nachricht").isEmpty()) {
+            clanName = event.getOptionsByName("nachricht").get(0).getAsString();
+        }
     }
 
     @Override
@@ -39,95 +45,112 @@ public class ClanFounder extends Item {
     }
 
     @Override
-    public Item newInstance(SlashCommandEvent event) {
-        return new ClanFounder(event);
+    public Item newInstance(UseItemCommand command) {
+        return new ClanFounder(command);
     }
 
     @Override
     public boolean isEligible() {
-        return true;
+        if(clanCommand.userIsLevel(Constants.REQUIRED_LEVEL_FOR_CLAN)
+                && userOwnsAlreadyClan()
+                && isNotInThreeClans()
+                && nameIsValid()) {
+            return true;
+        } else {
+            if(clanCommand.getResponse() != null) {
+                response = clanCommand.getResponse();
+            }
+            return false;
+        }
     }
 
     @Override
     public boolean use() {
-        if(user.getLevel() >= Constants.REQUIRED_LEVEL_FOR_CLAN) {
-            if(!user.getClans().stream().map(Clan::getOwnerId).collect(Collectors.toList()).contains(user.getUserId())) {
-                if(user.getClans().size() <= 2) {
-                    if(!event.getOptionsByName("text").isEmpty()) {
-                        String name = event.getOptionsByName("text").get(0).getAsString();
-                        event.replyEmbeds(EmbedFactoryOld.embedClanFounderMessage(name, event.getUser(), UserUtil.getTotalXpAmount(user))).addActionRow(
-                                        Button.success("Hinweis 258" + name, "Bestätigen"),
-                                        Button.danger("Hinweis 259" + name, "Abbrechen"))
-                                .queue((reply) -> {
-                                    long interactionId = reply.getInteraction().getIdLong();
-                                    session = new Session(user.getUserId(), event, this, interactionId, null, SessionResponseType.BUTTON);
-                                    session.setState(SessionState.STATE_1);
-                                });
-                    } else {
-                        event.replyEmbeds(EmbedFactoryOld.embedClanFounderName(event.getUser(), UserUtil.getTotalXpAmount(user)))
-                                .setContent(event.getUser().getAsMention())
-                                .queue((reply) -> {
-                                    session = new Session(user.getUserId(), event, this, null, event.getTextChannel().getIdLong(), SessionResponseType.MESSAGE);
-                                });
-                    }
-                } else {
-                    event.replyEmbeds(EmbedFactoryOld.embedTooManyClans()).queue();
-                }
-            } else {
-                event.replyEmbeds(EmbedFactoryOld.embedAlreadyOwnClanError()).queue();
-            }
+
+        newClan = new Clan(clanName, user.getUserId());
+        newClan.setClanXpAmount(UserUtil.getTotalXpAmountBad(user));
+        MessageEmbed preview = EmbedFactory.clanInfo(clanCommand, newClan);
+        ActionRow buttons = ActionRowFactory.acceptButtons("Gründen", "Abbrechen");
+
+        if(!event.getOptionsByName("nachricht").isEmpty()) {
+            response = EmbedFactory.askResponse(command, Messages.CLANFOUNDER_QUESTION, clanName);
+            Messenger.respond(this, command.getEvent(), List.of(response, preview), List.of(buttons), SessionResponseType.BUTTON).setState(SessionState.STATE_1);
         } else {
-            event.replyEmbeds(EmbedFactoryOld.embedRequiredLevelError(Constants.REQUIRED_LEVEL_FOR_CLAN)).queue();
+            response = EmbedFactory.askResponse(command, Messages.CLANFOUNDER_NAME_QUESTION);
+            Messenger.respond(this, command.getEvent(), List.of(response, preview));
         }
         return false;
     }
 
     @Override
     public boolean state_0() {
+
         MessageReceivedEvent newEvent = (MessageReceivedEvent) session.getNewEvent();
-        String name = newEvent.getMessage().getContentRaw();
-        newEvent.getMessage().replyEmbeds(EmbedFactoryOld.embedClanFounderMessage(name, newEvent.getAuthor(), UserUtil.getTotalXpAmount(user))).setActionRows(
-                ActionRow.of(
-                        Button.success("Hinweis 258" + name, "Bestätigen"),
-                        Button.danger("Hinweis 259" + name, "Abbrechen")))
-                .queue((reply) -> {
-                    long interactionId = reply.getMessageReference().getMessageIdLong();
-                    session.update(SessionState.STATE_1, interactionId, null, SessionResponseType.BUTTON);
-                });
+        clanName = newEvent.getMessage().getContentRaw();
+        if(nameIsValid()) {
+
+            newClan.setName(clanName);
+            MessageEmbed preview = EmbedFactory.clanInfo(clanCommand, newClan);
+            ActionRow buttons = ActionRowFactory.acceptButtons("Gründen", "Abbrechen");
+            response = EmbedFactory.askResponse(command, Messages.CLANFOUNDER_QUESTION, clanName);
+
+            Messenger.edit(this, SessionState.STATE_1, List.of(response, preview), List.of(buttons), SessionResponseType.BUTTON);
+
+        }
         return false;
     }
 
     @Override
     public boolean state_1() {
+
         ButtonClickEvent newEvent = (ButtonClickEvent) session.getNewEvent();
-        String buttonId = newEvent.getButton().getId();
-        if(buttonId.startsWith("y _4")) {
-            String name = buttonId.split(" _4 ")[1];
-            Clan clan = new Clan(name, user.getUserId());
-            server.getClanMap().put(name, clan);
-            server.getClanIdMap().put(user.getUserId(), clan);
-            user.getClans().add(clan);
+        ActionRow buttons = ActionRowFactory.disableButtons(ActionRowFactory.acceptButtons("Gründen", "Abbrechen"));
 
-            newEvent.editMessageEmbeds(EmbedFactoryOld.embedClanFounderSuccess(name, newEvent.getUser(), UserUtil.getTotalXpAmount(user)))
-                    .setActionRows(
-                            ActionRow.of(
-                                    Button.success("y", "Bestätigen").asDisabled(),
-                                    Button.danger("n", "Abbrechen").asDisabled()))
-                    .queue();
+        if(newEvent.getButton().getId().startsWith("y") && isEligible()) {
 
+            server.getClanMap().put(newClan.getName(), newClan);
+            server.getClanIdMap().put(user.getUserId(), newClan);
+            user.getClans().add(newClan);
+
+            response = EmbedFactory.successResponse(command, Messages.CLANFOUNDER_SUCCESS, newClan.getName());
             user.removeItemFromInventory(new ClanFounder(), 1);
-            return true;
 
         } else {
+            response = EmbedFactory.cancelResponse(command);
+        }
 
-            String title = "Hinweis 92" + newEvent.getUser().getName();
-            newEvent.editMessageEmbeds(EmbedFactoryOld.embedMessageCancel(newEvent.getUser().getAvatarUrl(), title))
-                    .setActionRows(
-                            ActionRow.of(
-                                    Button.success("y", "Bestätigen").asDisabled(),
-                                    Button.danger("n", "Abbrechen").asDisabled()))
-                    .queue();
+        Messenger.edit(newEvent, response, buttons);
+        return true;
+    }
 
+    public boolean userOwnsAlreadyClan() {
+        if(!server.getClanIdMap().containsKey(user.getUserId())) {
+            return true;
+        }
+        response = EmbedFactory.errorResponse(command, ErrorMessages.CLAN_ALREADY_OWNED);
+        return false;
+    }
+
+    public boolean isNotInThreeClans() {
+        if(user.getClans().size() < 3) {
+            return true;
+        }
+        response = EmbedFactory.errorResponse(command, ErrorMessages.CLAN_LIMIT_REACHED, event.getUser().getAsMention());
+        return false;
+    }
+
+    public boolean nameIsValid() {
+        if(event.getOptionsByName("nachricht").isEmpty() && clanName.equals("[Nicht gesetzt]")) {
+            return true;
+        }
+
+        if(server.getClanMap().containsKey(clanName) || server.getClanTagMap().containsKey(clanName)) {
+            response = EmbedFactory.errorResponse(command, ErrorMessages.CLAN_NAME_NOT_AVAILABLE, clanName);
+            return false;
+        } else if(clanName.equals("[Nicht gesetzt]") || clanName.length() > 15 || clanName.length() < 3 || !clanName.matches("([a-zA-Z0-9äöüÄÖÜ.-]*)(\\s*)")) {
+            response = EmbedFactory.errorResponse(command, ErrorMessages.CLAN_NAME_WRONG_FORMAT);
+            return false;
+        } else {
             return true;
         }
     }

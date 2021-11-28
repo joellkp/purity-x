@@ -1,37 +1,38 @@
 package lang.executable.item.items.self_items;
 
 import constants.ConstantsColorRoles;
-import io.messenger.EmbedFactoryOld;
+import io.messenger.*;
+import lang.executable.command.user_commands.UseItemCommand;
 import lang.executable.item.Item;
 import lang.executable.item.ItemProperties;
-import lang.executable.sessions.Session;
 import lang.executable.sessions.SessionResponseType;
+import lang.executable.sessions.SessionState;
 import net.dv8tion.jda.api.entities.Emoji;
 import net.dv8tion.jda.api.entities.Role;
 import net.dv8tion.jda.api.events.interaction.ButtonClickEvent;
-import net.dv8tion.jda.api.events.interaction.SlashCommandEvent;
+import net.dv8tion.jda.api.events.interaction.SelectionMenuEvent;
 import net.dv8tion.jda.api.interactions.components.ActionRow;
-import net.dv8tion.jda.api.interactions.components.Button;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.stream.Collectors;
 
 @ItemProperties(
         name = "Farbwähler I",
         alias = { "farbwähler 1", "fw1", "colorchooser 1", "colorchooser i", "colorchooser1" },
-        emote = "\uD83D\uDD8C",
+        emote = "<:icon_400180:400180>", //"\uD83D\uDD8C",
         description = " ",
         sellValue = 250.0,
         shopPrice = 1000.0
 )
 public class ColorChooser1 extends Item {
 
+    private transient ConstantsColorRoles selectedOption;
+
     public ColorChooser1() {}
 
-    public ColorChooser1(SlashCommandEvent event) {
-        super(event);
+    public ColorChooser1(UseItemCommand command) {
+        super(command);
     }
 
     @Override
@@ -40,8 +41,8 @@ public class ColorChooser1 extends Item {
     }
 
     @Override
-    public Item newInstance(SlashCommandEvent event) {
-        return new ColorChooser1(event);
+    public Item newInstance(UseItemCommand command) {
+        return new ColorChooser1(command);
     }
 
     @Override
@@ -51,99 +52,60 @@ public class ColorChooser1 extends Item {
 
     @Override
     public boolean use() {
+        ActionRow selectionMenu = ActionRowFactory.colorChooserSelection(1, this);
+        response = EmbedFactory.askResponse(command, Messages.COLORCHOOSER_QUESTION);
 
-        List<Long> roleList = event.getMember().getRoles().stream().map(Role::getIdLong).collect(Collectors.toList());
-        Map<String, Long> roleMap = server.getRoleColorMap();
+        Messenger.respond(this, event, response, selectionMenu, SessionResponseType.SELECTION);
 
-        event.replyEmbeds(EmbedFactoryOld.embedColorChooser(event.getUser().getName(), 1))
-                .addActionRow(
-                    Button.secondary(
-                            ConstantsColorRoles.I_DEFAULT.toString(),
-                            Emoji.fromMarkdown(ConstantsColorRoles.I_DEFAULT.getEmote()))
-                            .withDisabled(roleList.contains(roleMap.get(ConstantsColorRoles.I_DEFAULT.toString()))),
-                    Button.secondary(
-                            ConstantsColorRoles.I_LIGHT_BLUE.toString(),
-                            Emoji.fromMarkdown(ConstantsColorRoles.I_LIGHT_BLUE.getEmote()))
-                            .withDisabled(roleList.contains(roleMap.get(ConstantsColorRoles.I_LIGHT_BLUE.toString()))),
-                    Button.secondary(
-                            ConstantsColorRoles.I_CYAN.toString(),
-                            Emoji.fromMarkdown(ConstantsColorRoles.I_CYAN.getEmote()))
-                            .withDisabled(roleList.contains(roleMap.get(ConstantsColorRoles.I_CYAN.toString()))),
-                    Button.secondary(
-                            ConstantsColorRoles.I_YELLOW.toString(),
-                            Emoji.fromMarkdown(ConstantsColorRoles.I_YELLOW.getEmote()))
-                            .withDisabled(roleList.contains(roleMap.get(ConstantsColorRoles.I_YELLOW.toString()))),
-                    Button.secondary(
-                            ConstantsColorRoles.I_VIOLET.toString(),
-                            Emoji.fromMarkdown(ConstantsColorRoles.I_VIOLET.getEmote()))
-                            .withDisabled(roleList.contains(roleMap.get(ConstantsColorRoles.I_VIOLET.toString()))))
-                .queue((reply) -> {
-                    long interactionId = reply.getInteraction().getIdLong();
-                    session = new Session(event.getUser().getIdLong(), event, this, interactionId, null, SessionResponseType.BUTTON);
-                });
         return false;
     }
 
     @Override
     public boolean state_0() {
-
-        ButtonClickEvent newEvent = (ButtonClickEvent) session.getNewEvent();
-        String buttonId = newEvent.getButton().getId();
-
-        if(buttonId.startsWith("yes")) {
-
-            String color = buttonId.split(" ")[1];
-            List<Long> roleList = newEvent.getMember().getRoles().stream().map(Role::getIdLong).collect(Collectors.toList());
-            List<Long> serverColorRoles = new ArrayList<>(server.getRoleColorMap().values());
-            roleList.retainAll(serverColorRoles);
-            Role roleRemove = null;
-            if(!roleList.isEmpty()) {
-                roleRemove = newEvent.getGuild().getRoleById(roleList.get(0));
-            }
-            Role roleAdd = newEvent.getGuild().getRoleById(server.getRoleColorMap().get(color));
-            ConstantsColorRoles role = ConstantsColorRoles.findRoleWithString(color);
-            String emojiImageUrl = newEvent.getJDA().getEmoteById(role.getEmoteId()).getImageUrl();
-
-            if(roleRemove != null && roleRemove.getIdLong() == server.getRoleColorMap().get("custom " + user.getUserId())) {
-                server.getRoleColorMap().remove("custom " + user.getUserId());
-                roleRemove.delete().complete();
-            } else if(roleRemove != null) {
-                newEvent.getGuild().removeRoleFromMember(user.getUserId(), roleRemove).complete();
-            }
-
-            newEvent.getGuild().addRoleToMember(newEvent.getUser().getIdLong(), roleAdd).complete();
-            user.setPreviousColorRoleId(0);
-
-            newEvent.editMessageEmbeds(EmbedFactoryOld.embedColorChooserSuccess(newEvent.getUser().getName(), emojiImageUrl, role.getColor(), 1))
-                    .setActionRows(
-                            ActionRow.of(
-                                    Button.success("Hinweis 286" + color, "Färben").asDisabled(),
-                                    Button.danger("Hinweis 287" + color, "Abbrechen").asDisabled()))
-                    .queue();
-            user.removeItemFromInventory(new ColorChooser1(), 1);
-            return true;
-
-        } else if(buttonId.startsWith("no")) {
-
-            String title = "Hinweis 288" + newEvent.getUser().getName();
-
-            newEvent.editMessageEmbeds(EmbedFactoryOld.embedMessageCancel(title)).queue();
-            return true;
-
+        if(session.getReceivedResponseType().equals(SessionResponseType.SELECTION)) {
+            return state_0Selection(1);
         } else {
-
-            ConstantsColorRoles color = ConstantsColorRoles.findRoleWithString(buttonId);
-            String emojiImageUrl = newEvent.getJDA().getEmoteById(color.getEmoteId()).getImageUrl();
-
-            newEvent.editMessageEmbeds(EmbedFactoryOld.embedColorChooserState_0(newEvent.getUser().getName(), emojiImageUrl, 1))
-                    .setActionRows(
-                            newEvent.getMessage().getActionRows().get(0),
-                            ActionRow.of(
-                                    Button.success("Hinweis 286" + color, "Färben").asEnabled(),
-                                    Button.danger("Hinweis 287" + color, "Abbrechen").asEnabled()))
-                    .queue();
-
-            return false;
+            user.removeItemFromInventory(new ColorChooser1(), 1);
+            return state_0Button();
         }
+    }
+
+    public boolean state_0Selection(int grade) {
+        SelectionMenuEvent newEvent = (SelectionMenuEvent) session.getNewEvent();
+        selectedOption = ConstantsColorRoles.valueOfS(newEvent.getInteraction().getSelectedOptions().get(0).getValue());
+        response = EmbedFactory.colorChooseEmbed(selectedOption, this);
+        ActionRow selectionMenu = ActionRowFactory.colorChooserSelection(grade, this);
+        ActionRow button = ActionRowFactory.emoteButton("Färben", Emoji.fromMarkdown(selectedOption.getEmote()));
+
+        Messenger.edit(this, newEvent, SessionState.DEFAULT, response, List.of(selectionMenu, button), SessionResponseType.SELECTION, SessionResponseType.BUTTON);
+
+        return false;
+    }
+
+    public boolean state_0Button() {
+        ButtonClickEvent newEvent = (ButtonClickEvent) session.getNewEvent();
+
+        List<Long> roleList = newEvent.getMember().getRoles().stream().map(Role::getIdLong).collect(Collectors.toList());
+        List<Long> serverColorRoles = new ArrayList<>(server.getRoleColorMap().values());
+        roleList.retainAll(serverColorRoles);
+        Role roleRemove = null;
+        if (!roleList.isEmpty()) {
+            roleRemove = newEvent.getGuild().getRoleById(roleList.get(0));
+        }
+        Role roleAdd = newEvent.getGuild().getRoleById(server.getRoleColorMap().get(selectedOption.toString()));
+
+        if(roleRemove != null && server.getRoleColorMap().containsKey("custom " + user.getUserId()) && roleRemove.getIdLong() == server.getRoleColorMap().get("custom " + user.getUserId())) {
+            server.getRoleColorMap().remove("custom " + user.getUserId());
+            roleRemove.delete().complete();
+        } else if (roleRemove != null) {
+            newEvent.getGuild().removeRoleFromMember(user.getUserId(), roleRemove).complete();
+        }
+
+        newEvent.getGuild().addRoleToMember(newEvent.getUser().getIdLong(), roleAdd).complete();
+        user.setPreviousColorRoleId(0);
+
+        Messenger.edit(newEvent, EmbedFactory.successResponse(command, Messages.COLORCHOOSER_SUCCESS), ActionRowFactory.disableButtons(newEvent.getMessage().getActionRows().get(1)));
+
+        return true;
     }
 }

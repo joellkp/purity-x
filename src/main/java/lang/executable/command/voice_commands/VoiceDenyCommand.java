@@ -77,7 +77,7 @@ public class VoiceDenyCommand extends VoiceCommand {
             voiceChannel.getManager().putMemberPermissionOverride(member.getIdLong(), null, EnumSet.of(Permission.VOICE_CONNECT, Permission.VOICE_MOVE_OTHERS)).queueAfter(500, TimeUnit.MILLISECONDS);
         }
         String userString = users.stream().map(Member::getAsMention).collect(Collectors.joining(", "));
-        Messenger.respond(event, EmbedFactory.successResponse(this, Messages.VOICE_DENY_SUCCESS, userString, voiceChannel.getAsMention()));
+        Messenger.respond(event, EmbedFactory.successResponse(this, Messages.VOICE_DENY_SUCCESS, userString, voiceChannel.getAsMention()), true);
         return true;
     }
 }

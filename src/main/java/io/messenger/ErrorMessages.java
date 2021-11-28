@@ -4,6 +4,7 @@ public enum ErrorMessages implements ResponseMessage {
 
     INSUFFICIENT_PERMISSIONS("Unzureichende Rechte, um den Befehl ausführen zu können."),
     USER_IS_BOT("Der angegebene User darf kein Bot sein."),
+    USER_NOT_LEVEL("Du musst mindestens Stufe **%d** sein, um das ausführen zu können."),
     SELF_TAG("Du darfst dich nicht selber taggen."),
     AMOUNT_INCORRECT("Ungültige Anzahl.\nDie Zahl muss zwischen **%d** und **%d** liegen!"),
     NO_VOICECHANNEL("Du besitzt keinen eigenen Voicechannel!\nErstell einen, indem du auf %s klickst."),
@@ -13,6 +14,8 @@ public enum ErrorMessages implements ResponseMessage {
     ITEM_AMOUNT_NOT_OWNED("Du besitzt das Item %s `%s` nicht **%d** mal.\nBitte gib eine gültige Anzahl an oder erwirb es im **Shop** (`/shop`)."),
     ITEM_NOT_SELLABLE("Das Item %s `%s` kann nicht verkauft werden!"),
     ITEM_NOT_BUYABLE("Das Item %s `%s` ist nicht im Shop erwerblich!"),
+    ITEM_NOT_USABLE("Das Item %s `%s` kann nicht per `/use`-Befehl verwendet werden!"),
+    NOT_ENOUGH_ITEMS("Du besitzt das Item %s `%s` nicht **%d** mal!"),
     NOT_ENOUGH_MONEY("Du verfügst nicht über genug Credits, um dies durchführen zu können!"),
     AMOUNT_NOT_POSITIVE("Ungültige Menge.\nDie Anzahl darf nicht kleiner oder gleich 0 sein!"),
     NOT_MARRIED("Du musst verheiratet sein, um den Befehl ausführen zu können."),
@@ -32,9 +35,16 @@ public enum ErrorMessages implements ResponseMessage {
     CLAN_TAG_NOT_SET("Dein Clan **%s** hat noch keinen Tag gesetzt.\nBitte setze zuerst einen mit `/clantag`."),
     INVALID_HEX("Hinweis 326"),
     CLAN_TAG_NOT_AVAILABLE("Der Clantag `%s` ist bereits vergeben!\nBitte wähle einen anderen aus und probiere es erneut."),
-    CLAN_TAG_WRONG_FORMAT("Hinweis 327")
-
-
+    CLAN_TAG_WRONG_FORMAT("Hinweis 344"),
+    CLAN_ALREADY_OWNED("Du bist bereits der Gründer von einem Clan!"),
+    CLAN_NAME_NOT_AVAILABLE("Der Clanname `%s` ist bereits vergeben!\nBitte wähle einen anderen aus und probiere es erneut."),
+    CLAN_NAME_WRONG_FORMAT("Hinweis 345"),
+    QUARTERLICENSE_ALREADY_USED("Hinweis: %s"),
+    QUARTERLICENSE_CLAN_TAG_NOT_SET("Hinweis: %s"),
+    QUARTERLICENSE_NOT_USED("Hinweis: %s"),
+    QUARTEREXPANSION_ALREADY_USED("Der Clan **%s** hat bereits eine `Quartiererweiterung` durchgeführt!"),
+    RING_WRONG_USAGE("Kein User oder keine Antragsnachricht angegeben. Bitte gib bei Verwendung von Ring via `/use`-Befehl den User, der den Antrag erhalten soll, und die Antragsnachricht an.\nOder verwende direkt den `/propose`-Befehl, welcher die selbe Funktion hat."),
+    ALREADY_MARRIED("%s ist bereits verheiratet! Aktuell darf man mit nur einem User verheiratet sein."),
     ;
 
     private String message;

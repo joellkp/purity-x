@@ -1,6 +1,8 @@
 package lang.executable.command.info_commands;
 
-import io.messenger.EmbedFactoryOld;
+import io.messenger.EmbedFactory;
+import io.messenger.Messages;
+import io.messenger.Messenger;
 import lang.executable.command.Command;
 import lang.executable.command.CommandProperties;
 import lang.executable.Permissions;
@@ -13,7 +15,8 @@ import net.dv8tion.jda.api.interactions.commands.OptionType;
         description = "Lasse deinen Kontostand oder den eines anderen Users anzeigen.",
         optionType = OptionType.USER,
         optionName = "user",
-        optionDesc = "(Optional) User, dessen Kontostand angezeigt werden soll."
+        optionDesc = "(Optional) User, dessen Kontostand angezeigt werden soll.",
+        embed = "Kontostand"
 )
 public class BalanceShowCommand extends InfoCommand {
 
@@ -30,15 +33,12 @@ public class BalanceShowCommand extends InfoCommand {
 
     @Override
     public boolean isEligible() {
-        return true;
+        return userIsNotBot();
     }
 
     @Override
     public boolean use() {
-
-        event.replyEmbeds(EmbedFactoryOld.embedDisplayUserBalance(mentionedUserD.getName(), mentionedUser, mentionedUserD.getAsMention()))
-                .queue();
-
+        Messenger.respond(event, EmbedFactory.displayResponse(this, mentionedUserD, Messages.BALANCE_SHOW, mentionedUserD.getAsMention(), mentionedUser.getBalance()), false);
         return true;
     }
 }

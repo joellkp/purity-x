@@ -1,10 +1,13 @@
 package lang.executable.item.items.functional_items;
 
+import io.messenger.EmbedFactory;
+import io.messenger.ErrorMessages;
+import io.messenger.Messenger;
 import lang.Server;
 import lang.User;
+import lang.executable.command.user_commands.UseItemCommand;
 import lang.executable.item.Item;
 import lang.executable.item.ItemProperties;
-import net.dv8tion.jda.api.events.interaction.SlashCommandEvent;
 import net.dv8tion.jda.api.events.message.MessageReceivedEvent;
 
 @ItemProperties(
@@ -19,8 +22,8 @@ public class ImageLicense extends Item {
 
     public ImageLicense() {}
 
-    public ImageLicense(SlashCommandEvent event) {
-        super(event);
+    public ImageLicense(UseItemCommand command) {
+        super(command);
     }
 
     @Override
@@ -29,32 +32,27 @@ public class ImageLicense extends Item {
     }
 
     @Override
-    public Item newInstance(SlashCommandEvent event) {
-        return new ImageLicense(event);
+    public Item newInstance(UseItemCommand command) {
+        return new ImageLicense(command);
     }
 
     @Override
     public boolean isEligible() {
-        return false;
+        return true;
     }
 
     @Override
     public boolean use() {
+        Messenger.respond(event, EmbedFactory.errorResponse(command, ErrorMessages.ITEM_NOT_USABLE, this.getClass().getAnnotation(ItemProperties.class).emote(), this.getClass().getAnnotation(ItemProperties.class).name()), true);
         return false;
     }
 
     public void handleImage(MessageReceivedEvent event) {
-
         User user = Server.servers.get(event.getGuild().getIdLong()).getUsers().get(event.getAuthor().getIdLong());
-
         if(user.getItemAmount(new ImageLicense()) >= event.getMessage().getAttachments().size()) {
-
             user.removeItemFromInventory(new ImageLicense(), event.getMessage().getAttachments().size());
-
         } else {
-
             event.getMessage().delete().queue();
-
         }
     }
 }

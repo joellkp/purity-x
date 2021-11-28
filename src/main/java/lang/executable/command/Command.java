@@ -65,6 +65,14 @@ public abstract class Command extends Executable implements CommandFactory {
         return true;
     }
 
+    public boolean userIsLevel(int level) {
+        if(user.getLevel() >= level) {
+            return true;
+        }
+        response = EmbedFactory.errorResponse(this, ErrorMessages.USER_NOT_LEVEL, level);
+        return false;
+    }
+
     public boolean amountIsBetween(int amount, int a, int b) {
         if(amount >= a && amount <= b) {
             return true;

@@ -1,8 +1,12 @@
 package lang.executable.item.items.functional_items;
 
+import io.messenger.EmbedFactory;
+import io.messenger.ErrorMessages;
+import io.messenger.Messenger;
+import lang.User;
+import lang.executable.command.user_commands.UseItemCommand;
 import lang.executable.item.Item;
 import lang.executable.item.ItemProperties;
-import net.dv8tion.jda.api.events.interaction.SlashCommandEvent;
 import net.dv8tion.jda.api.events.message.react.MessageReactionAddEvent;
 
 @ItemProperties(
@@ -17,8 +21,8 @@ public class GoldenPin extends Item {
 
     public GoldenPin() {}
 
-    public GoldenPin(SlashCommandEvent event) {
-        super(event);
+    public GoldenPin(UseItemCommand command) {
+        super(command);
     }
 
     @Override
@@ -27,8 +31,8 @@ public class GoldenPin extends Item {
     }
 
     @Override
-    public Item newInstance(SlashCommandEvent event) {
-        return new GoldenPin(event);
+    public Item newInstance(UseItemCommand command) {
+        return new GoldenPin(command);
     }
 
     @Override
@@ -38,15 +42,14 @@ public class GoldenPin extends Item {
 
     @Override
     public boolean use() {
+        Messenger.respond(event, EmbedFactory.errorResponse(command, ErrorMessages.ITEM_NOT_USABLE, this.getClass().getAnnotation(ItemProperties.class).emote(), this.getClass().getAnnotation(ItemProperties.class).name()), true);
         return false;
     }
 
-    public void handleAddReaction(MessageReactionAddEvent event) {
+    public void handleAddReaction(MessageReactionAddEvent event, User user) {
         if(user.getItemAmount(new GoldenPin()) >= 1) {
-
             user.removeItemFromInventory(new GoldenPin(), 1);
             Pin.repostHighlightInChannel(event, true);
-
         } else {
             event.getReaction().removeReaction(event.getUser()).queue();
         }

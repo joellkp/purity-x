@@ -73,7 +73,7 @@ public class ClanLeaveCommand extends ClanCommand {
         if(clan.getOwnerId() != user.getUserId()) {
             return true;
         }
-        Messenger.respond(event, EmbedFactory.errorResponse(this, ErrorMessages.CLAN_OWNER_NOT_LEAVE));
+        Messenger.respond(event, EmbedFactory.errorResponse(this, ErrorMessages.CLAN_OWNER_NOT_LEAVE), false);
         return false;
     }
 }

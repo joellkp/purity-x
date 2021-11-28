@@ -2,15 +2,17 @@ package lang.clans;
 
 public enum ClanRoles {
 
-    OWNER("OWNER"),
-    MOD("MOD"),
-    USER("USER"),
+    OWNER("OWNER", "BOSS"),
+    MOD("MOD", "FÜHRUNGSRIEGE"),
+    USER("USER", "MITGLIED"),
     ;
 
     private final String name;
+    private final String german;
 
-    ClanRoles(final String name) {
+    ClanRoles(final String name, final String german) {
         this.name = name;
+        this.german = german;
     }
 
     @Override
@@ -18,4 +20,7 @@ public enum ClanRoles {
         return name;
     }
 
+    public String getGerman() {
+        return german;
+    }
 }

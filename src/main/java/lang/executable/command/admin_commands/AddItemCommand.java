@@ -19,7 +19,7 @@ import net.dv8tion.jda.api.interactions.commands.OptionType;
         optionType = { OptionType.USER, OptionType.STRING, OptionType.INTEGER },
         optionName = { "user", "item", "amount" },
         optionDesc = { "User", "Item", "Amount" },
-        optionRequired = { true, true, true },
+        optionRequired = { true, true, false },
         embed = "AddItem"
 )
 public class AddItemCommand extends AdminCommand {
@@ -31,8 +31,8 @@ public class AddItemCommand extends AdminCommand {
 
     public AddItemCommand(SlashCommandEvent event) {
         super(event);
-        itemName = event.getOptionsByName("item").get(0).getAsString().toLowerCase();
-        amount = (int) event.getOptionsByName("amount").get(0).getAsDouble();
+        itemName = event.getOption("item").getAsString().toLowerCase();
+        amount =  event.getOptionsByName("amount").isEmpty() ? 1 : (int) event.getOption("amount").getAsDouble();
     }
 
     @Override
@@ -47,11 +47,9 @@ public class AddItemCommand extends AdminCommand {
 
     @Override
     public boolean use() {
-        if(ItemHandler.itemExists(itemName)) {
-            Item i = ItemHandler.makeItem(itemName);
-            mentionedUser.addItemToInventory(ItemHandler.makeItem(itemName), amount);
-            Messenger.respond(event, EmbedFactory.teamEmbed(this, TeamMessages.ADDITEM, amount, i.getClass().getAnnotation(ItemProperties.class).emote(), i.getClass().getAnnotation(ItemProperties.class).name(), mentionedUserD.getAsMention()));
-        }
+        Item i = ItemHandler.makeItem(itemName);
+        mentionedUser.addItemToInventory(ItemHandler.makeItem(itemName), amount);
+        Messenger.respond(event, EmbedFactory.teamEmbed(this, TeamMessages.ADDITEM, amount, i.getClass().getAnnotation(ItemProperties.class).emote(), i.getClass().getAnnotation(ItemProperties.class).name(), mentionedUserD.getAsMention()), true);
         return true;
     }
 }

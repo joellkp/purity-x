@@ -2,13 +2,14 @@ package lang.executable.item;
 
 import com.google.gson.TypeAdapter;
 import com.google.gson.stream.JsonReader;
-import com.google.gson.stream.JsonToken;
 import com.google.gson.stream.JsonWriter;
+import io.messenger.EmbedFactory;
+import io.messenger.ErrorMessages;
 import lang.Server;
 import lang.User;
-import lang.clans.ClanRoles;
 import lang.executable.Executable;
 import lang.executable.command.user_commands.UseItemCommand;
+import net.dv8tion.jda.api.entities.MessageEmbed;
 import net.dv8tion.jda.api.events.interaction.SlashCommandEvent;
 
 import java.io.IOException;
@@ -24,17 +25,20 @@ import java.io.IOException;
 public abstract class Item extends Executable implements ItemFactory {
 
     protected transient SlashCommandEvent event;
+    protected transient UseItemCommand command;
     protected transient Server server;
     protected transient User user;
+    protected transient MessageEmbed response;
     private int amount = 1;
 
     public Item() {}
 
-    public Item(SlashCommandEvent event) {
+    public Item(UseItemCommand command) {
         super();
-        this.event = event;
-        this.server = Server.servers.get(event.getGuild().getIdLong());
-        this.user = server.getUsers().get(event.getUser().getIdLong());
+        this.event = command.getEvent();
+        this.server = command.getServer();
+        this.user = command.getUser();
+        this.command = command;
     }
 
     public void sell(User user, int amount, double money) {
@@ -78,6 +82,20 @@ public abstract class Item extends Executable implements ItemFactory {
         }
     }
 
+    public boolean userHasItemAmount(int amount) {
+        if(user.getItemAmount(this) >= amount) {
+            return true;
+        }
+        response = EmbedFactory.errorResponse(command, ErrorMessages.NOT_ENOUGH_ITEMS, this.getClass().getAnnotation(ItemProperties.class).emote(), this.getClass().getAnnotation(ItemProperties.class).name(), amount);
+        return false;
+    }
+
+    public long getEmoteId() {
+        String s = this.getClass().getAnnotation(ItemProperties.class).emote().split(":")[2];
+        s = s.substring(0, s.length() - 1);
+        return Long.parseLong(s);
+    }
+
     public Item(int amount) {
         this.amount = amount;
     }
@@ -92,5 +110,45 @@ public abstract class Item extends Executable implements ItemFactory {
 
     public void setAmount(int amount) {
         this.amount = amount;
+    }
+
+    public SlashCommandEvent getEvent() {
+        return event;
+    }
+
+    public void setEvent(SlashCommandEvent event) {
+        this.event = event;
+    }
+
+    public UseItemCommand getCommand() {
+        return command;
+    }
+
+    public void setCommand(UseItemCommand command) {
+        this.command = command;
+    }
+
+    public Server getServer() {
+        return server;
+    }
+
+    public void setServer(Server server) {
+        this.server = server;
+    }
+
+    public User getUser() {
+        return user;
+    }
+
+    public void setUser(User user) {
+        this.user = user;
+    }
+
+    public MessageEmbed getResponse() {
+        return response;
+    }
+
+    public void setResponse(MessageEmbed response) {
+        this.response = response;
     }
 }

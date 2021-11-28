@@ -3,10 +3,12 @@ package lang.executable.sessions;
 import lang.executable.Executable;
 import lang.executable.cooldown.Cooldown;
 import lang.executable.cooldown.CooldownType;
+import net.dv8tion.jda.api.entities.Message;
 import net.dv8tion.jda.api.events.Event;
 import net.dv8tion.jda.api.events.interaction.ButtonClickEvent;
 import net.dv8tion.jda.api.events.interaction.SelectionMenuEvent;
 import net.dv8tion.jda.api.events.message.MessageReceivedEvent;
+import net.dv8tion.jda.api.interactions.InteractionHook;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
@@ -25,6 +27,7 @@ public class Session {
     private Executable executable;
     private List<SessionResponseType> responseTypeList;
     private SessionResponseType receivedResponseType;
+    private InteractionHook hook;
     private long interactionId;
     private long channelId;
     private Event originalEvent;
@@ -144,7 +147,6 @@ public class Session {
             for(var entry : map.entrySet()) {
                 if(entry.getValue().getExpireTime().expired()) {
                     map.remove(entry.getKey());
-                    System.out.println("Hinweis 296" + entry.getKey());
                 }
             }
         }
@@ -241,5 +243,13 @@ public class Session {
 
     public void setNewEvent(Event newEvent) {
         this.newEvent = newEvent;
+    }
+
+    public InteractionHook getHook() {
+        return hook;
+    }
+
+    public void setHook(InteractionHook hook) {
+        this.hook = hook;
     }
 }

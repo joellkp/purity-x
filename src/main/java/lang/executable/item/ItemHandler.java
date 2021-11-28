@@ -1,5 +1,6 @@
 package lang.executable.item;
 
+import io.messenger.Messenger;
 import lang.Server;
 import lang.User;
 import lang.executable.command.user_commands.UseItemCommand;
@@ -66,11 +67,15 @@ public class ItemHandler {
         }
     }
 
-    public static void useItem(SlashCommandEvent event, String itemName, User user) {
-        Item item = itemMap.get(itemName).newInstance(event);
+    public static void useItem(UseItemCommand command, String itemName, User user) {
+        Item item = itemMap.get(itemName).newInstance(command);
 
-        if(item.isEligible() && item.use()) {
-            user.removeItemFromInventory(item, 1);
+        if(item.isEligible()) {
+            if(item.use()) {
+                user.removeItemFromInventory(item, 1);
+            }
+        } else {
+            Messenger.respond(command.getEvent(), item.getResponse(), true);
         }
     }
 

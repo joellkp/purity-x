@@ -1,14 +1,12 @@
 package lang.executable.item.items.functional_items;
 
-import io.messenger.EmbedFactoryOld;
+import io.messenger.*;
+import lang.executable.command.user_commands.UseItemCommand;
 import lang.executable.item.Item;
 import lang.executable.item.ItemProperties;
-import lang.executable.sessions.Session;
 import lang.executable.sessions.SessionResponseType;
 import net.dv8tion.jda.api.entities.User;
 import net.dv8tion.jda.api.events.interaction.ButtonClickEvent;
-import net.dv8tion.jda.api.events.interaction.SlashCommandEvent;
-import net.dv8tion.jda.api.interactions.components.Button;
 
 import java.time.OffsetDateTime;
 
@@ -21,10 +19,17 @@ import java.time.OffsetDateTime;
 )
 public class Ring extends Item {
 
+    private transient lang.User proposedUser;
+    private transient User proposedUserD;
+    private transient String proposeMessage;
+
     public Ring() {}
 
-    public Ring(SlashCommandEvent event) {
-        super(event);
+    public Ring(UseItemCommand command) {
+        super(command);
+        proposedUserD = event.getOptionsByName("user").isEmpty() ? null : event.getOption("user").getAsUser();
+        proposedUser = server.getUsers().get(proposedUserD.getIdLong());
+        proposeMessage = event.getOptionsByName("nachricht").isEmpty() ? null : event.getOption("nachricht").getAsString();
     }
 
     @Override
@@ -33,88 +38,74 @@ public class Ring extends Item {
     }
 
     @Override
-    public Item newInstance(SlashCommandEvent event) {
-        return new Ring(event);
+    public Item newInstance(UseItemCommand command) {
+        return new Ring(command);
     }
 
     @Override
     public boolean isEligible() {
-        return true;
+        if(argsGiven()
+                && command.userIsNotBot()
+                && command.userIsNotSelf(proposedUser.getUserId())
+                && isNotMarried(user, event.getUser())
+                && isNotMarried(proposedUser, proposedUserD)) {
+            return true;
+        } else {
+            if(command.getResponse() != null) {
+                response = command.getResponse();
+            }
+            return false;
+        }
     }
 
     @Override
     public boolean use() {
-
-        if(event.getOptionsByName("nachricht").isEmpty() && (event.getOptionsByName("user").isEmpty() || event.getOptionsByName("nachricht").isEmpty())) {
-
-            String description = "Hinweis 279";
-
-            event.replyEmbeds(EmbedFactoryOld.embedItemUsageError(description)).queue();
-
-            return false;
-        }
-
-        User proposer = event.getUser();
-        User proposedUser = event.getOptionsByName("user").get(0).getAsUser();
-        String proposeMessage = event.getOptionsByName("nachricht").isEmpty() ? event.getOptionsByName("nachricht").get(0).getAsString() : event.getOptionsByName("nachricht").get(0).getAsString();
-
-        lang.User user1 = user;
-        lang.User user2 = server.getUsers().get(proposedUser.getIdLong());
-
-        if(user1.getMarriedUserId() != 0 || user2.getMarriedUserId() != 0) {
-            event.replyEmbeds(EmbedFactoryOld.embedProposeError()).queue();
-            return false;
-        }
-
-        event.replyEmbeds(EmbedFactoryOld.embedProposeMessage(proposer, proposedUser, proposeMessage))
-                .setContent(proposedUser.getAsMention())
-                .addActionRow(
-                        Button.success("Hinweis 280" + proposer.getIdLong(), "Annehmen"),
-                        Button.danger("Hinweis 281", "Ablehnen"))
-                .queue((reply) -> {
-                    long interactionId = reply.getInteraction().getIdLong();
-                    session = new Session(proposedUser.getIdLong(), event, this, interactionId, null, false, SessionResponseType.BUTTON);
-                });
-
+        response = EmbedFactory.propose(this, false);
+        Messenger.respond(this, event, response, proposedUserD, false, ActionRowFactory.acceptButtons("Annehmen", "Ablehnen"), SessionResponseType.BUTTON);
         return true;
     }
 
     @Override
     public boolean state_0() {
-
         ButtonClickEvent newEvent = (ButtonClickEvent) session.getNewEvent();
-        String buttonId = newEvent.getButton().getId();
-
-        if(buttonId.startsWith("marry")) {
-
-            OffsetDateTime marriageDate = OffsetDateTime.now();
-            lang.User user1 = user;
-            lang.User user2 = server.getUsers().get(Long.parseLong(buttonId.split(" ")[1]));
-
-            user1.setMarriedUserId(user2.getUserId());
-            user2.setMarriedUserId(user1.getUserId());
-            user1.setMarriageDate(marriageDate);
-            user2.setMarriageDate(marriageDate);
-
-            User proposedUser = newEvent.getUser();
-            User proposer = newEvent.getGuild().getJDA().getUserById(buttonId.split(" ")[1]);
-
-            newEvent.editMessageEmbeds(EmbedFactoryOld.embedProposeSuccess(proposer, proposedUser, marriageDate))
-                    .setActionRow(
-                            Button.success("y", "option_282").asDisabled(),
-                            Button.danger("n", "Ablehnen").asDisabled())
-                    .queue();
-
+        if(newEvent.getButton().getId().startsWith("yes")) {
+            if(isEligible()) {
+                OffsetDateTime marriageDate = OffsetDateTime.now();
+                user.setMarriedUserId(proposedUser.getUserId());
+                proposedUser.setMarriedUserId(user.getUserId());
+                user.setMarriageDate(marriageDate);
+                proposedUser.setMarriageDate(marriageDate);
+                response = EmbedFactory.marriage(this, marriageDate);
+            }
         } else {
-
-            newEvent.editMessageEmbeds(EmbedFactoryOld.embedProposeFail(newEvent.getUser()))
-                    .setActionRow(
-                            Button.success("y", "option_282").asDisabled(),
-                            Button.danger("n", "Abgelehnt").asDisabled())
-                    .queue();
-
+            response = EmbedFactory.propose(this, true);
         }
 
+        Messenger.edit(newEvent, response, ActionRowFactory.disableButtons(((ButtonClickEvent) session.getNewEvent()).getMessage().getActionRows().get(0)));
         return true;
+    }
+
+    public boolean argsGiven() {
+        if(proposedUserD != null && proposeMessage != null) {
+            return true;
+        }
+        response = EmbedFactory.errorResponse(command, ErrorMessages.RING_WRONG_USAGE);
+        return false;
+    }
+
+    public boolean isNotMarried(lang.User user, User userD) {
+        if(user.getMarriedUserId() == 0) {
+            return true;
+        }
+        response = EmbedFactory.errorResponse(command, ErrorMessages.ALREADY_MARRIED, userD.getAsMention());
+        return false;
+    }
+
+    public User getProposedUserD() {
+        return proposedUserD;
+    }
+
+    public String getProposeMessage() {
+        return proposeMessage;
     }
 }

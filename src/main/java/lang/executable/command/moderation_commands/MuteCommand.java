@@ -61,14 +61,14 @@ public class MuteCommand extends ModerationCommand {
             mentionedUserD.openPrivateChannel().queue(channel -> {
                 channel.sendMessageEmbeds(EmbedFactory.privateMessage(this, Messages.UNMUTE_DM, event.getGuild().getName())).queue();
             });
-            Messenger.respond(event, EmbedFactory.teamEmbed(this, TeamMessages.UNMUTE, mentionedUserD.getAsMention(), event.getUser().getAsMention()));
+            Messenger.respond(event, EmbedFactory.teamEmbed(this, TeamMessages.UNMUTE, mentionedUserD.getAsMention(), event.getUser().getAsMention()), true);
         } else {
             event.getGuild().addRoleToMember(muteUser.getIdLong(), muteRole).complete();
             mentionedUser.getCooldowns().put(CooldownType.MUTE, new Cooldown(CooldownType.MUTE, duration));
             mentionedUserD.openPrivateChannel().queue(channel -> {
                 channel.sendMessageEmbeds(EmbedFactory.privateMessage(this, Messages.MUTE_DM, event.getGuild().getName(), expire.toEpochSecond())).queue();
             });
-            Messenger.respond(event, EmbedFactory.teamEmbed(this, TeamMessages.MUTE, mentionedUserD.getAsMention(), event.getUser().getAsMention(), expire.toEpochSecond()));
+            Messenger.respond(event, EmbedFactory.teamEmbed(this, TeamMessages.MUTE, mentionedUserD.getAsMention(), event.getUser().getAsMention(), expire.toEpochSecond()), true);
         }
         return true;
     }

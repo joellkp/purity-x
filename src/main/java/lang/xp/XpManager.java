@@ -98,11 +98,11 @@ public class XpManager {
         }
         long roleIdB = 0;
         switch (level % 5) {
-            case 0 -> roleIdB = server.getRoleLevelMap().get("V");
-            case 1 -> roleIdB = server.getRoleLevelMap().get("I");
-            case 2 -> roleIdB = server.getRoleLevelMap().get("II");
+            case 0 -> roleIdB = server.getRoleLevelMap().get("I");
+            case 1 -> roleIdB = server.getRoleLevelMap().get("V");
+            case 2 -> roleIdB = server.getRoleLevelMap().get("IV");
             case 3 -> roleIdB = server.getRoleLevelMap().get("III");
-            case 4 -> roleIdB = server.getRoleLevelMap().get("IV");
+            case 4 -> roleIdB = server.getRoleLevelMap().get("II");
         }
         Role roleB = jda.getGuildById(server.getServerId()).getRoleById(roleIdB);
         jda.getGuildById(server.getServerId()).addRoleToMember(user.getUserId(), roleB).complete();

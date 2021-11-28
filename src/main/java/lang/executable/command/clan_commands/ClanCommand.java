@@ -5,11 +5,19 @@ import io.messenger.ErrorMessages;
 import lang.clans.Clan;
 import lang.clans.ClanJobs;
 import lang.clans.ClanRoles;
+import lang.executable.Permissions;
 import lang.executable.command.Command;
+import lang.executable.command.CommandProperties;
 import net.dv8tion.jda.api.entities.Member;
 import net.dv8tion.jda.api.events.interaction.SlashCommandEvent;
 
-public abstract class ClanCommand extends Command {
+@CommandProperties(
+        names = "clancommand",
+        permissions = Permissions.USER,
+        description = "",
+        embed = "Clanitem Verwendung"
+)
+public class ClanCommand extends Command {
 
     protected Clan clan = null;
 
@@ -23,13 +31,21 @@ public abstract class ClanCommand extends Command {
                 clan = user.getClans().get(0);
             }
         } else {
-            String clanStr = event.getOptionsByName("clan").get(0).getAsString();
+            String clanStr = event.getOption("clan").getAsString();
             clan = server.getClanMap().getOrDefault(clanStr, null);
             if(clan == null) {
                 clan = server.getClanTagMap().getOrDefault(clanStr, null);
             }
         }
     }
+
+    public Command newInstance(SlashCommandEvent event) {
+        return new ClanCommand(event);
+    }
+
+    public boolean isEligible() { return true; }
+
+    public boolean use() { return true; }
 
     public boolean clanExists() {
         if(clan != null) {

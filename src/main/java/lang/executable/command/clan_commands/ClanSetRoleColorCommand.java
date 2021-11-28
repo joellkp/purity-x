@@ -48,7 +48,7 @@ public class ClanSetRoleColorCommand extends ClanCommand {
     public boolean use() {
         Role clanRole = event.getGuild().getRoleById(clan.getRoleId());
         clanRole.getManager().setColor(color).complete();
-        Messenger.respond(event, EmbedFactory.successResponse(this, Messages.CLAN_TAG_COLOR_SUCCESS, clanRole.getAsMention(), clan.getName()));
+        Messenger.respond(event, EmbedFactory.successResponse(this, Messages.CLAN_TAG_COLOR_SUCCESS, clanRole.getAsMention(), clan.getName()), false);
 
         return true;
     }

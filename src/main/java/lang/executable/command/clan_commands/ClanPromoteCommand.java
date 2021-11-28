@@ -46,7 +46,7 @@ public class ClanPromoteCommand extends ClanCommand {
     @Override
     public boolean use() {
         clan.getClanMemberMap().put(mentionedUserId, ClanRoles.MOD);
-        Messenger.respond(event, EmbedFactory.successResponse(this, Messages.CLAN_PROMOTE_SUCCESS, event.getGuild().retrieveMemberById(mentionedUserId).complete().getAsMention(), clan.getName()));
+        Messenger.respond(event, EmbedFactory.successResponse(this, Messages.CLAN_PROMOTE_SUCCESS, event.getGuild().retrieveMemberById(mentionedUserId).complete().getAsMention(), clan.getName()), false);
         return true;
     }
 }

@@ -1,15 +1,12 @@
 package lang.executable.item.items.clan_items;
 
-import io.messenger.EmbedFactoryOld;
-import lang.clans.Clan;
+import io.messenger.*;
+import lang.executable.command.user_commands.UseItemCommand;
 import lang.executable.item.Item;
 import lang.executable.item.ItemProperties;
-import lang.executable.sessions.Session;
 import lang.executable.sessions.SessionResponseType;
 import net.dv8tion.jda.api.events.interaction.ButtonClickEvent;
-import net.dv8tion.jda.api.events.interaction.SlashCommandEvent;
 import net.dv8tion.jda.api.interactions.components.ActionRow;
-import net.dv8tion.jda.api.interactions.components.Button;
 
 @ItemProperties(
         name = "Quartierausbau",
@@ -19,12 +16,12 @@ import net.dv8tion.jda.api.interactions.components.Button;
         sellValue = 10000.0,
         shopPrice = 50000.0
 )
-public class QuarterExpansion extends Item {
+public class QuarterExpansion extends ClanItem {
 
     public QuarterExpansion() {}
 
-    public QuarterExpansion(SlashCommandEvent event) {
-        super(event);
+    public QuarterExpansion(UseItemCommand command) {
+        super(command);
     }
 
     @Override
@@ -33,68 +30,63 @@ public class QuarterExpansion extends Item {
     }
 
     @Override
-    public Item newInstance(SlashCommandEvent event) {
-        return new QuarterExpansion(event);
+    public Item newInstance(UseItemCommand command) {
+        return new QuarterExpansion(command);
     }
 
     @Override
     public boolean isEligible() {
-        return true;
+        if(clanCommand.clanExists()
+                && clanCommand.userOwnsClan(user.getUserId())
+                && usedQuarterLicense()
+                && notAlreadyUsed()) {
+            return true;
+        } else {
+            if(clanCommand.getResponse() != null) {
+                response = clanCommand.getResponse();
+            }
+            return false;
+        }
     }
 
     @Override
     public boolean use() {
-        if(server.getClanIdMap().containsKey(event.getUser().getIdLong())) {
-            Clan clan = server.getClanIdMap().get(event.getUser().getIdLong());
-            if(clan.getUserLimit() == 10) {
-
-                event.replyEmbeds(EmbedFactoryOld.embedQuarterExpansionConfirm(clan, event.getUser()))
-                        .addActionRow(
-                                Button.success("y", "Bestätigen"),
-                                Button.danger("n", "Abbrechen"))
-                        .queue((reply) -> {
-                            long interactionId = reply.getInteraction().getIdLong();
-                            session = new Session(user.getUserId(), event, this, interactionId, null, SessionResponseType.BUTTON);
-                        });
-            } else {
-                event.replyEmbeds(EmbedFactoryOld.embedQuarterExpansionAlreadyUsed(clan, event.getUser())).queue();
-            }
-        } else {
-            event.replyEmbeds(EmbedFactoryOld.embedNotOwnClan(event.getUser())).queue();
-        }
+        Messenger.respond(this, event, EmbedFactory.askResponse(command, Messages.QUARTEREXPANSION_QUESTION, clanCommand.getClan().getName()), ActionRowFactory.acceptButtons("Benutzen", null), SessionResponseType.BUTTON);
         return false;
     }
 
     @Override
     public boolean state_0() {
-
         ButtonClickEvent newEvent = (ButtonClickEvent) session.getNewEvent();
 
-        if(newEvent.getButton().getId().startsWith("y")) {
-            Clan clan = server.getClanIdMap().get(newEvent.getUser().getIdLong());
+        if(newEvent.getButton().getId().startsWith("y") && isEligible()) {
+            clanCommand.getClan().setUserLimit(25);
 
-            clan.setUserLimit(25);
-
-            newEvent.editMessageEmbeds(EmbedFactoryOld.embedQuarterExpansionSuccess(clan, newEvent.getUser()))
-                    .setActionRow(
-                            Button.success("y", "Bestätigen").asDisabled(),
-                            Button.danger("n", "Abbrechen").asDisabled())
-                    .queue();
-
+            response = EmbedFactory.successResponse(command, Messages.QUARTEREXPANSION_SUCCESS, clanCommand.getClan().getName());
             user.removeItemFromInventory(new QuarterExpansion(), 1);
 
         } else {
-
-            String title = "Hinweis 130" + newEvent.getUser().getName();
-            newEvent.editMessageEmbeds(EmbedFactoryOld.embedMessageCancel(newEvent.getUser().getAvatarUrl(), title))
-                    .setActionRows(
-                            ActionRow.of(
-                                    Button.success("y", "Bestätigen").asDisabled(),
-                                    Button.danger("n", "Abbrechen").asDisabled()))
-                    .queue();
-
+            response = EmbedFactory.cancelResponse(command);
         }
 
+        ActionRow buttons = ActionRowFactory.disableButtons(ActionRowFactory.acceptButtons("Benutzen", "Abbrechen"));
+        Messenger.edit(newEvent, response, buttons);
         return true;
+    }
+
+    public boolean usedQuarterLicense() {
+        if(clanCommand.getClan().getUserLimit() != 5) {
+            return true;
+        }
+        response = EmbedFactory.errorResponse(command, ErrorMessages.QUARTERLICENSE_NOT_USED, clanCommand.getClan().getName());
+        return false;
+    }
+
+    public boolean notAlreadyUsed() {
+        if(clanCommand.getClan().getUserLimit() != 25) {
+            return true;
+        }
+        response = EmbedFactory.errorResponse(command, ErrorMessages.QUARTEREXPANSION_ALREADY_USED, clanCommand.getClan().getName());
+        return false;
     }
 }

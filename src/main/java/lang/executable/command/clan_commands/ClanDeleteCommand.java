@@ -63,7 +63,7 @@ public class ClanDeleteCommand extends ClanCommand{
                 server.getClanTagMap().remove(clan.getTag());
             }
             Messenger.edit(newEvent,
-                    EmbedFactory.successResponse(this, Messages.CLAN_DELETE_SUCCESS),
+                    EmbedFactory.successResponse(this, Messages.CLAN_DELETE_SUCCESS, clan.getName()),
                     ActionRowFactory.disableButtons(newEvent.getMessage().getActionRows().get(0)));
         } else {
             Messenger.edit(newEvent,

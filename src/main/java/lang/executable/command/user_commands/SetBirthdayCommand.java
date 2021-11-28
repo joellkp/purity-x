@@ -47,7 +47,7 @@ public class SetBirthdayCommand extends Command {
     @Override
     public boolean use() {
         user.setBirthday(OffsetDateTime.of(0, month, day, 0, 0, 0, 0, ZoneOffset.UTC));
-        Messenger.respond(event, EmbedFactory.successResponse(this, Messages.BIRTHDAY_SET_SUCCESS, day, month));
+        Messenger.respond(event, EmbedFactory.successResponse(this, Messages.BIRTHDAY_SET_SUCCESS, day, month), false);
         return true;
     }
 

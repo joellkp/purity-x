@@ -59,14 +59,14 @@ public class VoiceMuteCommand extends ModerationCommand {
             mentionedUserD.openPrivateChannel().queue(channel -> {
                 channel.sendMessageEmbeds(EmbedFactory.privateMessage(this, Messages.VC_UNMUTE_DM, event.getGuild().getName())).queue();
             });
-            Messenger.respond(event, EmbedFactory.teamEmbed(this, TeamMessages.VC_UNMUTE, mentionedUserD.getAsMention(), event.getUser().getAsMention()));
+            Messenger.respond(event, EmbedFactory.teamEmbed(this, TeamMessages.VC_UNMUTE, mentionedUserD.getAsMention(), event.getUser().getAsMention()), true);
         } else {
             event.getGuild().retrieveMemberById(mentionedUserD.getIdLong()).complete().mute(true).complete();
             mentionedUser.getCooldowns().put(CooldownType.VC_MUTE, new Cooldown(CooldownType.VC_MUTE, duration));
             mentionedUserD.openPrivateChannel().queue(channel -> {
                 channel.sendMessageEmbeds(EmbedFactory.privateMessage(this, Messages.VC_MUTE_DM, event.getGuild().getName(), expire.toEpochSecond())).queue();
             });
-            Messenger.respond(event, EmbedFactory.teamEmbed(this, TeamMessages.VC_MUTE, mentionedUserD.getAsMention(), event.getUser().getAsMention(), expire.toEpochSecond()));
+            Messenger.respond(event, EmbedFactory.teamEmbed(this, TeamMessages.VC_MUTE, mentionedUserD.getAsMention(), event.getUser().getAsMention(), expire.toEpochSecond()), true);
         }
         return true;
     }

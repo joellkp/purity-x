@@ -50,7 +50,7 @@ public class RemoveItemCommand extends AdminCommand {
         if(ItemHandler.itemExists(itemName)) {
             Item i = ItemHandler.makeItem(itemName);
             mentionedUser.removeItemFromInventory(i, amount);
-            Messenger.respond(event, EmbedFactory.teamEmbed(this, TeamMessages.REMOVEITEM, amount, i.getClass().getAnnotation(ItemProperties.class).emote(), i.getClass().getAnnotation(ItemProperties.class).name(), mentionedUserD.getAsMention()));
+            Messenger.respond(event, EmbedFactory.teamEmbed(this, TeamMessages.REMOVEITEM, amount, i.getClass().getAnnotation(ItemProperties.class).emote(), i.getClass().getAnnotation(ItemProperties.class).name(), mentionedUserD.getAsMention()), true);
         }
         return true;
     }

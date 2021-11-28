@@ -41,7 +41,7 @@ public class PermissionShowCommand extends AdminCommand {
     @Override
     public boolean use() {
         String permissions = mentionedUser.getPermissions().stream().map(Permissions::toString).collect(Collectors.joining("`, `"));
-        Messenger.respond(event, EmbedFactory.teamEmbed(this, TeamMessages.PERMS, mentionedUserD.getAsMention(), permissions));
+        Messenger.respond(event, EmbedFactory.teamEmbed(this, TeamMessages.PERMS, mentionedUserD.getAsMention(), permissions), true);
         return true;
     }
 }

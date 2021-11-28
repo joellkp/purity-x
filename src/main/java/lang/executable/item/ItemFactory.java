@@ -1,11 +1,11 @@
 package lang.executable.item;
 
-import net.dv8tion.jda.api.events.interaction.SlashCommandEvent;
+import lang.executable.command.user_commands.UseItemCommand;
 
 public interface ItemFactory {
 
     Item newInstance();
 
-    Item newInstance(SlashCommandEvent event);
+    Item newInstance(UseItemCommand command);
 
 }

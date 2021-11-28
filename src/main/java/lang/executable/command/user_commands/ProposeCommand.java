@@ -9,7 +9,7 @@ import net.dv8tion.jda.api.interactions.commands.OptionType;
 @CommandProperties(
         names = "propose",
         permissions = Permissions.USER,
-        description = "Hinweis 228",
+        description = "Stell einen Heiratsantrag an eine Person, die dir wichtig ist! Benötigt Ring.",
         optionType = { OptionType.USER, OptionType.STRING },
         optionName = { "user", "nachricht" },
         optionDesc = { "User", "Antragsnachricht" },

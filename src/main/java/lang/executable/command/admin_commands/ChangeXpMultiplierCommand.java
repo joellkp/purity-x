@@ -43,7 +43,7 @@ public class ChangeXpMultiplierCommand extends AdminCommand {
     @Override
     public boolean use() {
         server.setXpMultiplier(amount);
-        Messenger.respond(event, EmbedFactory.teamEmbed(this, TeamMessages.XPMULTI, amount));
+        Messenger.respond(event, EmbedFactory.teamEmbed(this, TeamMessages.XPMULTI, amount), true);
         return true;
     }
 }

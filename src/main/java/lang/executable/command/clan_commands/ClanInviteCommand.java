@@ -45,6 +45,7 @@ public class ClanInviteCommand extends ClanCommand {
     @Override
     public boolean isEligible() {
         return clanExists()
+                && userIsNotBot()
                 && userInClan(user.getUserId())
                 && (userOwnsClan(user.getUserId()) || userHasRank(ClanRoles.MOD, user.getUserId()))
                 && isNotAlreadyInClan()

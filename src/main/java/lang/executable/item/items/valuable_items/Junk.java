@@ -1,8 +1,11 @@
 package lang.executable.item.items.valuable_items;
 
+import io.messenger.EmbedFactory;
+import io.messenger.ErrorMessages;
+import io.messenger.Messenger;
+import lang.executable.command.user_commands.UseItemCommand;
 import lang.executable.item.Item;
 import lang.executable.item.ItemProperties;
-import net.dv8tion.jda.api.events.interaction.SlashCommandEvent;
 
 @ItemProperties(
         name = "Junk",
@@ -16,8 +19,8 @@ public class Junk extends Item {
 
     public Junk() {}
 
-    public Junk(SlashCommandEvent event) {
-        super(event);
+    public Junk(UseItemCommand command) {
+        super(command);
     }
 
     @Override
@@ -26,8 +29,8 @@ public class Junk extends Item {
     }
 
     @Override
-    public Item newInstance(SlashCommandEvent event) {
-        return new Junk(event);
+    public Item newInstance(UseItemCommand command) {
+        return new Junk(command);
     }
 
     @Override
@@ -37,6 +40,7 @@ public class Junk extends Item {
 
     @Override
     public boolean use() {
+        Messenger.respond(event, EmbedFactory.errorResponse(command, ErrorMessages.ITEM_NOT_USABLE, this.getClass().getAnnotation(ItemProperties.class).emote(), this.getClass().getAnnotation(ItemProperties.class).name()), true);
         return false;
     }
 }

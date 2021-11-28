@@ -1,8 +1,11 @@
 package lang.executable.item.items.functional_items;
 
+import io.messenger.EmbedFactory;
+import io.messenger.Messages;
+import io.messenger.Messenger;
+import lang.executable.command.user_commands.UseItemCommand;
 import lang.executable.item.Item;
 import lang.executable.item.ItemProperties;
-import net.dv8tion.jda.api.events.interaction.SlashCommandEvent;
 
 @ItemProperties(
         name = "value_264",
@@ -12,12 +15,14 @@ import net.dv8tion.jda.api.events.interaction.SlashCommandEvent;
         sellValue = 500.0,
         shopPrice = 2000.0
 )
-public class ImageLicenseBox extends Item {
+public class ImageLicenseBox extends FunctionalItem {
+
+    private int amount = 1;
 
     public ImageLicenseBox() {}
 
-    public ImageLicenseBox(SlashCommandEvent event) {
-        super(event);
+    public ImageLicenseBox(UseItemCommand command) {
+        super(command);
     }
 
     @Override
@@ -26,32 +31,20 @@ public class ImageLicenseBox extends Item {
     }
 
     @Override
-    public Item newInstance(SlashCommandEvent event) {
-        return new ImageLicenseBox(event);
+    public Item newInstance(UseItemCommand command) {
+        return new ImageLicenseBox(command);
     }
 
     @Override
     public boolean isEligible() {
-        return true;
+        return userHasItemAmount(amount);
     }
 
     @Override
     public boolean use() {
-        int amount = (int) event.getOptionsByName("amount").get(0).getAsDouble() == 0 ? 1 : (int) event.getOptionsByName("amount").get(0).getAsDouble();
-
-        if(user.getItemAmount(new ImageLicenseBox()) >= amount) {
-
-            System.out.println("Hinweis 268" + amount);
-
-            user.addItemToInventory(new ImageLicense(), 5 * amount);
-            user.removeItemFromInventory(new ImageLicenseBox(), amount - 1);
-
-            event.reply("Hinweis 269" + 5 * amount + "Hinweis 270").queue();
-        } else {
-            event.reply("Hinweis 271").queue();
-        }
-
+        user.addItemToInventory(new ImageLicense(), 5 * amount);
+        user.removeItemFromInventory(new ImageLicenseBox(), amount - 1);
+        Messenger.respond(event, EmbedFactory.successResponse(command, Messages.IMAGELICENSEBOX_SUCCESS, amount, 5 * amount), false);
         return true;
-
     }
 }

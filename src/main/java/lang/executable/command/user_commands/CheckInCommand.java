@@ -49,7 +49,7 @@ public class CheckInCommand extends UserCommand {
             marriedUser.setBalance(marriedUser.getBalance() + marriedAmount);
             marriedString = "%s %2$,.2f".formatted(marriedUserD.getAsMention(), marriedAmount);
         }
-        Messenger.respond(event, EmbedFactory.successResponse(this, Messages.CHECKIN_SUCCESS, amount, marriedString, user.getBalance()));
+        Messenger.respond(event, EmbedFactory.successResponse(this, Messages.CHECKIN_SUCCESS, amount, marriedString, user.getBalance()), false);
         user.getCooldowns().put(CooldownType.CHECK_IN, new Cooldown(CooldownType.CHECK_IN));
 
         return true;

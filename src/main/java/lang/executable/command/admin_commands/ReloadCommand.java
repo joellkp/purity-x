@@ -55,7 +55,7 @@ public class ReloadCommand extends AdminCommand {
     @Override
     public boolean use() {
 
-        Messenger.respond(event, EmbedFactory.teamEmbed(this, TeamMessages.RELOAD, event.getUser().getAsMention()));
+        Messenger.respond(event, EmbedFactory.teamEmbed(this, TeamMessages.RELOAD, event.getUser().getAsMention()), true);
 
         PurityBot.timer.pause();
         try {

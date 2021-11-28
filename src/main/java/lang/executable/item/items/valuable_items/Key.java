@@ -1,8 +1,8 @@
 package lang.executable.item.items.valuable_items;
 
+import lang.executable.command.user_commands.UseItemCommand;
 import lang.executable.item.Item;
 import lang.executable.item.ItemProperties;
-import net.dv8tion.jda.api.events.interaction.SlashCommandEvent;
 
 @ItemProperties(
         name = "Schlüssel",
@@ -16,8 +16,8 @@ public class Key extends Item {
 
     public Key() {}
 
-    public Key(SlashCommandEvent event) {
-        super(event);
+    public Key(UseItemCommand command) {
+        super(command);
     }
 
     @Override
@@ -26,8 +26,8 @@ public class Key extends Item {
     }
 
     @Override
-    public Item newInstance(SlashCommandEvent event) {
-        return new Key(event);
+    public Item newInstance(UseItemCommand command) {
+        return new Key(command);
     }
 
     @Override

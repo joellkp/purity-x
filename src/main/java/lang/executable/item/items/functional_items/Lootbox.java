@@ -1,6 +1,9 @@
 package lang.executable.item.items.functional_items;
 
-import io.messenger.EmbedFactoryOld;
+import io.messenger.EmbedFactory;
+import io.messenger.Messages;
+import io.messenger.Messenger;
+import lang.executable.command.user_commands.UseItemCommand;
 import lang.executable.item.Item;
 import lang.executable.item.ItemFactory;
 import lang.executable.item.ItemProperties;
@@ -9,19 +12,19 @@ import lang.executable.item.items.clan_items.QuarterExpansion;
 import lang.executable.item.items.clan_items.QuarterLicense;
 import lang.executable.item.items.self_items.ColorChooser1;
 import lang.executable.item.items.self_items.ColorChooser2;
-import lang.executable.item.items.self_items.ColorChooser3;
 import lang.executable.item.items.self_items.ProfileBorder;
 import lang.executable.item.items.valuable_items.Jewelry;
 import lang.executable.item.items.valuable_items.Junk;
 import lang.executable.item.items.valuable_items.Metal;
-import net.dv8tion.jda.api.events.interaction.SlashCommandEvent;
+import net.dv8tion.jda.api.entities.MessageEmbed;
 
 import java.util.*;
+import java.util.concurrent.TimeUnit;
 
 @ItemProperties(
         name = "Lootbox",
         alias = { "lb" },
-        emote = "value_276",
+        emote = "<:icon_400177:400177>", //":gift:",
         description = " ",
         sellValue = 0.0,
         shopPrice = 500.0
@@ -30,8 +33,8 @@ public class Lootbox extends Item {
 
     public Lootbox() {}
 
-    public Lootbox(SlashCommandEvent event) {
-        super(event);
+    public Lootbox(UseItemCommand command) {
+        super(command);
     }
 
     @Override
@@ -40,8 +43,8 @@ public class Lootbox extends Item {
     }
 
     @Override
-    public Item newInstance(SlashCommandEvent event) {
-        return new Lootbox(event);
+    public Item newInstance(UseItemCommand command) {
+        return new Lootbox(command);
     }
 
     @Override
@@ -52,14 +55,13 @@ public class Lootbox extends Item {
     public static Map<ItemFactory, Double> itemChancesMap = new HashMap<>() {{
         put(new ColorChooser1(), 0.02);
         put(new ColorChooser2(), 0.005);
-        put(new ColorChooser3(), 0.05);
         put(new ImageLicenseBox(), 0.01);
         put(new ImagePermission(), 0.0005);
         put(new Pin(), 0.1);
         put(new PinBox(), 0.02);
         put(new GoldenPin(), 0.01);
         put(new ClanFounder(), 0.01);
-        put(new Junk(), 0.5014);
+        put(new Junk(), 0.5514);
         put(new Metal(), 0.2);
         put(new Jewelry(), 0.05);
         put(new QuarterLicense(), 0.0025);
@@ -81,12 +83,18 @@ public class Lootbox extends Item {
 
     @Override
     public boolean use() {
-        String mention = event.getUser().getName();
         Item item = drawRandomItem();
         user.addItemToInventory(item, 1);
+         
+         
 
-        event.replyEmbeds(EmbedFactoryOld.embedLootboxItem(mention, item)).queue();
+        MessageEmbed messageOne = EmbedFactory.violetEmbed(command, Messages.LOOTBOX_SUCCESS1, null, event.getUser().getAsMention());
+        MessageEmbed messageTwo = EmbedFactory.violetEmbed(command, Messages.LOOTBOX_SUCCESS2, null, event.getUser().getAsMention(), item.getClass().getAnnotation(ItemProperties.class).emote(), item.getClass().getAnnotation(ItemProperties.class).name());
 
+        Messenger.respondWithoutQueue(event, messageOne).queue((reply) -> {
+            reply.editOriginalEmbeds(messageTwo).queueAfter(2, TimeUnit.SECONDS);
+                }
+        );
         return true;
     }
 

@@ -1,14 +1,17 @@
 package lang.executable.item.items.functional_items;
 
 import constants.Constants;
+import io.messenger.EmbedFactory;
 import io.messenger.EmbedFactoryOld;
+import io.messenger.ErrorMessages;
+import io.messenger.Messenger;
 import lang.Server;
+import lang.User;
+import lang.executable.command.user_commands.UseItemCommand;
 import lang.executable.item.Item;
 import lang.executable.item.ItemProperties;
 import net.dv8tion.jda.api.entities.MessageReaction;
-import net.dv8tion.jda.api.events.interaction.SlashCommandEvent;
 import net.dv8tion.jda.api.events.message.react.MessageReactionAddEvent;
-import net.dv8tion.jda.api.events.message.react.MessageReactionRemoveEvent;
 
 @ItemProperties(
         name = "Pin",
@@ -22,8 +25,8 @@ public class Pin extends Item {
 
     public Pin() {}
 
-    public Pin(SlashCommandEvent event) {
-        super(event);
+    public Pin(UseItemCommand command) {
+        super(command);
     }
 
     @Override
@@ -32,8 +35,8 @@ public class Pin extends Item {
     }
 
     @Override
-    public Item newInstance(SlashCommandEvent event) {
-        return new Pin(event);
+    public Item newInstance(UseItemCommand command) {
+        return new Pin(command);
     }
 
     @Override
@@ -43,10 +46,11 @@ public class Pin extends Item {
 
     @Override
     public boolean use() {
+        Messenger.respond(event, EmbedFactory.errorResponse(command, ErrorMessages.ITEM_NOT_USABLE, this.getClass().getAnnotation(ItemProperties.class).emote(), this.getClass().getAnnotation(ItemProperties.class).name()), true);
         return false;
     }
 
-    public void handleAddReaction(MessageReactionAddEvent event) {
+    public void handleAddReaction(MessageReactionAddEvent event, User user) {
         if(user.getItemAmount(new Pin()) >= 1) {
             user.removeItemFromInventory(new Pin(), 1);
             checkForEnoughReactions(event);
@@ -56,12 +60,11 @@ public class Pin extends Item {
         }
     }
 
-    public void handleRemoveReaction(MessageReactionRemoveEvent event) {
+    public void handleRemoveReaction(User user) {
         user.addItemToInventory(new Pin(), 1);
     }
 
     public void checkForEnoughReactions(MessageReactionAddEvent event) {
-
         event.retrieveMessage().queue((message) -> {
             for(MessageReaction mr : message.getReactions()) {
                 if(mr.getReactionEmote().getName().equals(Constants.DEFAULT_PIN_EMOTE_NAME) && mr.getCount() >= 2) {
@@ -74,10 +77,9 @@ public class Pin extends Item {
 
     public static void repostHighlightInChannel(MessageReactionAddEvent event, boolean isGold) {
         Server server = Server.servers.get(event.getGuild().getIdLong());
-        long highlightChannelId = server.getHighlightChannelId();
         event.retrieveMessage().queue((message) -> {
             message.addReaction(Constants.LOCK_EMOTE_NAME).queue();
-            event.getGuild().getTextChannelById(highlightChannelId).sendMessageEmbeds(EmbedFactoryOld.highlightRepost(message, isGold)).queue();
+            event.getGuild().getTextChannelById(server.getHighlightChannelId()).sendMessageEmbeds(EmbedFactory.highlight(message, isGold)).queue();
         });
 
     }

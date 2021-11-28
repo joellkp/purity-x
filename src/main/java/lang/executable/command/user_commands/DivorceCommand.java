@@ -12,7 +12,6 @@ import lang.executable.sessions.SessionResponseType;
 import net.dv8tion.jda.api.entities.MessageEmbed;
 import net.dv8tion.jda.api.events.interaction.ButtonClickEvent;
 import net.dv8tion.jda.api.events.interaction.SlashCommandEvent;
-import util.UserUtil;
 
 @CommandProperties(
         names = "divorce",
@@ -48,7 +47,7 @@ public class DivorceCommand extends UserCommand {
 
     @Override
     public boolean use() {
-        MessageEmbed embed = EmbedFactory.askResponse(this, Messages.DIVORCE_QUESTION, marriedUserD.getAsMention(), UserUtil.getEuropeanDate(user.getMarriageDate()));
+        MessageEmbed embed = EmbedFactory.askResponse(this, Messages.DIVORCE_QUESTION, marriedUserD.getAsMention(), user.getMarriageDate().toEpochSecond());
         Messenger.respond(this, event, embed, ActionRowFactory.acceptButtons("Bestätigen", null), SessionResponseType.BUTTON);
         return true;
     }

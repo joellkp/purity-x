@@ -40,6 +40,7 @@ public class Server {
     private Map<String, Long> roleLevelMap;
     private long jailRoleId = 0;
     private long muteRoleId = 0;
+    private long birthdayRoleId = 0;
     private long voiceMuteRoleId = 0;
     private transient RateManager rateManager;
     private double xpMultiplier = 1.0;

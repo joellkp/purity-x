@@ -55,12 +55,12 @@ public class ClanSetTagCommand extends ClanCommand {
         }
         clan.setTag(tag);
         server.getClanTagMap().put(tag, clan);
-        Messenger.respond(event, EmbedFactory.successResponse(this, Messages.CLAN_TAG_SUCCESS, clan.getName(), tag));
+        Messenger.respond(event, EmbedFactory.successResponse(this, Messages.CLAN_TAG_SUCCESS, clan.getName(), tag), false);
         return true;
     }
 
     public boolean tagIsValid() {
-        if(server.getClanMap().containsKey(tag) && server.getClanTagMap().containsKey(tag)) {
+        if(server.getClanMap().containsKey(tag) || server.getClanTagMap().containsKey(tag)) {
             response = EmbedFactory.errorResponse(this, ErrorMessages.CLAN_TAG_NOT_AVAILABLE, tag);
             return false;
         } else if(tag.length() > 5 || tag.length() < 2 || !tag.matches("[a-zA-Z0-9äöüÄÖÜ.-]*")) {

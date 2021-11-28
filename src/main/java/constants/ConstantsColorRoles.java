@@ -1,6 +1,7 @@
 package constants;
 
 import java.awt.*;
+import java.util.List;
 
 public enum ConstantsColorRoles {
 
@@ -21,6 +22,8 @@ public enum ConstantsColorRoles {
     private final String name;
     private final Color color;
     private final String emote;
+    public static List<ConstantsColorRoles> grade1 = List.of(I_DEFAULT, I_CYAN, I_YELLOW, I_VIOLET, I_LIGHT_BLUE);
+    public static List<ConstantsColorRoles> grade2 = List.of(II_RED, II_BLACK, II_WHITE, II_ORANGE, II_PINK, II_GREEN);
 
     ConstantsColorRoles(final String name, final Color color, final String emote) {
         this.name = name;
@@ -47,12 +50,20 @@ public enum ConstantsColorRoles {
         return Long.parseLong(s);
     }
 
-    public static ConstantsColorRoles findRoleWithString(String s) {
+    public static ConstantsColorRoles valueOfS(String s) {
         for(ConstantsColorRoles role : ConstantsColorRoles.values()) {
             if(role.name.equals(s)) {
                 return role;
             }
         }
         return I_DEFAULT;
+    }
+
+    public static List<ConstantsColorRoles> getRoleList(int grade) {
+        switch(grade) {
+            case 1 -> { return grade1; }
+            case 2 -> { return grade2; }
+        }
+        return grade1;
     }
 }

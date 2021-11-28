@@ -59,7 +59,7 @@ public class ClanJobCommand extends ClanCommand{
 
         if(selectedOption != null && !clan.getClanMemberMap().get(user.getUserId()).equals(ClanRoles.USER)) {
             ActionRow cancelButton = ActionRowFactory.cancelButton("Aktuellen Job abbrechen");
-            Messenger.respond(this, event, response, List.of(selectionMenu, cancelButton), SessionResponseType.SELECTION, SessionResponseType.BUTTON);
+            Messenger.respond(this, event, List.of(response), List.of(selectionMenu, cancelButton), SessionResponseType.SELECTION, SessionResponseType.BUTTON);
         } else {
             Messenger.respond(this, event, response, selectionMenu, SessionResponseType.SELECTION);
         }
@@ -94,11 +94,10 @@ public class ClanJobCommand extends ClanCommand{
             } else {
                 button = ActionRow.of(Button.success("yes", "Job arbeiten"));
             }
-            Messenger.edit(this, event, response, SessionState.DEFAULT, List.of(selectionMenu, button), SessionResponseType.SELECTION, SessionResponseType.BUTTON);
+            Messenger.edit(this, event, SessionState.DEFAULT, response, List.of(selectionMenu, button), SessionResponseType.SELECTION, SessionResponseType.BUTTON);
         } else if(!selectedOption.equals(ClanJobs.DEFAULT) && clan.getCurrentClanJob().equals(selectedOption) && !clan.getClanMemberMap().get(user.getUserId()).equals(ClanRoles.USER)) {
             ActionRow cancelButton = ActionRowFactory.cancelButton("Aktuellen Job abbrechen");
-            Messenger.edit(this, event, response, SessionState.DEFAULT, List.of(selectionMenu, cancelButton), SessionResponseType.SELECTION, SessionResponseType.BUTTON);
-
+            Messenger.edit(this, event, SessionState.DEFAULT, response, List.of(selectionMenu, cancelButton), SessionResponseType.SELECTION, SessionResponseType.BUTTON);
         } else {
             Messenger.edit(event, response, selectionMenu);
         }
@@ -110,10 +109,10 @@ public class ClanJobCommand extends ClanCommand{
         ActionRow selectionMenu = ActionRowFactory.clanJobSelection(clan, selectedOption);
 
         if(event.getButton().getId().equals("x"))  {
+            response = EmbedFactory.canceledResponse(this, Messages.CLAN_JOB_CANCEL, clan.getName(), clan.getCurrentClanJob().getName());
+
             clan.setCurrentClanJob(ClanJobs.DEFAULT);
             clan.setCurrentClanJobEnd(null);
-
-            response = EmbedFactory.canceledResponse(this, Messages.CLAN_JOB_CANCEL, clan.getName(), clan.getCurrentClanJob().getName());
         } else {
             clan.setCurrentClanJob(selectedOption);
             clan.setCurrentClanJobEnd(new Cooldown(CooldownType.CLAN_JOB, Duration.ofMinutes(selectedOption.getDuration())));
@@ -121,7 +120,7 @@ public class ClanJobCommand extends ClanCommand{
 
             response = EmbedFactory.successResponse(this, Messages.CLAN_JOB_SUCCESS, clan.getName(), clan.getCurrentClanJob().getName(), clan.getCurrentClanJobEnd().getExpireTime().toEpochSecond());
         }
-        Messenger.edit(this, event, response, SessionState.DEFAULT, List.of(selectionMenu), SessionResponseType.SELECTION, SessionResponseType.BUTTON);
+        Messenger.edit(this, event, SessionState.DEFAULT, response, List.of(selectionMenu), SessionResponseType.SELECTION, SessionResponseType.BUTTON);
         return false;
     }
 }

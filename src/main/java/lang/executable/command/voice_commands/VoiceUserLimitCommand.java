@@ -44,7 +44,7 @@ public class VoiceUserLimitCommand extends VoiceCommand {
     @Override
     public boolean use() {
         voiceChannel.getManager().setUserLimit(amount).queue();
-        Messenger.respond(event, EmbedFactory.successResponse(this, Messages.VOICE_USER_LIMIT_SUCCESS, voiceChannel.getAsMention(), amount));
+        Messenger.respond(event, EmbedFactory.successResponse(this, Messages.VOICE_USER_LIMIT_SUCCESS, voiceChannel.getAsMention(), amount), true);
         return true;
     }
 }
