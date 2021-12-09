@@ -28,7 +28,7 @@ public class RateShowCommand extends Command {
 
     @Override
     public boolean isEligible() {
-        return userIsNotBot();
+        return true;
     }
 
     @Override

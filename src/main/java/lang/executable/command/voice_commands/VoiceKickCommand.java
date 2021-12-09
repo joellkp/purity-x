@@ -51,7 +51,7 @@ public class VoiceKickCommand extends VoiceCommand {
     @Override
     public boolean use() {
         event.getGuild().kickVoiceMember(kickMember).queue();
-        if(!event.getGuild().getVoiceChannelById(voiceChannelId).getMembers().isEmpty()) {
+        if(event.getGuild().getVoiceChannelById(voiceChannelId).getMembers().size() == 1) {
             voiceChannel.getManager().putMemberPermissionOverride(kickMember.getIdLong(), null, EnumSet.of(Permission.VOICE_CONNECT, Permission.VOICE_MOVE_OTHERS)).queueAfter(500, TimeUnit.MILLISECONDS);
         }
         Messenger.respond(event, EmbedFactory.successResponse(this, Messages.VOICE_KICK_SUCCESS, kickMember.getAsMention()), true);

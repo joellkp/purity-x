@@ -11,10 +11,11 @@ import net.dv8tion.jda.api.interactions.components.ActionRow;
 @ItemProperties(
         name = "Quartierausbau",
         alias = { "quarterexpansion", "quex" },
-        emote = "value_257",
+        emote = "<:icon_400200:400200>",
         description = " ",
         sellValue = 10000.0,
-        shopPrice = 50000.0
+        shopPrice = 50000.0,
+        imageUrl = "https://example.invalid/resource/369"
 )
 public class QuarterExpansion extends ClanItem {
 
@@ -51,7 +52,7 @@ public class QuarterExpansion extends ClanItem {
 
     @Override
     public boolean use() {
-        Messenger.respond(this, event, EmbedFactory.askResponse(command, Messages.QUARTEREXPANSION_QUESTION, clanCommand.getClan().getName()), ActionRowFactory.acceptButtons("Benutzen", null), SessionResponseType.BUTTON);
+        Messenger.respond(this, event, EmbedFactory.askResponse(command, Messages.QUARTEREXPANSION_QUESTION, QuarterExpansion.class.getAnnotation(ItemProperties.class).emote(), clanCommand.getClan().getName()), ActionRowFactory.acceptButtons("Benutzen", null), SessionResponseType.BUTTON);
         return false;
     }
 
@@ -62,8 +63,9 @@ public class QuarterExpansion extends ClanItem {
         if(newEvent.getButton().getId().startsWith("y") && isEligible()) {
             clanCommand.getClan().setUserLimit(25);
 
-            response = EmbedFactory.successResponse(command, Messages.QUARTEREXPANSION_SUCCESS, clanCommand.getClan().getName());
+            response = EmbedFactory.successResponse(command, Messages.QUARTEREXPANSION_SUCCESS, QuarterExpansion.class.getAnnotation(ItemProperties.class).emote(), clanCommand.getClan().getName());
             user.removeItemFromInventory(new QuarterExpansion(), 1);
+            Messenger.postEvent(false, null, server, EmbedFactory.event("Clanquartier Erweiterung", null, QuarterExpansion.class.getAnnotation(ItemProperties.class).imageUrl(), EventMessages.CLANQUARTEREXPANSION, clanCommand.getClan().getName(), QuarterExpansion.class.getAnnotation(ItemProperties.class).emote(), newEvent.getMessage().getJumpUrl()));
 
         } else {
             response = EmbedFactory.cancelResponse(command);

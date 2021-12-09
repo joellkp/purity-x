@@ -43,7 +43,9 @@ public class AddMoneyCommand extends AdminCommand {
     @Override
     public boolean use() {
         mentionedUser.setBalance(mentionedUser.getBalance() + amount);
-        Messenger.respond(event, EmbedFactory.teamEmbed(this, TeamMessages.ADDMONEY, amount, mentionedUserD.getAsMention()), true);
+        response = EmbedFactory.teamEmbed(this, TeamMessages.ADDMONEY, amount, mentionedUserD.getAsMention());
+        Messenger.respond(event, response, true);
+        Messenger.log(server, response);
         return true;
     }
 }

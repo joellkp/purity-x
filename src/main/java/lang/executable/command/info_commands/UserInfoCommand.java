@@ -9,7 +9,7 @@ import net.dv8tion.jda.api.events.interaction.SlashCommandEvent;
 import net.dv8tion.jda.api.interactions.commands.OptionType;
 
 @CommandProperties(
-        names = "option_346",
+        names = "profil",
         permissions = Permissions.USER,
         description = "Lass dir das Profil und Informationen von dir oder eines Users anzeigen.",
         optionType = OptionType.USER,

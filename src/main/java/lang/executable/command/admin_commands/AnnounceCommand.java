@@ -1,15 +1,18 @@
 package lang.executable.command.admin_commands;
 
+import io.messenger.ActionRowFactory;
 import io.messenger.EmbedFactory;
 import io.messenger.Messenger;
 import lang.executable.Permissions;
 import lang.executable.command.Command;
 import lang.executable.command.CommandProperties;
+import net.dv8tion.jda.api.entities.Emoji;
 import net.dv8tion.jda.api.entities.Message;
 import net.dv8tion.jda.api.entities.MessageChannel;
 import net.dv8tion.jda.api.entities.MessageEmbed;
 import net.dv8tion.jda.api.events.interaction.SlashCommandEvent;
 import net.dv8tion.jda.api.interactions.commands.OptionType;
+import net.dv8tion.jda.api.interactions.components.ActionRow;
 
 import java.awt.*;
 
@@ -17,20 +20,23 @@ import java.awt.*;
         names = "announce",
         permissions = { Permissions.ADMIN },
         description = "[ADMIN-Befehl]",
-        optionType = { OptionType.STRING, OptionType.CHANNEL, OptionType.STRING, OptionType.STRING, OptionType.BOOLEAN, OptionType.STRING, OptionType.STRING },
-        optionName = { "messageid", "channel", "title", "color", "anon", "thumbnail", "title2" },
-        optionDesc = { "Nachrichten ID", "Channel", "Titel", "Farbe", "Modus", "Thumbnail", "Untertitel" },
-        optionRequired = { true, true, true, true, true, false, false }
+        optionType = { OptionType.STRING, OptionType.CHANNEL, OptionType.STRING, OptionType.STRING, OptionType.BOOLEAN, OptionType.STRING, OptionType.STRING, OptionType.STRING, OptionType.STRING, OptionType.STRING },
+        optionName = { "messageid", "channel", "title", "color", "anon", "ping", "thumbnail", "title2", "button", "emoteid" },
+        optionDesc = { "Nachrichten ID", "Channel", "Titel", "Farbe", "Modus", "Ping", "Thumbnail", "Untertitel", "Button", "Button Emote ID" },
+        optionRequired = { true, true, true, true, true, false, false, false, false, false }
 )
 public class AnnounceCommand extends AdminCommand {
 
-    private long messageId = 0L;
+    private long messageId = 0;
     private MessageChannel channel = null;
     private String title = null;
     private Color color = null;
     private boolean anonMode = false;
     private String thumbnailUrl = null;
     private String title2 = "";
+    private String buttonName = null;
+    private long emoteid = 0;
+    private String ping = null;
 
     public AnnounceCommand() {}
 
@@ -42,7 +48,10 @@ public class AnnounceCommand extends AdminCommand {
         color = Color.decode(event.getOptionsByName("color").get(0).getAsString());
         anonMode = event.getOptionsByName("anon").get(0).getAsBoolean();
         thumbnailUrl = event.getOptionsByName("thumbnail").isEmpty() ? null : event.getOptionsByName("thumbnail").get(0).getAsString();
-        title2 = event.getOptionsByName("title2").isEmpty() ? "" : event.getOptionsByName("title2").get(0).getAsString();
+        title2 = event.getOptionsByName("title2").isEmpty() ? null : event.getOptionsByName("title2").get(0).getAsString();
+        buttonName = event.getOptionsByName("button").isEmpty() ? null : event.getOption("button").getAsString();
+        emoteid = event.getOptionsByName("emoteid").isEmpty() ? 0 : Long.parseLong(event.getOption("emoteid").getAsString());
+        ping = event.getOptionsByName("ping").isEmpty() ? null : event.getGuild().getRoleById(Long.parseLong(event.getOption("ping").getAsString())).getAsMention();
     }
 
     @Override
@@ -60,7 +69,13 @@ public class AnnounceCommand extends AdminCommand {
         Message message = event.getMessageChannel().retrieveMessageById(messageId).complete();
         MessageEmbed embed = EmbedFactory.repostMessage(message, title, title2, color, thumbnailUrl, anonMode);
 
-        Messenger.repost(channel, embed, message);
+        ActionRow row = null;
+        if(buttonName != null) {
+            Emoji emoji = Emoji.fromEmote(event.getJDA().getEmoteById(emoteid));
+            row = ActionRowFactory.emoteButton(buttonName, buttonName.toLowerCase(), emoji);
+        }
+
+        Messenger.repost(channel, embed, ping, message, row);
         return true;
     }
 }

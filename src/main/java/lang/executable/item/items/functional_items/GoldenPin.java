@@ -11,11 +11,12 @@ import net.dv8tion.jda.api.events.message.react.MessageReactionAddEvent;
 
 @ItemProperties(
         name = "Goldener Pin",
-        alias = { "gpin", "golden pin", "pinG", "goldpin", "goldenpin" },
-        emote = "value_261",
+        alias = { "gpin", "golden pin", "ping", "goldpin", "goldenpin" },
+        emote = "<:icon_400196:400196>",
         description = " ",
         sellValue = 2000.0,
-        shopPrice = 2500.0
+        shopPrice = 2500.0,
+        imageUrl = "https://example.invalid/resource/371"
 )
 public class GoldenPin extends Item {
 
@@ -53,6 +54,5 @@ public class GoldenPin extends Item {
         } else {
             event.getReaction().removeReaction(event.getUser()).queue();
         }
-
     }
 }

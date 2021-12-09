@@ -18,12 +18,13 @@ import util.UserUtil;
 import java.util.List;
 
 @ItemProperties(
-        name = "option_256",
+        name = "option_367",
         alias = { "clanfoundation", "cgl", "clanfounder" },
-        emote = "value_257",
+        emote = "<:icon_400199:400199>",
         description = " ",
         sellValue = 4000.0,
-        shopPrice = 5000.0
+        shopPrice = 5000.0,
+        imageUrl = "https://example.invalid/resource/368"
 )
 public class ClanFounder extends ClanItem {
 
@@ -114,6 +115,8 @@ public class ClanFounder extends ClanItem {
 
             response = EmbedFactory.successResponse(command, Messages.CLANFOUNDER_SUCCESS, newClan.getName());
             user.removeItemFromInventory(new ClanFounder(), 1);
+
+            Messenger.postEvent(false, null, server, EmbedFactory.event("Clangründung", null, null, EventMessages.CLANCREATION, newClan.getName(), event.getUser().getAsMention(), newEvent.getMessage().getJumpUrl()));
 
         } else {
             response = EmbedFactory.cancelResponse(command);

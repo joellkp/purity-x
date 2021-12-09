@@ -1,26 +1,61 @@
 package io.listeners;
 
 import constants.Constants;
+import io.messenger.EmbedFactory;
+import io.messenger.EventMessages;
+import io.messenger.Messages;
+import io.messenger.Messenger;
+import lang.PurityBot;
 import lang.Server;
 import lang.User;
 import lang.executable.cooldown.CooldownType;
+import lang.executable.item.ItemProperties;
 import lang.executable.item.items.functional_items.ImageLicense;
+import lang.executable.item.items.functional_items.Lootbox;
 import lang.executable.sessions.Session;
 import lang.executable.sessions.SessionResponseType;
+import net.dv8tion.jda.api.audit.ActionType;
+import net.dv8tion.jda.api.audit.AuditLogEntry;
+import net.dv8tion.jda.api.entities.ChannelType;
 import net.dv8tion.jda.api.entities.Message;
 import net.dv8tion.jda.api.events.message.MessageReceivedEvent;
+import net.dv8tion.jda.api.events.message.guild.GuildMessageDeleteEvent;
+import net.dv8tion.jda.api.events.message.guild.GuildMessageUpdateEvent;
 import net.dv8tion.jda.api.hooks.ListenerAdapter;
 import org.jetbrains.annotations.NotNull;
 
+import java.net.URL;
+import java.time.Duration;
+import java.time.OffsetDateTime;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
 public class MessageListener extends ListenerAdapter {
+
+    public static Map<Long, MessageLog> messages = new HashMap<>();
+    private static List<Long> emoteServerIds = new ArrayList<>();
+    static {
+        emoteServerIds.add(400186L);
+        emoteServerIds.add(400187L);
+    }
 
     @Override
     public void onMessageReceived(@NotNull MessageReceivedEvent event) {
-        if(event.getAuthor().isBot()) { return; }
 
-        long channelId = event.getChannel().getIdLong();
-        long userId = event.getAuthor().getIdLong();
+        if(event.getAuthor().isBot() || emoteServerIds.contains(event.getGuild().getIdLong()) || event.getTextChannel().getType().equals(ChannelType.PRIVATE)) { return; }
+
         Server server = Server.servers.get(event.getGuild().getIdLong());
+        long channelId = event.getChannel().getIdLong();
+
+        if(filterURL(server, event.getMessage())) { return; }
+
+        if(!event.getMessage().getContentRaw().isBlank()) {
+            messages.put(event.getMessageIdLong(), new MessageLog(event.getMessage()));
+        }
+
+        long userId = event.getAuthor().getIdLong();
         User user = server.getUsers().get(event.getAuthor().getIdLong());
 
         if(Session.activeSessionMap.containsKey(userId)) {
@@ -33,28 +68,97 @@ public class MessageListener extends ListenerAdapter {
         if(server.getXpChannelIds().contains(channelId)) {
             user.setMessageCount(user.getMessageCount() + 1);
             user.setDailyMessageCount(user.getDailyMessageCount() + 1);
+            if(user.getDailyMessageCount() == 250) {
+                user.addItemToInventory(new Lootbox(), 2);
+                Messenger.postEvent(true, event.getAuthor().getAsMention(), server, EmbedFactory.event("Hinweis 350", null, null, EventMessages.DAILYMESSAGE250, event.getAuthor().getAsMention(), Lootbox.class.getAnnotation(ItemProperties.class).emote()));
+            }
             server.getXpManager().manageChat(user);
-            if(!event.getMessage().getAttachments().isEmpty() && !user.getCooldowns().containsKey(CooldownType.IMAGE_PERMISSION)) {
+            if(!server.getMediaChannelIds().contains(channelId) && !event.getMessage().getAttachments().isEmpty() && !user.getCooldowns().containsKey(CooldownType.IMAGE_PERMISSION)) {
                 new ImageLicense().handleImage(event);
             }
         }
-
-        
-
-
-
-
-
-
-
-
-
 
         if(server.getFeedbackChannelIds().contains(channelId)) {
             Message message = event.getMessage();
             message.addReaction(Constants.YES_EMOTE_NAME).queue();
             message.addReaction(Constants.NO_EMOTE_NAME).queue();
         }
+    }
 
+    @Override
+    public void onGuildMessageDelete(GuildMessageDeleteEvent event) {
+        if(messages.containsKey(event.getMessageIdLong())) {
+            MessageLog msg = messages.get(event.getMessageIdLong());
+            Server server = Server.servers.get(event.getGuild().getIdLong());
+            AuditLogEntry entry = event.getGuild().retrieveAuditLogs().type(ActionType.MESSAGE_DELETE).limit(1).complete().get(0);
+            String author = event.getGuild().retrieveMemberById(msg.getAuthorId()).complete().getAsMention();
+            net.dv8tion.jda.api.entities.User deleter = entry.getUser();
+            if(msg.getContent().isBlank()) {
+                return;
+            }
+            if(Duration.between(OffsetDateTime.now(), entry.getTimeCreated()).toSeconds() < 2 && !entry.getUser().isBot()) {
+                deleter = event.getGuild().retrieveMemberById(msg.getAuthorId()).complete().getUser();
+            }
+            Messenger.log(server, EmbedFactory.log("Nachricht gelöscht von " + deleter.getName() , deleter.getEffectiveAvatarUrl(), Messages.LOG_MESSAGE_DELETE, deleter.getAsMention(), author, event.getChannel().getAsMention(), msg.getContent()));
+            messages.remove(event.getMessageIdLong());
+        }
+    }
+
+    @Override
+    public void onGuildMessageUpdate(GuildMessageUpdateEvent event) {
+        Server server = Server.servers.get(event.getGuild().getIdLong());
+        if(messages.containsKey(event.getMessageIdLong())) {
+            MessageLog msg = messages.get(event.getMessageIdLong());
+
+            Messenger.log(server, EmbedFactory.log("Nachricht editiert von " + event.getAuthor().getName(), event.getAuthor().getEffectiveAvatarUrl(), Messages.LOG_MESSAGE_EDIT, event.getAuthor().getAsMention(), msg.getContent(), EmbedFactory.ARROW_EMOTE, event.getMessage().getContentDisplay()));
+            messages.remove(event.getMessageIdLong());
+            messages.put(event.getMessageIdLong(), new MessageLog(event.getMessage()));
+        }
+        filterURL(server, event.getMessage());
+    }
+
+    public boolean filterURL(Server server, Message message) {
+        if(server.getFilterChannelIds().contains(message.getChannel().getIdLong())) {
+            for(String s : message.getContentRaw().split(" ")) {
+                URL url = null;
+                try {
+                    url = new URL(s);
+                } catch (Exception ignored) { }
+                if(url != null) {
+                    if(message.getStickers().isEmpty() && message.getAttachments().isEmpty()) {
+                        message.delete().complete();
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
+    public static class MessageLog {
+
+        private long authorId;
+        private String content;
+
+        public MessageLog(Message message) {
+            this.authorId = message.getAuthor().getIdLong();
+            this.content = message.getContentRaw();
+        }
+
+        public long getAuthorId() {
+            return authorId;
+        }
+
+        public void setAuthorId(long authorId) {
+            this.authorId = authorId;
+        }
+
+        public String getContent() {
+            return content;
+        }
+
+        public void setContent(String content) {
+            this.content = content;
+        }
     }
 }

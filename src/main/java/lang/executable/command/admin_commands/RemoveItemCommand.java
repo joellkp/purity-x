@@ -19,7 +19,7 @@ import net.dv8tion.jda.api.interactions.commands.OptionType;
         optionType = { OptionType.USER, OptionType.STRING, OptionType.INTEGER },
         optionName = { "user", "item", "amount" },
         optionDesc = { "User", "Item", "Amount" },
-        optionRequired = { true, true, true },
+        optionRequired = { true, true, false },
         embed = "RemoveItem"
 )
 public class RemoveItemCommand extends AdminCommand {
@@ -32,7 +32,7 @@ public class RemoveItemCommand extends AdminCommand {
     public RemoveItemCommand(SlashCommandEvent event) {
         super(event);
         itemName = event.getOptionsByName("item").get(0).getAsString().toLowerCase();
-        amount = (int) event.getOptionsByName("amount").get(0).getAsDouble();
+        amount = event.getOptionsByName("amount").isEmpty() ? 1 : (int) event.getOption("amount").getAsDouble();
     }
 
     @Override
@@ -50,7 +50,9 @@ public class RemoveItemCommand extends AdminCommand {
         if(ItemHandler.itemExists(itemName)) {
             Item i = ItemHandler.makeItem(itemName);
             mentionedUser.removeItemFromInventory(i, amount);
-            Messenger.respond(event, EmbedFactory.teamEmbed(this, TeamMessages.REMOVEITEM, amount, i.getClass().getAnnotation(ItemProperties.class).emote(), i.getClass().getAnnotation(ItemProperties.class).name(), mentionedUserD.getAsMention()), true);
+            response = EmbedFactory.teamEmbed(this, TeamMessages.REMOVEITEM, amount, i.getClass().getAnnotation(ItemProperties.class).emote(), i.getClass().getAnnotation(ItemProperties.class).name(), mentionedUserD.getAsMention());
+            Messenger.respond(event, response, true);
+            Messenger.log(server, response);
         }
         return true;
     }

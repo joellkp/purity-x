@@ -1,5 +1,7 @@
 package io.messenger;
 
+import lang.PurityBot;
+import lang.Server;
 import lang.executable.Executable;
 import lang.executable.command.Command;
 import lang.executable.sessions.Session;
@@ -12,7 +14,10 @@ import net.dv8tion.jda.api.interactions.components.ComponentInteraction;
 import net.dv8tion.jda.api.requests.restaction.MessageAction;
 import net.dv8tion.jda.api.requests.restaction.interactions.ReplyAction;
 
+import javax.annotation.Nullable;
+import java.util.ArrayList;
 import java.util.Collection;
+import java.util.List;
 
 public class Messenger {
 
@@ -92,7 +97,7 @@ public class Messenger {
         });
     }
 
-    public static void repost(MessageChannel channel, MessageEmbed embed, Message message) {
+    public static void repost(MessageChannel channel, MessageEmbed embed, @Nullable String ping, Message message, @Nullable ActionRow actionRow) {
         MessageAction action = channel.sendMessageEmbeds(embed);
         try {
             for(Message.Attachment attachment : message.getAttachments()) {
@@ -100,7 +105,44 @@ public class Messenger {
             }
         } catch (Exception ignored) {}
 
+        if(actionRow != null) {
+            action = action.setActionRows(actionRow);
+        }
+        if(ping != null) {
+            action = action.content(ping);
+        }
+
         action.queue();
+    }
+
+    public static void repost(MessageChannel channel, Message message, @Nullable ActionRow row) {
+        List<MessageEmbed> embeds = message.getEmbeds();
+        List<ActionRow> actionRows = message.getActionRows().isEmpty() ? new ArrayList<>() : new ArrayList<>(List.copyOf(message.getActionRows()));
+        if(row != null) {
+            actionRows.add(row);
+        }
+        MessageAction action = channel.sendMessageEmbeds(embeds);
+        try {
+            for(Message.Attachment attachment : message.getAttachments()) {
+                action.addFile(attachment.downloadToFile().get());
+            }
+        } catch (Exception ignored) {}
+        if(!actionRows.isEmpty()) {
+            action = action.setActionRows(actionRows);
+        }
+        action.queue();
+    }
+
+    public static void postEvent(boolean ping, @Nullable String mention, Server server, MessageEmbed embed) {
+        if(ping) {
+            PurityBot.jda.getTextChannelById(server.getEventChannelId()).sendMessageEmbeds(embed).content(mention).queue();
+        } else {
+            PurityBot.jda.getTextChannelById(server.getEventChannelId()).sendMessageEmbeds(embed).queue();
+        }
+    }
+
+    public static void log(Server server, MessageEmbed embed) {
+        PurityBot.jda.getTextChannelById(server.getLogChannelId()).sendMessageEmbeds(embed).queue();
     }
 
 }

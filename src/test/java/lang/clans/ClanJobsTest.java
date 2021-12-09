@@ -43,7 +43,6 @@ public class ClanJobsTest {
         Gson gson = new GsonBuilder()
                 .setFieldNamingPolicy(FieldNamingPolicy.LOWER_CASE_WITH_UNDERSCORES)
                 .setPrettyPrinting()
-                 
                 .create();
         String clanStr = gson.toJson(clan);
         System.out.println(clanStr);
@@ -62,7 +61,6 @@ public class ClanJobsTest {
                 .setFieldNamingPolicy(FieldNamingPolicy.LOWER_CASE_WITH_UNDERSCORES)
                 .setPrettyPrinting()
                 .registerTypeAdapter(Item.class, new Item.ItemAdapter())
-                 
                 .create();
 
         Writer writer = new FileWriter(Constants.PATH + "value_14" + server.getServerId() + ".json");
@@ -73,5 +71,12 @@ public class ClanJobsTest {
         reader.close();
         System.out.println(gson.toJson(server2));
 
+    }
+
+    @Test
+    public void testForLoop() {
+        for(int i = 1; i <= 5; i++) {
+            System.out.println(i);
+        }
     }
 }

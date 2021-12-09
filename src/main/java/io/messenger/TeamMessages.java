@@ -3,12 +3,14 @@ package io.messenger;
 public enum TeamMessages implements ResponseMessage {
 
     ADDITEM("**%d** %s `%s` %s gegeben."),
+    ADDITEM_ALL("**%d** %s `%s` jedem gegeben."),
     REMOVEITEM("**%d** %s `%s` von %s entfernt."),
     ADDMONEY("**%1$,.2f** Credits an %2$s gegeben."),
     XPMULTI("Server XP Multiplier auf **%1$,.2f** gesetzt."),
     PERM("%s Recht `%s` %s."),
     PERMS("%s's Rechte sind: `%s`"),
     BAN("%s wurde %s von %s gebannt."),
+    UNBAN("%s wurde von %s entbannt"),
     BADREPREMOVE("%s's Berüchtigkeitsgrad wurde entfernt."),
     BADREP("%s's Berüchtigkeitsgrad wurde auf **%d** gesetzt.\nVerfalldatum: <t:%d:F>"),
     CLEAR("%d Nachrichten %s im Channel %s gelöscht."),

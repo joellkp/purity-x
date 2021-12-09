@@ -1,11 +1,19 @@
 package constants;
 
-import java.awt.*;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import lang.executable.item.Item;
+import lang.executable.item.items.clan_items.ClanFounder;
+import lang.executable.item.items.clan_items.QuarterExpansion;
+import lang.executable.item.items.clan_items.QuarterLicense;
+import lang.executable.item.items.functional_items.*;
+import lang.executable.item.items.self_items.ColorChooser1;
+import lang.executable.item.items.self_items.ColorChooser2;
+import lang.executable.item.items.self_items.ProfileBorder;
+import lang.executable.item.items.valuable_items.Jewelry;
+import lang.executable.item.items.valuable_items.Junk;
+import lang.executable.item.items.valuable_items.Metal;
 
-import static constants.ConstantsColorRoles.*;
+import java.util.HashMap;
+import java.util.Map;
 
 public class Constants {
 
@@ -15,32 +23,49 @@ public class Constants {
     public static final double XP_GAIN_AMOUNT = 5.0;
     public static final double XP_MULTIPLIER = 1.0;
     public static final Map<Integer, Double> XP_REQUIRED_LEVEL_UP = new HashMap<>();
-    public static final int REQUIRED_LEVEL_FOR_CLAN = 5;
+    public static final int REQUIRED_LEVEL_FOR_CLAN = 15;
     public static final String DEFAULT_PIN_EMOTE_NAME = "pinD";
     public static final String GOLD_PIN_EMOTE_NAME = "pinG";
     public static final String LOCK_EMOTE_NAME = "value_3";
-    public static final String YES_EMOTE_NAME = "value_4";
-    public static final String NO_EMOTE_NAME = "value_5";
+    public static final String YES_EMOTE_NAME = "value_347";
+    public static final String NO_EMOTE_NAME = "value_348";
     public static final String CUSTOM_ROLE_NAME = "🧨";
     public static final String LOCK_EMOTE_ID = "400127";
-    public static final Color DISCORD_TRANSPARENT_COLOR = Color.decode("value_6");
-    public static final String CURRENCY_NAME = "Credits";
-    public static final String CURRENCY_WITH_EMOTE = "Credits";
-    public static final int BORDER_ROLES_AMOUNT = 4;
+    public static final int BORDER_ROLES_AMOUNT = 5;
     public static final int BACKUP_TIME = 1800;
     public static final int UPDATE_TIME = 5;
     public static final int RATE_CHANGE_TIME = 900;
+    public static final double RATE_CHANGE_PERCENTILE = 0.35;
     public static final double DEFAULT_JUNK_RATE = 25.0;
-    public static final double MAXIMUM_JUNK_RATE = 35.0;
+    public static final double MAXIMUM_JUNK_RATE = 40.0;
     public static final double MINIMUM_JUNK_RATE = 10.0;
     public static final double DEFAULT_METAL_RATE = 100.0;
-    public static final double MAXIMUM_METAL_RATE = 125.0;
-    public static final double MINIMUM_METAL_RATE = 75.0;
+    public static final double MAXIMUM_METAL_RATE = 130.0;
+    public static final double MINIMUM_METAL_RATE = 70.0;
     public static final double DEFAULT_JEWELRY_RATE = 250.0;
-    public static final double MAXIMUM_JEWELRY_RATE = 350.0;
-    public static final double MINIMUM_JEWELRY_RATE = 200.0;
-    public static final double RATE_CHANGE_PERCENTILE = 0.2;
+    public static final double MAXIMUM_JEWELRY_RATE = 325.0;
+    public static final double MINIMUM_JEWELRY_RATE = 175.0;
+    public static final long BOT_ID = 400123L;
+    public static final Map<Integer, Item> SHOP_ITEM_ORDER = new HashMap<>();
     static {
+        SHOP_ITEM_ORDER.put(1, new Junk());
+        SHOP_ITEM_ORDER.put(2, new Metal());
+        SHOP_ITEM_ORDER.put(3, new Jewelry());
+        SHOP_ITEM_ORDER.put(4, new Pin());
+        SHOP_ITEM_ORDER.put(5, new ImageLicense());
+        SHOP_ITEM_ORDER.put(6, new XpBoost());
+        SHOP_ITEM_ORDER.put(7, new ProfileBorder());
+        SHOP_ITEM_ORDER.put(8, new Ring());
+        SHOP_ITEM_ORDER.put(9, new Lootbox());
+        SHOP_ITEM_ORDER.put(10, new PinBox());
+        SHOP_ITEM_ORDER.put(11, new ImageLicenseBox());
+        SHOP_ITEM_ORDER.put(12, new ColorChooser1());
+        SHOP_ITEM_ORDER.put(13, new GoldenPin());
+        SHOP_ITEM_ORDER.put(14, new ImagePermission());
+        SHOP_ITEM_ORDER.put(15, new ColorChooser2());
+        SHOP_ITEM_ORDER.put(16, new ClanFounder());
+        SHOP_ITEM_ORDER.put(17, new QuarterLicense());
+        SHOP_ITEM_ORDER.put(18, new QuarterExpansion());
 
         XP_REQUIRED_LEVEL_UP.put(1, 50.0);
         XP_REQUIRED_LEVEL_UP.put(2, 65.0);
@@ -96,6 +121,5 @@ public class Constants {
         XP_REQUIRED_LEVEL_UP.put(48, 1793660.0);
         XP_REQUIRED_LEVEL_UP.put(49, 2242080.0);
         XP_REQUIRED_LEVEL_UP.put(50, 2802600.0);
-
     }
 }

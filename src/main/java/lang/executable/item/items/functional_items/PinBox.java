@@ -10,10 +10,11 @@ import lang.executable.item.ItemProperties;
 @ItemProperties(
         name = "Pinbox",
         alias = { "pbox" },
-        emote = "value_267",
+        emote = "<:icon_400193:400193>",
         description = " ",
         sellValue = 100.0,
-        shopPrice = 500.0
+        shopPrice = 500.0,
+        imageUrl = "https://example.invalid/resource/373"
 )
 public class PinBox extends FunctionalItem {
 
@@ -42,7 +43,7 @@ public class PinBox extends FunctionalItem {
     public boolean use() {
         user.addItemToInventory(new Pin(), 10 * amount);
         user.removeItemFromInventory(new PinBox(), amount - 1);
-        Messenger.respond(event, EmbedFactory.successResponse(command, Messages.PINBOX_SUCCESS, amount, 10 * amount), false);
+        Messenger.respond(event, EmbedFactory.successResponse(command, Messages.PINBOX_SUCCESS, amount, PinBox.class.getAnnotation(ItemProperties.class).emote(), 10 * amount, Pin.class.getAnnotation(ItemProperties.class).emote()), false);
         return true;
     }
 }

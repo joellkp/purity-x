@@ -19,7 +19,7 @@ import java.time.OffsetDateTime;
 
 @CommandProperties(
         names = "mute",
-        permissions = { Permissions.ADMIN, Permissions.MODERATOR },
+        permissions = { Permissions.ADMIN, Permissions.MODERATOR, Permissions.TEAM },
         description = "[MOD-Befehl]",
         optionType = { OptionType.USER, OptionType.INTEGER },
         optionName = { "user", "dauer" },
@@ -37,7 +37,7 @@ public class MuteCommand extends ModerationCommand {
     public MuteCommand(SlashCommandEvent event) {
         super(event);
         muteUser = event.getOptionsByName("user").get(0).getAsUser();
-        duration = event.getOptionsByName("dauer").isEmpty() ? null : Duration.ofMinutes(event.getOptionsByName("dauer").get(0).getAsLong());
+        duration = event.getOptionsByName("dauer").isEmpty() ? CooldownType.MUTE.getDuration() : Duration.ofMinutes(event.getOptionsByName("dauer").get(0).getAsLong());
     }
 
     @Override
@@ -54,22 +54,29 @@ public class MuteCommand extends ModerationCommand {
     public boolean use() {
         Role muteRole = event.getGuild().getRoleById(server.getMuteRoleId());
 
-        OffsetDateTime expire = OffsetDateTime.now().plus(duration);
         if(mentionedUser.getCooldowns().containsKey(CooldownType.MUTE)) {
             event.getGuild().removeRoleFromMember(muteUser.getIdLong(), muteRole).complete();
             mentionedUser.getCooldowns().remove(CooldownType.MUTE);
+            if(!mentionedUser.getPermissions().contains(Permissions.USER)) {
+                mentionedUser.addPermission(Permissions.USER);
+            }
             mentionedUserD.openPrivateChannel().queue(channel -> {
                 channel.sendMessageEmbeds(EmbedFactory.privateMessage(this, Messages.UNMUTE_DM, event.getGuild().getName())).queue();
             });
-            Messenger.respond(event, EmbedFactory.teamEmbed(this, TeamMessages.UNMUTE, mentionedUserD.getAsMention(), event.getUser().getAsMention()), true);
+            response = EmbedFactory.teamEmbed(this, TeamMessages.UNMUTE, mentionedUserD.getAsMention(), event.getUser().getAsMention());
+            Messenger.respond(event, response, true);
         } else {
+            OffsetDateTime expire = OffsetDateTime.now().plus(duration);
             event.getGuild().addRoleToMember(muteUser.getIdLong(), muteRole).complete();
             mentionedUser.getCooldowns().put(CooldownType.MUTE, new Cooldown(CooldownType.MUTE, duration));
+            mentionedUser.removePermission(Permissions.USER);
             mentionedUserD.openPrivateChannel().queue(channel -> {
                 channel.sendMessageEmbeds(EmbedFactory.privateMessage(this, Messages.MUTE_DM, event.getGuild().getName(), expire.toEpochSecond())).queue();
             });
-            Messenger.respond(event, EmbedFactory.teamEmbed(this, TeamMessages.MUTE, mentionedUserD.getAsMention(), event.getUser().getAsMention(), expire.toEpochSecond()), true);
+            response = EmbedFactory.teamEmbed(this, TeamMessages.MUTE, mentionedUserD.getAsMention(), event.getUser().getAsMention(), expire.toEpochSecond());
+            Messenger.respond(event, response, true);
         }
+        Messenger.log(server, response);
         return true;
     }
 }

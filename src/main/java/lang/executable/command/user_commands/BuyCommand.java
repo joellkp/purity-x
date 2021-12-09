@@ -60,12 +60,12 @@ public class BuyCommand extends UserCommand {
     @Override
     public boolean use() {
         switch (item.getClass().getSimpleName()) {
-            case "Junk" -> price = server.getRateManager().getJunkRate() * amount;
-            case "Metal" -> price = server.getRateManager().getMetalRate() * amount;
-            case "Jewelry" -> price = server.getRateManager().getJewelryRate() * amount;
-            default -> price = item.getClass().getAnnotation(ItemProperties.class).sellValue() * amount;
+            case "Junk" -> price = server.getRateManager().getJunkRate() * amount * 1.5;
+            case "Metal" -> price = server.getRateManager().getMetalRate() * amount * 1.5;
+            case "Jewelry" -> price = server.getRateManager().getJewelryRate() * amount * 1.5;
+            default -> price = item.getClass().getAnnotation(ItemProperties.class).shopPrice() * amount;
         }
-        MessageEmbed embed = EmbedFactory.askResponse(this, Messages.BUY_ITEM_QUESTION, item.getClass().getAnnotation(ItemProperties.class).emote(), item.getClass().getAnnotation(ItemProperties.class).name(), amount, price);
+        MessageEmbed embed = EmbedFactory.askResponse(this, Messages.BUY_ITEM_QUESTION, item.getClass().getAnnotation(ItemProperties.class).emote(), item.getClass().getAnnotation(ItemProperties.class).name(), amount, price, EmbedFactory.CURRENCY_EMOTE);
         Messenger.respond(this, event, embed, ActionRowFactory.acceptButtons("Kaufen", null), SessionResponseType.BUTTON);
         return true;
     }
@@ -85,7 +85,7 @@ public class BuyCommand extends UserCommand {
                 server.getRateManager().changeRate(item, amount, false);
             }
             Messenger.edit((ButtonClickEvent) session.getNewEvent(),
-                    EmbedFactory.successResponse(this, Messages.BUY_ITEM_SUCCESS, item.getClass().getAnnotation(ItemProperties.class).emote(), item.getClass().getAnnotation(ItemProperties.class).name(), amount, price, user.getBalance()),
+                    EmbedFactory.successResponse(this, Messages.BUY_ITEM_SUCCESS, item.getClass().getAnnotation(ItemProperties.class).emote(), item.getClass().getAnnotation(ItemProperties.class).name(), amount, price, EmbedFactory.CURRENCY_EMOTE, user.getBalance(), EmbedFactory.CURRENCY_EMOTE),
                     ActionRowFactory.disableButtons(((ButtonClickEvent) session.getNewEvent()).getMessage().getActionRows().get(0)));
         } else {
             Messenger.edit((ButtonClickEvent) session.getNewEvent(),

@@ -2,7 +2,6 @@ package lang.executable.item.items.functional_items;
 
 import constants.Constants;
 import io.messenger.EmbedFactory;
-import io.messenger.EmbedFactoryOld;
 import io.messenger.ErrorMessages;
 import io.messenger.Messenger;
 import lang.Server;
@@ -15,11 +14,12 @@ import net.dv8tion.jda.api.events.message.react.MessageReactionAddEvent;
 
 @ItemProperties(
         name = "Pin",
-        alias = { "stecknadel", "pinD" },
-        emote = "<:icon_400126:400126>",
+        alias = { "stecknadel", "pind" },
+        emote = "<:icon_400198:400198>",
         description = " ",
         sellValue = 20.0,
-        shopPrice = 75.0
+        shopPrice = 75.0,
+        imageUrl = "https://example.invalid/resource/378"
 )
 public class Pin extends Item {
 
@@ -54,8 +54,8 @@ public class Pin extends Item {
         if(user.getItemAmount(new Pin()) >= 1) {
             user.removeItemFromInventory(new Pin(), 1);
             checkForEnoughReactions(event);
-
         } else {
+            user.setRemovePin(true);
             event.getReaction().removeReaction(event.getUser()).queue();
         }
     }
@@ -67,7 +67,7 @@ public class Pin extends Item {
     public void checkForEnoughReactions(MessageReactionAddEvent event) {
         event.retrieveMessage().queue((message) -> {
             for(MessageReaction mr : message.getReactions()) {
-                if(mr.getReactionEmote().getName().equals(Constants.DEFAULT_PIN_EMOTE_NAME) && mr.getCount() >= 2) {
+                if(mr.getReactionEmote().getName().equals(Constants.DEFAULT_PIN_EMOTE_NAME) && mr.getCount() >= 3) {
                     repostHighlightInChannel(event, false);
                     break;
                 }

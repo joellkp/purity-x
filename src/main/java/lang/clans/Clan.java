@@ -57,9 +57,15 @@ public class Clan {
             for(Long id : clanMemberMap.keySet()) {
                 User user = users.get(id);
                 user.setBalance(user.getBalance() + currentClanJob.getMoneyAmount());
-                user.addItemToInventory(new Junk(), currentClanJob.getJunkAmount());
-                user.addItemToInventory(new Metal(), currentClanJob.getMetalAmount());
-                user.addItemToInventory(new Jewelry(), currentClanJob.getJewelryAmount());
+                if(currentClanJob.getJunkAmount() > 0) {
+                    user.addItemToInventory(new Junk(), currentClanJob.getJunkAmount());
+                }
+                if(currentClanJob.getMetalAmount() > 0) {
+                    user.addItemToInventory(new Metal(), currentClanJob.getMetalAmount());
+                }
+                if(currentClanJob.getJewelryAmount() > 0) {
+                    user.addItemToInventory(new Jewelry(), currentClanJob.getJewelryAmount());
+                }
             }
             currentClanJob = ClanJobs.DEFAULT;
         }

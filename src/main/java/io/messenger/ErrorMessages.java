@@ -45,6 +45,8 @@ public enum ErrorMessages implements ResponseMessage {
     QUARTEREXPANSION_ALREADY_USED("Der Clan **%s** hat bereits eine `Quartiererweiterung` durchgeführt!"),
     RING_WRONG_USAGE("Kein User oder keine Antragsnachricht angegeben. Bitte gib bei Verwendung von Ring via `/use`-Befehl den User, der den Antrag erhalten soll, und die Antragsnachricht an.\nOder verwende direkt den `/propose`-Befehl, welcher die selbe Funktion hat."),
     ALREADY_MARRIED("%s ist bereits verheiratet! Aktuell darf man mit nur einem User verheiratet sein."),
+    MESSAGE_TOO_LONG("Die angegebene Nachricht ist zu lang! Maximal **%d** Zeichen sind erlaubt!"),
+    WRONG_USAGE("Den Befehl kannst du hier nicht verwenden."),
     ;
 
     private String message;

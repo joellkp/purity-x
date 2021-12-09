@@ -42,9 +42,6 @@ public class ReactionsListener extends ListenerAdapter {
 
     @Override
     public void onMessageReactionRemove(@NotNull MessageReactionRemoveEvent event) {
-        if(event.getUser() == null) {
-            return;
-        }
         Server server = Server.servers.get(event.getGuild().getIdLong());
         User user = server.getUsers().get(event.getUser().getIdLong());
 
@@ -53,8 +50,10 @@ public class ReactionsListener extends ListenerAdapter {
         switch(name) {
             case Constants.DEFAULT_PIN_EMOTE_NAME:
                 event.retrieveMessage().queue((message) -> {
-                    if(message.getReactionById(Constants.LOCK_EMOTE_ID) == null) {
+                    if(message.getReactionById(Constants.LOCK_EMOTE_ID) == null && !user.isRemovePin()) {
                         new Pin().handleRemoveReaction(user);
+                    } else {
+                        user.setRemovePin(false);
                     }
                 });
                 break;

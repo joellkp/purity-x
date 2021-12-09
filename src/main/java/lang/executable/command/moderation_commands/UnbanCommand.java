@@ -1,5 +1,8 @@
 package lang.executable.command.moderation_commands;
 
+import io.messenger.EmbedFactory;
+import io.messenger.Messenger;
+import io.messenger.TeamMessages;
 import lang.executable.command.Command;
 import lang.executable.command.CommandProperties;
 import lang.executable.Permissions;
@@ -48,7 +51,9 @@ public class UnbanCommand extends ModerationCommand {
         mentionedUser.getCooldowns().remove(CooldownType.TEMPBAN);
         event.getGuild().unban(userId).queue();
 
-        event.reply("Hinweis 223" + userId + "Hinweis 224" + reason + "**").queue();
+        response = EmbedFactory.teamEmbed(this, TeamMessages.UNBAN, String.valueOf(userId), reason);
+        Messenger.respond(event, response, true);
+        Messenger.log(server, response);
         return true;
     }
 }

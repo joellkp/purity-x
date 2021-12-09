@@ -15,7 +15,7 @@ import java.util.concurrent.TimeUnit;
 
 @CommandProperties(
         names = "kick",
-        permissions = { Permissions.ADMIN, Permissions.MODERATOR },
+        permissions = { Permissions.ADMIN, Permissions.MODERATOR, Permissions.TEAM },
         description = "[MOD-Befehl]",
         optionType = { OptionType.USER, OptionType.STRING },
         optionName = { "user", "reason" },
@@ -58,7 +58,9 @@ public class KickCommand extends ModerationCommand {
         } catch (InterruptedException ignored) {}
 
         event.getGuild().kick(kickUser.getId()).queue();
-        Messenger.respond(event, EmbedFactory.teamEmbed(this, TeamMessages.KICK, mentionedUserD.getAsMention(), event.getUser().getAsMention(), reason), true);
+        response = EmbedFactory.teamEmbed(this, TeamMessages.KICK, mentionedUserD.getAsMention(), event.getUser().getAsMention(), reason);
+        Messenger.respond(event, response, true);
+        Messenger.log(server, response);
         return true;
     }
 }

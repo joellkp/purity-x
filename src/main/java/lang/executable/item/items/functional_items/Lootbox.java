@@ -24,10 +24,11 @@ import java.util.concurrent.TimeUnit;
 @ItemProperties(
         name = "Lootbox",
         alias = { "lb" },
-        emote = "<:icon_400177:400177>", //":gift:",
+        emote = "<:icon_400204:400204>", //":gift:",
         description = " ",
         sellValue = 0.0,
-        shopPrice = 500.0
+        shopPrice = 500.0,
+        imageUrl = "https://example.invalid/resource/376"
 )
 public class Lootbox extends Item {
 
@@ -72,7 +73,7 @@ public class Lootbox extends Item {
     }};
 
     public static TreeMap<Double, ItemFactory> itemChancesTreeMap = new TreeMap<>();
-    private static Random random = new Random();
+    private static final Random random = new Random();
 
     public static void initializeItemTreeMap() {
         double total = 0.0d;
@@ -85,11 +86,11 @@ public class Lootbox extends Item {
     public boolean use() {
         Item item = drawRandomItem();
         user.addItemToInventory(item, 1);
-         
-         
+        String imageUrl = this.getClass().getAnnotation(ItemProperties.class).imageUrl();
+        String imageUrl2 = "https://example.invalid/resource/377";
 
-        MessageEmbed messageOne = EmbedFactory.violetEmbed(command, Messages.LOOTBOX_SUCCESS1, null, event.getUser().getAsMention());
-        MessageEmbed messageTwo = EmbedFactory.violetEmbed(command, Messages.LOOTBOX_SUCCESS2, null, event.getUser().getAsMention(), item.getClass().getAnnotation(ItemProperties.class).emote(), item.getClass().getAnnotation(ItemProperties.class).name());
+        MessageEmbed messageOne = EmbedFactory.violetEmbed(command, EmbedFactory.LOOTBOX_EMOTES, Messages.LOOTBOX_SUCCESS1, imageUrl, event.getUser().getAsMention(), Lootbox.class.getAnnotation(ItemProperties.class).emote());
+        MessageEmbed messageTwo = EmbedFactory.violetEmbed(command, EmbedFactory.LOOTBOX_EMOTES, Messages.LOOTBOX_SUCCESS2, imageUrl2, event.getUser().getAsMention(), Lootbox.class.getAnnotation(ItemProperties.class).emote(), item.getClass().getAnnotation(ItemProperties.class).emote(), item.getClass().getAnnotation(ItemProperties.class).name());
 
         Messenger.respondWithoutQueue(event, messageOne).queue((reply) -> {
             reply.editOriginalEmbeds(messageTwo).queueAfter(2, TimeUnit.SECONDS);

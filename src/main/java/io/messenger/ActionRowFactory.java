@@ -6,7 +6,6 @@ import lang.PurityBot;
 import lang.clans.Clan;
 import lang.clans.ClanJobs;
 import lang.executable.item.Item;
-import lang.executable.item.items.self_items.ProfileBorder;
 import net.dv8tion.jda.api.entities.Emoji;
 import net.dv8tion.jda.api.entities.Role;
 import net.dv8tion.jda.api.interactions.components.ActionRow;
@@ -52,10 +51,21 @@ public class ActionRowFactory {
         );
     }
 
-    public static ActionRow emoteButton(String buttonName, Emoji emoji) {
+    public static ActionRow emoteButton(String buttonName, String id, Emoji emoji) {
         return ActionRow.of(
-                Button.of(ButtonStyle.PRIMARY, "yes", buttonName, emoji)
+                Button.of(ButtonStyle.PRIMARY, id, buttonName, emoji)
         );
+    }
+
+    public static ActionRow pageButtons(int page) {
+        Button left = Button.primary(String.valueOf(page - 1), Emoji.fromMarkdown("◀"));
+        Button right = Button.primary(String.valueOf(page + 1), Emoji.fromMarkdown("▶"));
+        if(page == 1) {
+            left = left.asDisabled();
+        } else if(page == 3) {
+            right = right.asDisabled();
+        }
+        return ActionRow.of(left, right);
     }
 
     public static ActionRow clanJobSelection(Clan clan, @Nullable ClanJobs selectedOption) {
@@ -63,7 +73,7 @@ public class ActionRowFactory {
         for(var job : ClanJobs.values()) {
             if(job.getRequiredXp() <= clan.getClanXpAmount()) {
                 if(clan.getCurrentClanJob().equals(job)) {
-                    builder.addOption("[Aktueller Job] " + job.getName(), job.name(), job.getDescription(), Emoji.fromEmote(PurityBot.jda.getEmoteById(job.getEmoteId())));
+                    builder.addOption("[Aktueller Job] " + job.getName(), job.name(), job.getDescription(), Emoji.fromEmote(PurityBot.jda.getEmoteById(400202L)));
                 } else {
                     builder.addOption(job.getName(), job.name(), job.getDescription(), Emoji.fromEmote(PurityBot.jda.getEmoteById(job.getEmoteId())));
                 }
@@ -73,28 +83,30 @@ public class ActionRowFactory {
         return ActionRow.of(builder.build());
     }
 
-    public static ActionRow colorChooserSelection(int grade, Item item) {
+    public static ActionRow colorChooserSelection(int grade, Item item, @Nullable ConstantsColorRoles selectedOption) {
         SelectionMenu.Builder builder = SelectionMenu.create("cc");
         List<Long> roleList = item.getEvent().getMember().getRoles().stream().map(Role::getIdLong).collect(Collectors.toList());
         Map<String, Long> roleMap = item.getServer().getRoleColorMap();
         for(ConstantsColorRoles color : ConstantsColorRoles.getRoleList(grade)) {
             if(!roleList.contains(roleMap.get(color.toString()))) {
-                builder.addOption(color.toString(), color.toString(), Emoji.fromMarkdown(color.getEmote()));
+                builder.addOption(color.getGerman(), color.toString(), Emoji.fromMarkdown(color.getEmote()));
             }
         }
+        builder.setPlaceholder(selectedOption == null ? "Farbe auswählen..." : selectedOption.getGerman());
         return ActionRow.of(builder.build());
     }
 
-    public static ActionRow profileBorderSelection(Item item) {
+    public static ActionRow profileBorderSelection(Item item, ConstantsBorderRoles selectedOption) {
         SelectionMenu.Builder builder = SelectionMenu.create("pb");
         List<Long> roleList = item.getEvent().getMember().getRoles().stream().map(Role::getIdLong).collect(Collectors.toList());
         Map<String, Long> roleMap = item.getServer().getRoleBorderMap();
         for(ConstantsBorderRoles border : ConstantsBorderRoles.values()) {
             if(!roleList.contains(roleMap.get(border.toString()))) {
                 Role role = item.getEvent().getGuild().getRoleById(roleMap.get(border.toString() + "2"));
-                builder.addOption(border.toString(), border.toString(), role.getName(), Emoji.fromMarkdown(border.getEmote()));
+                builder.addOption(border.getGerman(), border.toString(), role.getName(), Emoji.fromMarkdown(border.getEmote()));
             }
         }
+        builder.setPlaceholder(selectedOption == null ? "Rahmen auswählen..." : selectedOption.getGerman());
         return ActionRow.of(builder.build());
     }
 }

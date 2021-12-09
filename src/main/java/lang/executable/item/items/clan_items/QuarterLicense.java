@@ -17,10 +17,11 @@ import java.util.EnumSet;
 @ItemProperties(
         name = "option_260",
         alias = { "quarterlicense", "quli" },
-        emote = "value_257",
+        emote = "<:icon_400190:400190>",
         description = " ",
         sellValue = 5000.0,
-        shopPrice = 10000.0
+        shopPrice = 25000.0,
+        imageUrl = "https://example.invalid/resource/370"
 )
 public class QuarterLicense extends ClanItem {
 
@@ -57,7 +58,7 @@ public class QuarterLicense extends ClanItem {
 
     @Override
     public boolean use() {
-        Messenger.respond(this, event, EmbedFactory.askResponse(command, Messages.QUARTERLICENSE_QUESTION, clanCommand.getClan().getName()), ActionRowFactory.acceptButtons("Benutzen", null), SessionResponseType.BUTTON);
+        Messenger.respond(this, event, EmbedFactory.askResponse(command, Messages.QUARTERLICENSE_QUESTION, QuarterLicense.class.getAnnotation(ItemProperties.class).emote(), clanCommand.getClan().getName()), ActionRowFactory.acceptButtons("Benutzen", null), SessionResponseType.BUTTON);
         return false;
     }
 
@@ -77,7 +78,8 @@ public class QuarterLicense extends ClanItem {
             clan.setTextMessageChannelId(channel.getIdLong());
             clan.setUserLimit(10);
 
-            response = EmbedFactory.successResponse(command, Messages.QUARTERLICENSE_SUCCESS, clan.getName(), channel.getAsMention());
+            response = EmbedFactory.successResponse(command, Messages.QUARTERLICENSE_SUCCESS, QuarterLicense.class.getAnnotation(ItemProperties.class).emote(), clan.getName(), channel.getAsMention());
+            Messenger.postEvent(false, null, server, EmbedFactory.event("Clanquartier Erstellung", null, QuarterLicense.class.getAnnotation(ItemProperties.class).imageUrl(), EventMessages.CLANQUARTERCREATION, clanCommand.getClan().getName(), QuarterLicense.class.getAnnotation(ItemProperties.class).emote(), newEvent.getMessage().getJumpUrl()));
 
             user.removeItemFromInventory(new QuarterLicense(), 1);
         } else {

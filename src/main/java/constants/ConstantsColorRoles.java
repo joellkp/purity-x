@@ -5,28 +5,29 @@ import java.util.List;
 
 public enum ConstantsColorRoles {
 
-    NONE("option_7", Color.BLACK, "x"),
-    I_DEFAULT("default", new Color(154, 167, 175), "<:icon_400132:400132>"),
-    I_CYAN("cyan", new Color(0,255,159), "<:icon_400137:400137>"),
-    I_YELLOW("yellow", new Color(252, 236, 12), "<:icon_400131:400131>"),
-    I_VIOLET("violet", new Color(189, 0, 255), "<:icon_400136:400136>"),
-    I_LIGHT_BLUE("light_blue", new Color(0, 184, 255), "<:icon_400130:400130>"),
-    II_RED("red", new Color(255, 24, 76), "<:icon_400128:400128>"),
-    II_BLACK("black", new Color(26, 26, 26),  "<:icon_400133:400133>"),
-    II_WHITE("white", new Color(209, 247, 255), "<:icon_400134:400134>"),
-    II_ORANGE("orange", new Color(255, 110, 39), "<:icon_400129:400129>"),
-    II_PINK("pink", new Color(254, 0, 127), "<:icon_400138:400138>"),
-    II_GREEN("green", new Color(0, 255, 127), "<:icon_400135:400135>"),
+    I_DEFAULT("default", "Standart", new Color(154, 167, 175), "<:icon_400208:400208>"),
+    I_CYAN("cyan", "Türkis", new Color(0,255,159), "<:icon_400205:400205>"),
+    I_YELLOW("yellow", "Gelb", new Color(252, 236, 12), "<:icon_400209:400209>"),
+    I_VIOLET("violet", "Violett", new Color(189, 0, 255), "<:icon_400206:400206>"),
+    I_LIGHT_BLUE("light_blue", "Hellblau", new Color(0, 184, 255), "<:icon_400207:400207>"),
+    II_RED("red", "Rot", new Color(255, 24, 76), "<:icon_400215:400215>"),
+    II_BLACK("black", "Schwarz", new Color(26, 26, 26),  "<:icon_400210:400210>"),
+    II_WHITE("white", "Weiß", new Color(209, 247, 255), "<:icon_400214:400214>"),
+    II_ORANGE("orange", "Orange", new Color(255, 110, 39), "<:icon_400211:400211>"),
+    II_PINK("pink", "Pink", new Color(254, 0, 127), "<:icon_400212:400212>"),
+    II_GREEN("green", "Grün", new Color(0, 255, 127), "<:icon_400213:400213>"),
     ;
 
     private final String name;
+    private final String german;
     private final Color color;
     private final String emote;
     public static List<ConstantsColorRoles> grade1 = List.of(I_DEFAULT, I_CYAN, I_YELLOW, I_VIOLET, I_LIGHT_BLUE);
     public static List<ConstantsColorRoles> grade2 = List.of(II_RED, II_BLACK, II_WHITE, II_ORANGE, II_PINK, II_GREEN);
 
-    ConstantsColorRoles(final String name, final Color color, final String emote) {
+    ConstantsColorRoles(final String name, final String german, final Color color, final String emote) {
         this.name = name;
+        this.german = german;
         this.color = color;
         this.emote = emote;
     }
@@ -34,6 +35,10 @@ public enum ConstantsColorRoles {
     @Override
     public String toString() {
         return name;
+    }
+
+    public String getGerman() {
+        return german;
     }
 
     public Color getColor() {

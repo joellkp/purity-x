@@ -3,6 +3,7 @@ package lang.executable.command.user_commands;
 import lang.executable.command.Command;
 import lang.executable.command.CommandProperties;
 import lang.executable.Permissions;
+import lang.executable.item.Item;
 import lang.executable.item.ItemHandler;
 import net.dv8tion.jda.api.events.interaction.SlashCommandEvent;
 import net.dv8tion.jda.api.interactions.commands.OptionType;
@@ -20,12 +21,13 @@ import net.dv8tion.jda.api.interactions.commands.OptionType;
 public class UseItemCommand extends UserCommand {
 
     protected String itemName = null;
+    private Item item = null;
 
     public UseItemCommand() {}
 
     public UseItemCommand(SlashCommandEvent event) {
         super(event);
-        itemName = event.getOptionsByName("item").isEmpty() ? null : event.getOptionsByName("item").get(0).getAsString();
+        itemName = event.getOptionsByName("item").isEmpty() ? null : event.getOptionsByName("item").get(0).getAsString().toLowerCase();
     }
 
     @Override
@@ -41,9 +43,12 @@ public class UseItemCommand extends UserCommand {
 
     @Override
     public boolean use() {
+        item = ItemHandler.makeItem(itemName);
         ItemHandler.useItem(this, itemName, user);
         return true;
     }
 
-
+    public Item getItem() {
+        return item;
+    }
 }

@@ -72,8 +72,9 @@ public class ClearMessagesCommand extends ModerationCommand {
             }
             us = clearUser.getAsMention();
         }
-        Messenger.respond(event, EmbedFactory.teamEmbed(this, TeamMessages.CLEAR, amount, us, event.getTextChannel().getAsMention()), true);
-
+        response = EmbedFactory.teamEmbed(this, TeamMessages.CLEAR, amount, us, event.getTextChannel().getAsMention());
+        Messenger.respond(event, response, true);
+        Messenger.log(server, response);
         return true;
     }
 }

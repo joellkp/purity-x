@@ -10,12 +10,13 @@ import lang.executable.item.Item;
 import lang.executable.item.ItemProperties;
 
 @ItemProperties(
-        name = "Hinweis 283",
+        name = "Ansehens-Boost",
         alias = { "xpboost", "xp boost", "ansehens boost", "ansehensboost", "ansehens-boost" },
-        emote = "<:icon_400183:400183>", // ":scroll:",
+        emote = "<:icon_400189:400189>", // ":scroll:",
         description = " ",
-        sellValue = 2500.0,
-        shopPrice = 10000.0
+        sellValue = 2000.0,
+        shopPrice = 5000.0,
+        imageUrl = "https://example.invalid/resource/380"
 )
 public class XpBoost extends FunctionalItem {
 
@@ -48,7 +49,7 @@ public class XpBoost extends FunctionalItem {
         } else {
             user.getCooldown(CooldownType.XP_BOOST).extend(CooldownType.XP_BOOST.getDuration().multipliedBy(amount));
         }
-        Messenger.respond(event, EmbedFactory.successResponse(command, Messages.XPBOOST_SUCCESS, amount, user.getCooldown(CooldownType.XP_BOOST).getExpireTime().toEpochSecond()), false);
+        Messenger.respond(event, EmbedFactory.successResponse(command, Messages.XPBOOST_SUCCESS, amount, XpBoost.class.getAnnotation(ItemProperties.class).emote(), user.getCooldown(CooldownType.XP_BOOST).getExpireTime().toEpochSecond()), false);
         user.removeItemFromInventory(this, amount - 1);
         return true;
     }

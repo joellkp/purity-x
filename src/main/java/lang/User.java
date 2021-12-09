@@ -1,5 +1,6 @@
 package lang;
 
+import constants.ConstantsColorRoles;
 import lang.clans.Clan;
 import lang.executable.Permissions;
 import lang.executable.cooldown.Cooldown;
@@ -15,11 +16,13 @@ import java.util.concurrent.ConcurrentHashMap;
 
 public class User
 {
-
     private long userId = 0;
     private List<Permissions> permissions = new ArrayList<>();
     private boolean banned = false;
     private boolean ping = false;
+    private boolean jailed = false;
+    private boolean hasBoosted = false;
+    private boolean leftDuringPunishment = false;
     private int messageCount = 0;
     private int voiceMinutesCount = 0;
     private int dailyMessageCount = 0;
@@ -33,7 +36,8 @@ public class User
     private OffsetDateTime marriageDate = null;
     private transient long voiceChannelId = 0;
     private transient List<Clan> clans = new ArrayList<>();
-    private long previousColorRoleId = 0;
+    private transient boolean removePin = false;
+    private ConstantsColorRoles previousColorRole = ConstantsColorRoles.I_DEFAULT;
     private OffsetDateTime birthday = null;
     private int badReputationLevel = 0;
     private List<String> pastNames = new ArrayList<>();
@@ -114,6 +118,14 @@ public class User
 
     public void setPing(boolean ping) {
         this.ping = ping;
+    }
+
+    public boolean isJailed() {
+        return jailed;
+    }
+
+    public void setJailed(boolean jailed) {
+        this.jailed = jailed;
     }
 
     public int getMessageCount() {
@@ -240,12 +252,12 @@ public class User
         return cooldowns.get(type);
     }
 
-    public long getPreviousColorRoleId() {
-        return previousColorRoleId;
+    public ConstantsColorRoles getPreviousColorRole() {
+        return previousColorRole;
     }
 
-    public void setPreviousColorRoleId(long previousColorRoleId) {
-        this.previousColorRoleId = previousColorRoleId;
+    public void setPreviousColorRole(ConstantsColorRoles previousColorRole) {
+        this.previousColorRole = previousColorRole;
     }
 
     public OffsetDateTime getBirthday() {
@@ -270,5 +282,29 @@ public class User
 
     public void setBanned(boolean banned) {
         this.banned = banned;
+    }
+
+    public boolean hasBoosted() {
+        return hasBoosted;
+    }
+
+    public void setHasBoosted(boolean hasBoosted) {
+        this.hasBoosted = hasBoosted;
+    }
+
+    public boolean isLeftDuringPunishment() {
+        return leftDuringPunishment;
+    }
+
+    public void setLeftDuringPunishment(boolean leftDuringPunishment) {
+        this.leftDuringPunishment = leftDuringPunishment;
+    }
+
+    public boolean isRemovePin() {
+        return removePin;
+    }
+
+    public void setRemovePin(boolean removePin) {
+        this.removePin = removePin;
     }
 }

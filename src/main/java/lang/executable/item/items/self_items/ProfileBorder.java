@@ -21,10 +21,11 @@ import java.util.stream.Collectors;
 @ItemProperties(
         name = "Profilwähler",
         alias = { "rahmen", "profilrahmen", "profilechooser", "pw", "profileborder" },
-        emote = "value_291",
+        emote = "<:icon_400197:400197>",
         description = " ",
         sellValue = 5000.0,
-        shopPrice = 25000.0
+        shopPrice = 25000.0,
+        imageUrl = "https://example.invalid/resource/384"
 )
 public class ProfileBorder extends Item {
 
@@ -53,7 +54,7 @@ public class ProfileBorder extends Item {
 
     @Override
     public boolean use() {
-        ActionRow selectionMenu = ActionRowFactory.profileBorderSelection(this);
+        ActionRow selectionMenu = ActionRowFactory.profileBorderSelection(this, selectedOption);
         response = EmbedFactory.askResponse(command, Messages.PROFILEBORDER_QUESTION);
 
         Messenger.respond(this, event, response, selectionMenu, SessionResponseType.SELECTION);
@@ -74,8 +75,8 @@ public class ProfileBorder extends Item {
         SelectionMenuEvent newEvent = (SelectionMenuEvent) session.getNewEvent();
         selectedOption = ConstantsBorderRoles.valueOfS(newEvent.getInteraction().getSelectedOptions().get(0).getValue());
         response = EmbedFactory.profileBorderEmbed(selectedOption, this);
-        ActionRow selectionMenu = ActionRowFactory.profileBorderSelection(this);
-        ActionRow button = ActionRowFactory.emoteButton("Wechseln", Emoji.fromMarkdown(selectedOption.getEmote()));
+        ActionRow selectionMenu = ActionRowFactory.profileBorderSelection(this, selectedOption);
+        ActionRow button = ActionRowFactory.emoteButton("Wechseln", "yes", Emoji.fromMarkdown(selectedOption.getEmote()));
 
         Messenger.edit(this, newEvent, SessionState.DEFAULT, response, List.of(selectionMenu, button), SessionResponseType.SELECTION, SessionResponseType.BUTTON);
 

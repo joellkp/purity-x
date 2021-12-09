@@ -13,6 +13,8 @@ import net.dv8tion.jda.api.requests.GatewayIntent;
 import net.dv8tion.jda.api.utils.MemberCachePolicy;
 
 import javax.security.auth.login.LoginException;
+import javax.xml.crypto.Data;
+import java.io.IOException;
 import java.util.EnumSet;
 
 public class PurityBot {
@@ -35,6 +37,7 @@ public class PurityBot {
                             new VoiceActionListener(),
                             new ButtonClickListener(),
                             new SelectionMenuListener(),
+                            new BoosterListener(),
                             new ReactionsListener())
                     .build();
             jda.awaitReady();
@@ -49,19 +52,36 @@ public class PurityBot {
         timerThread.start();
         CommandHandler.updateCommandList();
         Lootbox.initializeItemTreeMap();
+        try {
+            DataManager.createBackup();
+        } catch (IOException e) {}
     }
 
     private static void loadData() {
         for(Guild g : jda.getGuilds()) {
-            Server server = DataManager.loadServer(g.getIdLong());
-            for(Member member : g.loadMembers().get()) {
-                if(!server.getUsers().containsKey(member.getIdLong())) {
-                    User user = new User(member.getIdLong());
-                    server.getUsers().put(member.getIdLong(), user);
+            try {
+                Server server = DataManager.loadServer(g.getIdLong());
+                for(Member member : g.loadMembers().get()) {
+                    if(!server.getUsers().containsKey(member.getIdLong())) {
+                        User user = new User(member.getIdLong());
+                        server.getUsers().put(member.getIdLong(), user);
+                    }
                 }
+                server.initialize();
+                Server.servers.put(g.getIdLong(), server);
+            } catch (Exception e) {
+                Server server = new Server(g.getIdLong());
+                DataManager.storeServer(server);
+                for(Member member : g.loadMembers().get()) {
+                    if(!server.getUsers().containsKey(member.getIdLong())) {
+                        User user = new User(member.getIdLong());
+                        server.getUsers().put(member.getIdLong(), user);
+                    }
+                }
+                server.initialize();
+                Server.servers.put(g.getIdLong(), server);
             }
-            server.initialize();
-            Server.servers.put(g.getIdLong(), server);
         }
+        DataManager.loadMessages();
     }
 }

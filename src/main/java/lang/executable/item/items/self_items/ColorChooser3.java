@@ -20,10 +20,11 @@ import java.util.stream.Collectors;
 @ItemProperties(
         name = "Farbwähler III",
         alias = { "farbwähler 3", "fw3", "colorchooser 3", "colorchooser iii", "colorchooser3" },
-        emote = "<:icon_400182:400182>", //":paintbrush:",
+        emote = "<:icon_400203:400203>", //":paintbrush:",
         description = " ",
         sellValue = 0.0,
-        shopPrice = 0.0
+        shopPrice = 0.0,
+        imageUrl = "https://example.invalid/resource/383"
 )
 public class ColorChooser3 extends Item {
 
@@ -92,13 +93,12 @@ public class ColorChooser3 extends Item {
                 roleRemove = newEvent.getGuild().getRoleById(roleList.get(0));
             }
             Role role = newEvent.getGuild().createRole().setColor(color).setName(Constants.CUSTOM_ROLE_NAME).setMentionable(false).complete();
-            newEvent.getGuild().modifyRolePositions().selectPosition(role).moveTo(newEvent.getGuild().getRoles().size() - 4).complete();
+            newEvent.getGuild().modifyRolePositions().selectPosition(role).moveTo(newEvent.getGuild().getRoles().size() - 11).complete();
 
             if(roleRemove != null && server.getRoleColorMap().containsKey("custom " + user.getUserId()) && roleRemove.getIdLong() == server.getRoleColorMap().get("custom " + user.getUserId())) {
                 server.getRoleColorMap().remove("custom " + user.getUserId());
                 roleRemove.delete().complete();
-            } else if(roleRemove != null){
-                user.setPreviousColorRoleId(roleRemove.getIdLong());
+            } else if(roleRemove != null) {
                 newEvent.getGuild().removeRoleFromMember(user.getUserId(), roleRemove).complete();
             }
             server.getRoleColorMap().put("custom " + user.getUserId(), role.getIdLong());

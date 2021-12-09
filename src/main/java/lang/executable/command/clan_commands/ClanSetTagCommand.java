@@ -48,6 +48,7 @@ public class ClanSetTagCommand extends ClanCommand {
             for (Long id : clan.getClanMemberMap().keySet()) {
                 event.getGuild().addRoleToMember(id, role).complete();
             }
+            event.getGuild().modifyRolePositions().selectPosition(role).moveTo(event.getGuild().getRoles().size() - (18 + server.getRoleColorMap().size())).complete();
         } else {
             server.getClanTagMap().remove(clan.getTag());
             Role role = event.getGuild().getRoleById(clan.getRoleId());

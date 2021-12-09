@@ -11,7 +11,7 @@ import net.dv8tion.jda.api.interactions.commands.OptionType;
 
 @CommandProperties(
         names = "jail",
-        permissions = { Permissions.ADMIN, Permissions.MODERATOR },
+        permissions = { Permissions.ADMIN, Permissions.MODERATOR, Permissions.TEAM },
         description = "[MOD-Befehl]",
         optionType = { OptionType.USER, OptionType.STRING },
         optionName = { "user", "grund" },
@@ -21,14 +21,16 @@ import net.dv8tion.jda.api.interactions.commands.OptionType;
 )
 public class JailCommand extends ModerationCommand {
 
-    private User jailUser = null;
+    private User jailUserD = null;
+    private lang.User jailUser = null;
     private String reason = null;
 
     public JailCommand() {}
 
     public JailCommand(SlashCommandEvent event) {
         super(event);
-        jailUser = event.getOptionsByName("user").get(0).getAsUser();
+        jailUserD = event.getOptionsByName("user").get(0).getAsUser();
+        jailUser = server.getUsers().get(jailUserD.getIdLong());
         reason = event.getOptionsByName("grund").get(0).getAsString();
     }
 
@@ -46,20 +48,28 @@ public class JailCommand extends ModerationCommand {
     public boolean use() {
         Role jailRole = event.getGuild().getRoleById(server.getJailRoleId());
         String jl = "entjailt";
-        if(event.getGuild().getMember(jailUser).getRoles().contains(jailRole)) {
-
-            jailUser.openPrivateChannel().queue(channel -> {
+        if(event.getGuild().getMember(jailUserD).getRoles().contains(jailRole)) {
+            if(!jailUser.getPermissions().contains(Permissions.USER)) {
+                jailUser.addPermission(Permissions.USER);
+            }
+            jailUser.setJailed(false);
+            jailUserD.openPrivateChannel().queue(channel -> {
                 channel.sendMessageEmbeds(EmbedFactory.privateMessage(this, Messages.JAIL_DM, event.getGuild().getName(), "entjailt", reason)).queue();
             });
-            event.getGuild().removeRoleFromMember(jailUser.getIdLong(), jailRole).queue();
+
+            event.getGuild().removeRoleFromMember(jailUserD.getIdLong(), jailRole).queue();
         } else {
             jl = "gejailt";
-            jailUser.openPrivateChannel().queue(channel -> {
+            jailUser.setJailed(true);
+            jailUser.removePermission(Permissions.USER);
+            jailUserD.openPrivateChannel().queue(channel -> {
                 channel.sendMessageEmbeds(EmbedFactory.privateMessage(this, Messages.JAIL_DM, event.getGuild().getName(), "gejailt", reason)).queue();
             });
-            event.getGuild().addRoleToMember(jailUser.getIdLong(), jailRole).queue();
+            event.getGuild().addRoleToMember(jailUserD.getIdLong(), jailRole).queue();
         }
-        Messenger.respond(event, EmbedFactory.teamEmbed(this, TeamMessages.JAIL, mentionedUserD.getAsMention(), event.getUser().getAsMention(), jl, reason), true);
+        response = EmbedFactory.teamEmbed(this, TeamMessages.JAIL, mentionedUserD.getAsMention(), event.getUser().getAsMention(), jl, reason);
+        Messenger.respond(event, response, true);
+        Messenger.log(server, response);
         return true;
     }
 }

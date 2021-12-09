@@ -1,7 +1,6 @@
 package lang.executable.command.clan_commands;
 
 import io.messenger.EmbedFactory;
-import io.messenger.EmbedFactoryOld;
 import io.messenger.Messages;
 import io.messenger.Messenger;
 import lang.User;

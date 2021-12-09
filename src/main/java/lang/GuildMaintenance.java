@@ -13,10 +13,12 @@ public class GuildMaintenance implements Runnable {
 
     private static volatile boolean running = true;
     private static volatile boolean paused = false;
+    private static volatile boolean isBackUp = false;
+    private static final Object backUpWaiter = new Object();
     private static final Object reloader = new Object();
 
     @Override
-    public void run() {
+    public synchronized void run() {
 
         OffsetDateTime now = OffsetDateTime.now();
         OffsetDateTime tomorrow = now.minusHours(now.getHour()).minusMinutes(now.getMinute()).minusSeconds(now.getMinute()).plusDays(1);

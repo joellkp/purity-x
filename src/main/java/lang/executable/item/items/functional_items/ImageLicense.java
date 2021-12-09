@@ -13,10 +13,11 @@ import net.dv8tion.jda.api.events.message.MessageReceivedEvent;
 @ItemProperties(
         name = "option_262",
         alias = { "option_263", "imagelicense" },
-        emote = "value_257",
+        emote = "<:icon_400192:400192>",
         description = " ",
         sellValue = 100.0,
-        shopPrice = 500.0
+        shopPrice = 500.0,
+        imageUrl = "https://example.invalid/resource/372"
 )
 public class ImageLicense extends Item {
 

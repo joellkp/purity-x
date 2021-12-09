@@ -10,10 +10,11 @@ import lang.executable.item.ItemProperties;
 @ItemProperties(
         name = "Schmuck",
         alias = { "s", "jewelry" },
-        emote = "value_292",
+        emote = "<:icon_400191:400191>",
         description = " ",
         sellValue = 1.0,
-        shopPrice = 1.0
+        shopPrice = 1.0,
+        imageUrl = "https://example.invalid/resource/385"
 )
 public class Jewelry extends Item {
 

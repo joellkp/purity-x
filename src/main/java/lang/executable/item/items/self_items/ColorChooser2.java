@@ -10,10 +10,11 @@ import net.dv8tion.jda.api.interactions.components.ActionRow;
 @ItemProperties(
         name = "Farbwähler II",
         alias = { "farbwähler 2", "fw2", "colorchooser 2", "colorchooser ii", "colorchooser2" },
-        emote = "<:icon_400181:400181>", //":paintbrush:",
+        emote = "<:icon_400194:400194>", //":paintbrush:",
         description = " ",
         sellValue = 5000.0,
-        shopPrice = 25000.0
+        shopPrice = 25000.0,
+        imageUrl = "https://example.invalid/resource/382"
 )
 public class ColorChooser2 extends ColorChooser1 {
 
@@ -40,7 +41,7 @@ public class ColorChooser2 extends ColorChooser1 {
 
     @Override
     public boolean use() {
-        ActionRow selectionMenu = ActionRowFactory.colorChooserSelection(2, this);
+        ActionRow selectionMenu = ActionRowFactory.colorChooserSelection(2, this, selectedOption);
         response = EmbedFactory.askResponse(command, Messages.COLORCHOOSER_QUESTION);
 
         Messenger.respond(this, event, response, selectionMenu, SessionResponseType.SELECTION);

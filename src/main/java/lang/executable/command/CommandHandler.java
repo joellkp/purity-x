@@ -26,7 +26,6 @@ public class CommandHandler {
     public static List<CommandFactory> commandList = new ArrayList<>();
     public static Map<String, CommandFactory> commandMap = new ConcurrentHashMap<>();
     public static CommandListUpdateAction commandUpdater;
-
     static {
         commandList.add(new PermissionShowCommand());
         commandList.add(new BalanceShowCommand());
@@ -34,6 +33,7 @@ public class CommandHandler {
         commandList.add(new XpShowCommand());
         commandList.add(new PermissionGiveCommand());
         commandList.add(new ReloadCommand());
+        commandList.add(new RepostWithButtonsCommand());
         commandList.add(new KickCommand());
         commandList.add(new BanCommand());
         commandList.add(new UnbanCommand());
@@ -44,6 +44,7 @@ public class CommandHandler {
         commandList.add(new AnnounceCommand());
         commandList.add(new PayCommand());
         commandList.add(new AddMoneyCommand());
+        commandList.add(new GiveBoostRewardsCommand());
         commandList.add(new UseItemCommand());
         commandList.add(new AddItemCommand());
         commandList.add(new RemoveItemCommand());
@@ -52,6 +53,7 @@ public class CommandHandler {
         commandList.add(new UserInfoCommand());
         commandList.add(new SellCommand());
         commandList.add(new CooldownsShowCommand());
+        commandList.add(new ShopCommand());
         commandList.add(new BuyCommand());
         commandList.add(new ProposeCommand());
         commandList.add(new RateShowCommand());
@@ -63,6 +65,7 @@ public class CommandHandler {
         commandList.add(new VoicePermitCommand());
         commandList.add(new VoiceDenyCommand());
         commandList.add(new ChangeXpMultiplierCommand());
+        commandList.add(new CloseTicketCommand());
         commandList.add(new ClanSetTagCommand());
         commandList.add(new ClanSetRoleColorCommand());
         commandList.add(new ClanInviteCommand());

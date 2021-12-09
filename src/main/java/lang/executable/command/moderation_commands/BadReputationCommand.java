@@ -15,9 +15,9 @@ import java.time.Duration;
 
 @CommandProperties(
         names = "badrep",
-        permissions = { Permissions.ADMIN, Permissions.MODERATOR },
+        permissions = { Permissions.ADMIN, Permissions.MODERATOR, Permissions.TEAM },
         description = "[MOD-Befehl]",
-        optionType = { OptionType.USER, OptionType.STRING, OptionType.INTEGER },
+        optionType = { OptionType.USER, OptionType.INTEGER, OptionType.INTEGER },
         optionName = { "user", "grad", "dauer" },
         optionDesc = { "User", "Grad", "Dauer (in h)" },
         optionRequired = { true, true, false },
@@ -66,7 +66,9 @@ public class BadReputationCommand extends ModerationCommand {
                 mentionedUser.getCooldowns().put(CooldownType.BAD_REP, new Cooldown(CooldownType.BAD_REP, duration));
             }
         }
-        Messenger.respond(event, EmbedFactory.teamEmbed(this, TeamMessages.BADREPREMOVE, mentionedUserD.getAsMention(), user.getBadReputationLevel(), mentionedUser.getCooldown(CooldownType.BAD_REP).getExpireTime().toEpochSecond()), true);
+        response = EmbedFactory.teamEmbed(this, TeamMessages.BADREP, mentionedUserD.getAsMention(), user.getBadReputationLevel(), mentionedUser.getCooldown(CooldownType.BAD_REP).getExpireTime().toEpochSecond());
+        Messenger.respond(event, response, true);
+        Messenger.log(server, response);
         return true;
     }
 }

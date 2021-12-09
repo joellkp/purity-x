@@ -10,12 +10,13 @@ import lang.executable.item.Item;
 import lang.executable.item.ItemProperties;
 
 @ItemProperties(
-        name = "Hinweis 272",
+        name = "option_374",
         alias = { "option_273", "Hinweis 274", "imagepermission" },
-        emote = "value_257",
+        emote = "<:icon_400188:400188>",
         description = " ",
         sellValue = 5000.0,
-        shopPrice = 25000.0
+        shopPrice = 25000.0,
+        imageUrl = "https://example.invalid/resource/375"
 )
 public class ImagePermission extends FunctionalItem {
 
@@ -47,7 +48,7 @@ public class ImagePermission extends FunctionalItem {
         } else {
             user.getCooldown(CooldownType.IMAGE_PERMISSION).extend(CooldownType.IMAGE_PERMISSION.getDuration().multipliedBy(amount));
         }
-        Messenger.respond(event, EmbedFactory.successResponse(command, Messages.IMAGEPERMISSION_SUCCESS, amount, user.getCooldown(CooldownType.IMAGE_PERMISSION).getExpireTime().toEpochSecond()), false);
+        Messenger.respond(event, EmbedFactory.successResponse(command, Messages.IMAGEPERMISSION_SUCCESS, amount, ImagePermission.class.getAnnotation(ItemProperties.class).emote(), user.getCooldown(CooldownType.IMAGE_PERMISSION).getExpireTime().toEpochSecond()), false);
         user.removeItemFromInventory(this, amount - 1);
         return true;
     }

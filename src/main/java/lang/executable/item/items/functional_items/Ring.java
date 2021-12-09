@@ -12,10 +12,11 @@ import java.time.OffsetDateTime;
 
 @ItemProperties(
         name = "Ring",
-        emote = "value_278",
+        emote = "<:icon_400201:400201>",
         description = " ",
         sellValue = 5000.0,
-        shopPrice = 10000.0
+        shopPrice = 10000.0,
+        imageUrl = "https://example.invalid/resource/379"
 )
 public class Ring extends Item {
 
@@ -48,7 +49,8 @@ public class Ring extends Item {
                 && command.userIsNotBot()
                 && command.userIsNotSelf(proposedUser.getUserId())
                 && isNotMarried(user, event.getUser())
-                && isNotMarried(proposedUser, proposedUserD)) {
+                && isNotMarried(proposedUser, proposedUserD)
+                && messageNotTooLong()) {
             return true;
         } else {
             if(command.getResponse() != null) {
@@ -76,6 +78,8 @@ public class Ring extends Item {
                 user.setMarriageDate(marriageDate);
                 proposedUser.setMarriageDate(marriageDate);
                 response = EmbedFactory.marriage(this, marriageDate);
+
+                Messenger.postEvent(false, null, server, EmbedFactory.event("Hochzeit", EmbedFactory.MARRIAGE_EMOTES, null, EventMessages.MARRIAGE, event.getUser().getAsMention(), proposedUserD.getAsMention(), newEvent.getMessage().getJumpUrl()));
             }
         } else {
             response = EmbedFactory.propose(this, true);
@@ -98,6 +102,14 @@ public class Ring extends Item {
             return true;
         }
         response = EmbedFactory.errorResponse(command, ErrorMessages.ALREADY_MARRIED, userD.getAsMention());
+        return false;
+    }
+
+    public boolean messageNotTooLong() {
+        if(proposeMessage.length() <= 1000) {
+            return true;
+        }
+        response = EmbedFactory.errorResponse(command, ErrorMessages.MESSAGE_TOO_LONG, 1000);
         return false;
     }
 

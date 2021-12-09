@@ -38,7 +38,7 @@ public class BalanceShowCommand extends InfoCommand {
 
     @Override
     public boolean use() {
-        Messenger.respond(event, EmbedFactory.displayResponse(this, mentionedUserD, Messages.BALANCE_SHOW, mentionedUserD.getAsMention(), mentionedUser.getBalance()), false);
+        Messenger.respond(event, EmbedFactory.displayResponse(this, mentionedUserD, Messages.BALANCE_SHOW, EmbedFactory.CURRENCY_EMOTE, mentionedUserD.getAsMention(), mentionedUser.getBalance()), false);
         return true;
     }
 }

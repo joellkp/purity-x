@@ -17,6 +17,7 @@ public enum CooldownType {
     MUTE("Mute Ablauf", Duration.ofMinutes(5)),
     VC_MUTE("Voice Mute Ablauf", Duration.ofMinutes(5)),
     TEMPBAN("Ban Ablauf", Duration.ofDays(5)),
+    BOOST("30 Tage Boost", Duration.ofDays(30))
     ;
 
     private final String name;

@@ -9,11 +9,12 @@ import lang.executable.item.ItemProperties;
 
 @ItemProperties(
         name = "Junk",
-        alias = { "j", "müll" },
-        emote = "value_293",
+        alias = { "j", "müll", "league of legends" },
+        emote = "<:icon_400216:400216>",
         description = " ",
         sellValue = 1.0,
-        shopPrice = 1.0
+        shopPrice = 1.0,
+        imageUrl = "https://example.invalid/resource/386"
 )
 public class Junk extends Item {
 

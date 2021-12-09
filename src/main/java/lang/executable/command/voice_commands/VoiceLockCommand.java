@@ -7,6 +7,7 @@ import lang.executable.command.Command;
 import lang.executable.command.CommandProperties;
 import lang.executable.Permissions;
 import net.dv8tion.jda.api.Permission;
+import net.dv8tion.jda.api.entities.PermissionOverride;
 import net.dv8tion.jda.api.events.interaction.SlashCommandEvent;
 
 import java.util.EnumSet;
@@ -37,7 +38,14 @@ public class VoiceLockCommand extends VoiceCommand {
 
     @Override
     public boolean use() {
-        if(voiceChannel.getRolePermissionOverrides().isEmpty() || voiceChannel.getRolePermissionOverrides().get(0).getAllowed().contains(EnumSet.of(Permission.VOICE_CONNECT))) {
+        boolean isLocked = true;
+        for(PermissionOverride r : voiceChannel.getRolePermissionOverrides()) {
+            if(r.isRoleOverride() && r.getRole() == event.getGuild().getPublicRole() && r.getAllowed().contains(Permission.VOICE_CONNECT)) {
+                isLocked = false;
+                break;
+            }
+        }
+        if(!isLocked) {
             voiceChannel.getManager().putRolePermissionOverride(event.getGuild().getPublicRole().getIdLong(), null, EnumSet.of(Permission.VOICE_CONNECT)).queue();
             Messenger.respond(event, EmbedFactory.successResponse(this, Messages.VOICE_LOCK_SUCCESS, voiceChannel.getAsMention(), "gelockt"), true);
         } else {

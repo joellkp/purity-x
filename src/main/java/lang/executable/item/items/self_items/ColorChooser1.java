@@ -20,14 +20,15 @@ import java.util.stream.Collectors;
 @ItemProperties(
         name = "Farbwähler I",
         alias = { "farbwähler 1", "fw1", "colorchooser 1", "colorchooser i", "colorchooser1" },
-        emote = "<:icon_400180:400180>", //"\uD83D\uDD8C",
+        emote = "<:icon_400195:400195>", //"\uD83D\uDD8C",
         description = " ",
         sellValue = 250.0,
-        shopPrice = 1000.0
+        shopPrice = 1000.0,
+        imageUrl = "https://example.invalid/resource/381"
 )
 public class ColorChooser1 extends Item {
 
-    private transient ConstantsColorRoles selectedOption;
+    protected transient ConstantsColorRoles selectedOption;
 
     public ColorChooser1() {}
 
@@ -52,7 +53,7 @@ public class ColorChooser1 extends Item {
 
     @Override
     public boolean use() {
-        ActionRow selectionMenu = ActionRowFactory.colorChooserSelection(1, this);
+        ActionRow selectionMenu = ActionRowFactory.colorChooserSelection(1, this, selectedOption);
         response = EmbedFactory.askResponse(command, Messages.COLORCHOOSER_QUESTION);
 
         Messenger.respond(this, event, response, selectionMenu, SessionResponseType.SELECTION);
@@ -74,8 +75,8 @@ public class ColorChooser1 extends Item {
         SelectionMenuEvent newEvent = (SelectionMenuEvent) session.getNewEvent();
         selectedOption = ConstantsColorRoles.valueOfS(newEvent.getInteraction().getSelectedOptions().get(0).getValue());
         response = EmbedFactory.colorChooseEmbed(selectedOption, this);
-        ActionRow selectionMenu = ActionRowFactory.colorChooserSelection(grade, this);
-        ActionRow button = ActionRowFactory.emoteButton("Färben", Emoji.fromMarkdown(selectedOption.getEmote()));
+        ActionRow selectionMenu = ActionRowFactory.colorChooserSelection(grade, this, selectedOption);
+        ActionRow button = ActionRowFactory.emoteButton("Färben", "yes", Emoji.fromMarkdown(selectedOption.getEmote()));
 
         Messenger.edit(this, newEvent, SessionState.DEFAULT, response, List.of(selectionMenu, button), SessionResponseType.SELECTION, SessionResponseType.BUTTON);
 
@@ -102,7 +103,7 @@ public class ColorChooser1 extends Item {
         }
 
         newEvent.getGuild().addRoleToMember(newEvent.getUser().getIdLong(), roleAdd).complete();
-        user.setPreviousColorRoleId(0);
+        user.setPreviousColorRole(selectedOption);
 
         Messenger.edit(newEvent, EmbedFactory.successResponse(command, Messages.COLORCHOOSER_SUCCESS), ActionRowFactory.disableButtons(newEvent.getMessage().getActionRows().get(1)));
 

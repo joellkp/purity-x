@@ -69,7 +69,9 @@ public class BanCommand extends ModerationCommand {
         if(duration != null) {
             mentionedUser.getCooldowns().put(CooldownType.TEMPBAN, new Cooldown(CooldownType.TEMPBAN, duration));
         }
-        Messenger.respond(event, EmbedFactory.teamEmbed(this, TeamMessages.BAN, banUser.getAsMention(), expireDate, event.getUser().getAsMention()), true);
+        response = EmbedFactory.teamEmbed(this, TeamMessages.BAN, banUser.getAsMention(), expireDate, event.getUser().getAsMention());
+        Messenger.respond(event, response, true);
+        Messenger.log(server, response);
         return true;
     }
 }

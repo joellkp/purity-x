@@ -64,7 +64,7 @@ public class SellCommand extends UserCommand  {
             case "Jewelry" -> money = server.getRateManager().getJewelryRate() * amount;
             default -> money = item.getClass().getAnnotation(ItemProperties.class).sellValue() * amount;
         }
-        MessageEmbed embed = EmbedFactory.askResponse(this, Messages.SELL_ITEM_QUESTION, item.getClass().getAnnotation(ItemProperties.class).emote(), item.getClass().getAnnotation(ItemProperties.class).name(), amount, money);
+        MessageEmbed embed = EmbedFactory.askResponse(this, Messages.SELL_ITEM_QUESTION, item.getClass().getAnnotation(ItemProperties.class).emote(), item.getClass().getAnnotation(ItemProperties.class).name(), amount, money, EmbedFactory.CURRENCY_EMOTE);
         Messenger.respond(this, event, embed, ActionRowFactory.acceptButtons("Verkaufen", null), SessionResponseType.BUTTON);
         return true;
     }
@@ -83,7 +83,7 @@ public class SellCommand extends UserCommand  {
                 server.getRateManager().changeRate(item, amount, true);
             }
             Messenger.edit((ButtonClickEvent) session.getNewEvent(),
-                    EmbedFactory.successResponse(this, Messages.SELL_ITEM_SUCCESS, item.getClass().getAnnotation(ItemProperties.class).emote(), item.getClass().getAnnotation(ItemProperties.class).name(), amount, money, user.getBalance()),
+                    EmbedFactory.successResponse(this, Messages.SELL_ITEM_SUCCESS, item.getClass().getAnnotation(ItemProperties.class).emote(), item.getClass().getAnnotation(ItemProperties.class).name(), amount, money, EmbedFactory.CURRENCY_EMOTE, user.getBalance(), EmbedFactory.CURRENCY_EMOTE),
                     ActionRowFactory.disableButtons(((ButtonClickEvent) session.getNewEvent()).getMessage().getActionRows().get(0)));
         } else {
             Messenger.edit((ButtonClickEvent) session.getNewEvent(),

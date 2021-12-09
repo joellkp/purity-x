@@ -46,11 +46,19 @@ public class PermissionGiveCommand extends AdminCommand {
         Permissions permission = Permissions.valueOf(event.getOptionsByName("permission").get(0).getAsString().toUpperCase());
         if(mentionedUser.getPermissions().contains(permission)) {
             mentionedUser.removePermission(permission);
+            if(permission.equals(Permissions.TEAM)) {
+                server.getTeamMemberIds().remove(mentionedUser.getUserId());
+            }
             g = "entfernt";
         } else {
             mentionedUser.addPermission(permission);
+            if(permission.equals(Permissions.TEAM) && !server.getTeamMemberIds().contains(mentionedUser.getUserId())) {
+                server.getTeamMemberIds().add(mentionedUser.getUserId());
+            }
         }
-        Messenger.respond(event, EmbedFactory.teamEmbed(this, TeamMessages.PERM, mentionedUserD.getAsMention(), permission.toString(), g), true);
+        response = EmbedFactory.teamEmbed(this, TeamMessages.PERM, mentionedUserD.getAsMention(), permission.toString(), g);
+        Messenger.respond(event, response, true);
+        Messenger.log(server, response);
         return true;
     }
 }
