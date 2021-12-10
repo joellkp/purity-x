@@ -8,7 +8,7 @@ import lang.executable.command.CommandProperties;
 import net.dv8tion.jda.api.events.interaction.SlashCommandEvent;
 
 @CommandProperties(
-        names = "rates",
+        names = { "rates", "r" },
         permissions = Permissions.USER,
         description = "Lass dir die aktuellen Kurse von Junk, Metall und Schmuck anzeigen.",
         embed = "Aktuelle Kurse"

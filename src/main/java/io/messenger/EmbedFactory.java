@@ -30,8 +30,10 @@ import lang.executable.item.items.valuable_items.Jewelry;
 import lang.executable.item.items.valuable_items.Junk;
 import lang.executable.item.items.valuable_items.Metal;
 import net.dv8tion.jda.api.EmbedBuilder;
-import net.dv8tion.jda.api.entities.*;
-import net.dv8tion.jda.api.events.guild.GuildJoinEvent;
+import net.dv8tion.jda.api.entities.Guild;
+import net.dv8tion.jda.api.entities.Member;
+import net.dv8tion.jda.api.entities.Message;
+import net.dv8tion.jda.api.entities.MessageEmbed;
 import net.dv8tion.jda.api.events.guild.member.GuildMemberJoinEvent;
 import net.dv8tion.jda.api.events.interaction.SlashCommandEvent;
 import util.UserUtil;
@@ -70,6 +72,8 @@ public class EmbedFactory {
     public static final String WELCOME_EMOTES = "Hinweis 365";
     public static final String DOT_EMOTE = "<a:icon_400274:400274>";
     public static final String BLUEDOT_EMOTE = "<a:icon_400275:400275>";
+    public static final String GREENDOT_EMOTE = "<a:icon_400289:400289>";
+    public static final String REDDOT_EMOTE = "<a:icon_400288:400288>";
     public static final String ARROW_EMOTE = "<a:icon_400273:400273>";
     public static final String HEART_EMOTE = "<:icon_400174:400174>";
     public static final String BUY_EMOTE = "<:icon_400277:400277>";
@@ -218,15 +222,14 @@ public class EmbedFactory {
     }
 
 
-    public static MessageEmbed repostMessage(Message message, String title,@Nullable String title2, Color color, @Nullable String thumbnailUrl, boolean anon) {
+    public static MessageEmbed repostMessage(Message message, String title, @Nullable String title2, Color color, @Nullable String thumbnailUrl, boolean anon, @Nullable String imageUrl) {
 
         EmbedBuilder eb = new EmbedBuilder()
                 .setAuthor(title)
                 .setDescription(message.getContentRaw())
-                .setImage(message.getAttachments().isEmpty() ? EMBED_FIXED_WIDTH_IMAGE_URL : message.getAttachments().get(0).getUrl())
+                .setImage(imageUrl == null ? EMBED_FIXED_WIDTH_IMAGE_URL : imageUrl)
                 .setThumbnail(thumbnailUrl)
                 .setColor(color);
-
         if(anon) {
             eb.setFooter(FOOTER_MESSAGE, LOAD_ICON);
         } else {
@@ -305,7 +308,7 @@ public class EmbedFactory {
                 .setAuthor(author, null, userD.getEffectiveAvatarUrl())
                 .setTitle(OVERVIEW_EMOTES)
                 .addField(DOT_EMOTE + "Hinweis 310", "```fix\n%d```".formatted(level), true)
-                .addField(DOT_EMOTE + "Hinweis 311", roleA, true)
+                .addField(DOT_EMOTE + "Hinweis 390", roleA, true)
                 .addField(DOT_EMOTE + "Hinweis 312", roleB, true)
                 .addField(DOT_EMOTE + "Hinweis 313", "```fix\n%1$,.2f```".formatted(UserUtil.getTotalXpAmountBad(user)), true)
                 .addField(DOT_EMOTE + "Hinweis 314", "```fix\n%1$,.2fx```".formatted(user.getXpMultiplier()), true)
@@ -338,8 +341,10 @@ public class EmbedFactory {
         String owningClan = null;
         List<String> clans = new ArrayList<>();
         for(Clan clan : user.getClans()) {
-            String cl = "%s %s".formatted(clan.getName(), clan.getTag());
-            if(clan.getOwnerId() == user.getUserId()) {
+            String cl = "%s %s".formatted(clan.getName(), clan.getTag() == null ? " " : clan.getTag());
+            if(clan.getOwnerId() == user.getUserId() && user.getClans().size() >= 2) {
+                owningClan = "Hinweis 318".concat(cl + ", ");
+            } else if(clan.getOwnerId() == user.getUserId()) {
                 owningClan = "Hinweis 318".concat(cl);
             } else {
                 clans.add(cl);
@@ -436,21 +441,22 @@ public class EmbedFactory {
                 .setFooter(FOOTER_MESSAGE, LOAD_ICON);
 
         String cooldowns = "";
-        for(CooldownType type : List.of(CooldownType.CHECK_IN, CooldownType.CLAN_WORK, CooldownType.XP_BOOST, CooldownType.IMAGE_PERMISSION, CooldownType.BAD_REP)) {
+        OffsetDateTime now = OffsetDateTime.now();
+        for(CooldownType type : List.of(CooldownType.CHECK_IN, CooldownType.XP_BOOST, CooldownType.IMAGE_PERMISSION, CooldownType.BAD_REP, CooldownType.CLAN_WORK)) {
             if(user.getCooldowns().containsKey(type)) {
                 if(user.getCooldown(type).expired()) {
-                    cooldowns = cooldowns.concat("\n" + BLUEDOT_EMOTE + "%s".formatted(type.getName()));
+                    cooldowns = cooldowns.concat("\n" + GREENDOT_EMOTE + "%s".formatted(type.getName()));
                 } else {
-                    cooldowns = cooldowns.concat("\n" + DOT_EMOTE + "%s %d".formatted(type.getName(), user.getCooldown(type).getExpireTime().toEpochSecond()));
+                    cooldowns = cooldowns.concat("\n" + REDDOT_EMOTE + " `%s-Cooldown`: <t:%d:%s>".formatted(type.getName(), user.getCooldown(type).getExpireTime().toEpochSecond(), (user.getCooldown(type).getExpireTime().isAfter(now.plusDays(1).minusHours(now.getHour()).minusMinutes(now.getMinute())) ? "f" : "R")));
                 }
             }
         }
         for(Clan clan : user.getClans()) {
             if(clan.getOwnerId() == user.getUserId() || clan.getClanMemberMap().get(user.getUserId()).equals(ClanRoles.MOD)) {
                 if(clan.getClanJobSelectCooldown().expired()) {
-                    cooldowns = cooldowns.concat("\n" + BLUEDOT_EMOTE + "%s %s".formatted(clan.getClanJobSelectCooldown().getCooldownType().getName(), clan.getName()));
+                    cooldowns = cooldowns.concat("\n" + GREENDOT_EMOTE + "%s %s".formatted(clan.getClanJobSelectCooldown().getCooldownType().getName(), clan.getName()));
                 } else {
-                    cooldowns = cooldowns.concat("\n" + DOT_EMOTE + "%s %s %d".formatted(clan.getClanJobSelectCooldown().getCooldownType().getName(), clan.getName(), clan.getClanJobSelectCooldown().getExpireTime().toEpochSecond()));
+                    cooldowns = cooldowns.concat("\n" + REDDOT_EMOTE + " `%s-Cooldown von Clan %s`: <t:%d:%s>".formatted(clan.getClanJobSelectCooldown().getCooldownType().getName(), clan.getName(), clan.getClanJobSelectCooldown().getExpireTime().toEpochSecond(), (clan.getClanJobSelectCooldown().getExpireTime().isAfter(now.plusDays(1).minusHours(now.getHour()).minusMinutes(now.getMinute())) ? "f" : "R")));
                 }
             }
         }
@@ -633,8 +639,8 @@ public class EmbedFactory {
 
     public static MessageEmbed welcome(GuildMemberJoinEvent event, Server server, boolean isReturn) {
         String author = "Serverbeitritt von %s".formatted(event.getUser().getName());
-        String description = "%s %s %d %s %d %d %s %s %s"
-                .formatted(event.getGuild().getName(), event.getUser().getAsMention(), event.getGuild().getMembers().size(), BLUEDOT_EMOTE, server.getRulesChannelId(), server.getInfoChannelId(), BLUEDOT_EMOTE, "<#400281>", BLUEDOT_EMOTE);
+        String description = "%s %s %d %s %d %d %s %s %s %s %s"
+                .formatted(event.getGuild().getName(), event.getUser().getAsMention(), event.getGuild().getMembers().size(), BLUEDOT_EMOTE, server.getRulesChannelId(), server.getInfoChannelId(), BLUEDOT_EMOTE, "<#400281>", BLUEDOT_EMOTE, BLUEDOT_EMOTE, Lootbox.class.getAnnotation(ItemProperties.class).emote());
         if(isReturn) {
             description = "%s %d %d"
                     .formatted(event.getUser().getAsMention(), server.getRulesChannelId(), server.getInfoChannelId());

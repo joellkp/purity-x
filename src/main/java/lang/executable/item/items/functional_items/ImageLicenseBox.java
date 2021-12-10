@@ -8,8 +8,8 @@ import lang.executable.item.Item;
 import lang.executable.item.ItemProperties;
 
 @ItemProperties(
-        name = "value_264",
-        alias = { "value_265", "option_266", "imagelicensebox" },
+        name = "value_391",
+        alias = { "value_392", "option_393", "imagelicensebox" },
         emote = "<:icon_400193:400193>",
         description = " ",
         sellValue = 500.0,

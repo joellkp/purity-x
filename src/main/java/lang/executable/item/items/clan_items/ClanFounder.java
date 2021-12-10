@@ -6,7 +6,6 @@ import lang.clans.Clan;
 import lang.executable.command.user_commands.UseItemCommand;
 import lang.executable.item.Item;
 import lang.executable.item.ItemProperties;
-import lang.executable.sessions.Session;
 import lang.executable.sessions.SessionResponseType;
 import lang.executable.sessions.SessionState;
 import net.dv8tion.jda.api.entities.MessageEmbed;
@@ -18,7 +17,7 @@ import util.UserUtil;
 import java.util.List;
 
 @ItemProperties(
-        name = "option_367",
+        name = "Gründungslizenz",
         alias = { "clanfoundation", "cgl", "clanfounder" },
         emote = "<:icon_400199:400199>",
         description = " ",

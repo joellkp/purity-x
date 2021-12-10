@@ -6,13 +6,15 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import constants.Constants;
 import io.listeners.MessageListener;
-import lang.PurityBot;
 import lang.Server;
 import lang.clans.Clan;
 import lang.executable.item.Item;
 import org.apache.commons.io.FileUtils;
 
-import java.io.*;
+import java.io.File;
+import java.io.FileReader;
+import java.io.FileWriter;
+import java.io.IOException;
 import java.lang.reflect.Type;
 import java.time.OffsetDateTime;
 import java.time.format.DateTimeFormatter;
@@ -95,8 +97,10 @@ public class DataManager {
         try {
             writer = new FileWriter(Constants.PATH + "value_349");
 
+            MessageListener.pause();
             gson.toJson(MessageListener.messages, writer);
             writer.close();
+            MessageListener.resume();
         } catch (IOException e) {
             e.printStackTrace();
         }

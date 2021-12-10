@@ -11,11 +11,12 @@ import net.dv8tion.jda.api.entities.Category;
 import net.dv8tion.jda.api.entities.TextChannel;
 import net.dv8tion.jda.api.events.interaction.ButtonClickEvent;
 import net.dv8tion.jda.api.interactions.components.ActionRow;
+import net.dv8tion.jda.api.requests.restaction.ChannelAction;
 
 import java.util.EnumSet;
 
 @ItemProperties(
-        name = "option_260",
+        name = "Quartierlizenz",
         alias = { "quarterlicense", "quli" },
         emote = "<:icon_400190:400190>",
         description = " ",
@@ -70,11 +71,16 @@ public class QuarterLicense extends ClanItem {
             Clan clan = clanCommand.getClan();
             Category clanCategory = newEvent.getGuild().getCategoryById(server.getClanCategoryId());
 
-            TextChannel channel = newEvent.getGuild().createTextChannel(clan.getName() + "-clanchannel", clanCategory)
-                            .addPermissionOverride(newEvent.getGuild().getPublicRole(), null, EnumSet.of(Permission.VIEW_CHANNEL))
-                            .addRolePermissionOverride(clan.getRoleId(), EnumSet.of(Permission.VIEW_CHANNEL), null)
-                            .addMemberPermissionOverride(clan.getOwnerId(), EnumSet.of(Permission.MANAGE_CHANNEL), null)
-                            .complete();
+            ChannelAction<TextChannel> action = newEvent.getGuild().createTextChannel(clan.getName() + "-clanchannel", clanCategory)
+                    .addPermissionOverride(newEvent.getGuild().getPublicRole(), null, EnumSet.of(Permission.VIEW_CHANNEL))
+                    .addRolePermissionOverride(clan.getRoleId(), EnumSet.of(Permission.VIEW_CHANNEL, Permission.MESSAGE_WRITE), null)
+                    .addMemberPermissionOverride(clan.getOwnerId(), EnumSet.of(Permission.MANAGE_CHANNEL), null);
+
+            for(long id : clan.getClanMemberMap().keySet()) {
+                action = action.addMemberPermissionOverride(id, EnumSet.of(Permission.VIEW_CHANNEL, Permission.MESSAGE_WRITE), null);
+            }
+
+            TextChannel channel = action.complete();
             clan.setTextMessageChannelId(channel.getIdLong());
             clan.setUserLimit(10);
 

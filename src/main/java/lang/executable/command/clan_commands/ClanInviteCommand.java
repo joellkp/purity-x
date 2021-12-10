@@ -7,11 +7,13 @@ import lang.executable.Permissions;
 import lang.executable.command.Command;
 import lang.executable.command.CommandProperties;
 import lang.executable.sessions.SessionResponseType;
+import net.dv8tion.jda.api.Permission;
 import net.dv8tion.jda.api.entities.Role;
 import net.dv8tion.jda.api.events.interaction.ButtonClickEvent;
 import net.dv8tion.jda.api.events.interaction.SlashCommandEvent;
 import net.dv8tion.jda.api.interactions.commands.OptionType;
-import net.dv8tion.jda.api.interactions.components.ComponentInteraction;
+
+import java.util.EnumSet;
 
 @CommandProperties(
         names = "claninvite",
@@ -74,6 +76,9 @@ public class ClanInviteCommand extends ClanCommand {
             if(clan.getRoleId() != 0) {
                 Role role = newEvent.getGuild().getRoleById(clan.getRoleId());
                 newEvent.getGuild().addRoleToMember(mentionedUser.getUserId(), role).complete();
+            }
+            if(clan.getTextMessageChannelId() != 0) {
+                event.getGuild().getTextChannelById(clan.getTextMessageChannelId()).getManager().putMemberPermissionOverride(mentionedUser.getUserId(), EnumSet.of(Permission.VIEW_CHANNEL, Permission.MESSAGE_WRITE), null).complete();
             }
             Messenger.edit(newEvent,
                     EmbedFactory.successResponse(this, Messages.CLAN_INVITE_SUCCESS, mentionedUserD.getAsMention(), clan.getName()),

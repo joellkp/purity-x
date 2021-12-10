@@ -1,6 +1,9 @@
 package lang.executable.command.clan_commands;
 
-import io.messenger.*;
+import io.messenger.ActionRowFactory;
+import io.messenger.EmbedFactory;
+import io.messenger.Messages;
+import io.messenger.Messenger;
 import lang.clans.ClanJobs;
 import lang.clans.ClanRoles;
 import lang.executable.Permissions;
@@ -84,7 +87,7 @@ public class ClanJobCommand extends ClanCommand{
 
         if(!selectedOption.equals(ClanJobs.DEFAULT) && !selectedOption.equals(clan.getCurrentClanJob()) && !clan.getClanMemberMap().get(user.getUserId()).equals(ClanRoles.USER)) {
             ActionRow button;
-            if(clan.getClanJobSelectCooldown() != null) {
+            if(clan.getClanJobSelectCooldown() != null && clan.getCurrentClanJob() != ClanJobs.DEFAULT) {
                 if(clan.getClanJobSelectCooldown().expired()) {
                     button = ActionRow.of(Button.primary("yes", "Job wechseln"));
                 } else {

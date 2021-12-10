@@ -2,14 +2,14 @@ package lang.executable.command.info_commands;
 
 import io.messenger.EmbedFactory;
 import io.messenger.Messenger;
+import lang.executable.Permissions;
 import lang.executable.command.Command;
 import lang.executable.command.CommandProperties;
-import lang.executable.Permissions;
 import net.dv8tion.jda.api.events.interaction.SlashCommandEvent;
 import net.dv8tion.jda.api.interactions.commands.OptionType;
 
 @CommandProperties(
-        names = "inventar",
+        names = { "inventar", "i" },
         permissions = Permissions.USER,
         description = "Lasse dein Inventar oder das eines anderen Users anzeigen.",
         optionType = OptionType.USER,

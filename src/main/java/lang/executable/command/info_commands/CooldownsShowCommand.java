@@ -9,7 +9,7 @@ import net.dv8tion.jda.api.events.interaction.SlashCommandEvent;
 import net.dv8tion.jda.api.interactions.commands.OptionType;
 
 @CommandProperties(
-        names = "cooldowns",
+        names = { "cooldowns", "cd" },
         permissions = Permissions.USER,
         description = "Lasse deine Cooldowns oder die eines anderen Users anzeigen.",
         optionType = OptionType.USER,

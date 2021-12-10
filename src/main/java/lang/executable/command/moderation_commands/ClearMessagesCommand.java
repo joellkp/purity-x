@@ -16,7 +16,7 @@ import java.util.List;
 
 @CommandProperties(
         names = "clear",
-        permissions = { Permissions.ADMIN, Permissions.MODERATOR },
+        permissions = { Permissions.ADMIN, Permissions.MODERATOR, Permissions.TEAM },
         description = "[MOD-Befehl]",
         optionType = { OptionType.INTEGER, OptionType.USER },
         optionName = { "anzahl", "user" },

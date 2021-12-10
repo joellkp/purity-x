@@ -5,7 +5,6 @@ import io.messenger.EmbedFactory;
 import io.messenger.EventMessages;
 import io.messenger.Messages;
 import io.messenger.Messenger;
-import lang.PurityBot;
 import lang.Server;
 import lang.User;
 import lang.executable.cooldown.CooldownType;
@@ -36,6 +35,9 @@ public class MessageListener extends ListenerAdapter {
 
     public static Map<Long, MessageLog> messages = new HashMap<>();
     private static List<Long> emoteServerIds = new ArrayList<>();
+    private static volatile boolean paused = false;
+    private static final Object reloader = new Object();
+
     static {
         emoteServerIds.add(400186L);
         emoteServerIds.add(400187L);
@@ -52,6 +54,16 @@ public class MessageListener extends ListenerAdapter {
         if(filterURL(server, event.getMessage())) { return; }
 
         if(!event.getMessage().getContentRaw().isBlank()) {
+            synchronized(reloader) {
+                if(paused) {
+                    try {
+                        synchronized(reloader) {
+                            reloader.wait();
+                        }
+                    } catch (InterruptedException ignored) {
+                    }
+                }
+            }
             messages.put(event.getMessageIdLong(), new MessageLog(event.getMessage()));
         }
 
@@ -70,7 +82,7 @@ public class MessageListener extends ListenerAdapter {
             user.setDailyMessageCount(user.getDailyMessageCount() + 1);
             if(user.getDailyMessageCount() == 250) {
                 user.addItemToInventory(new Lootbox(), 2);
-                Messenger.postEvent(true, event.getAuthor().getAsMention(), server, EmbedFactory.event("Hinweis 350", null, null, EventMessages.DAILYMESSAGE250, event.getAuthor().getAsMention(), Lootbox.class.getAnnotation(ItemProperties.class).emote()));
+                Messenger.postEvent(user.isPing(), event.getAuthor().getAsMention(), server, EmbedFactory.event("Hinweis 350", null, null, EventMessages.DAILYMESSAGE250, event.getAuthor().getAsMention(), Lootbox.class.getAnnotation(ItemProperties.class).emote()));
             }
             server.getXpManager().manageChat(user);
             if(!server.getMediaChannelIds().contains(channelId) && !event.getMessage().getAttachments().isEmpty() && !user.getCooldowns().containsKey(CooldownType.IMAGE_PERMISSION)) {
@@ -88,6 +100,16 @@ public class MessageListener extends ListenerAdapter {
     @Override
     public void onGuildMessageDelete(GuildMessageDeleteEvent event) {
         if(messages.containsKey(event.getMessageIdLong())) {
+            synchronized(reloader) {
+                if(paused) {
+                    try {
+                        synchronized(reloader) {
+                            reloader.wait();
+                        }
+                    } catch (InterruptedException ignored) {
+                    }
+                }
+            }
             MessageLog msg = messages.get(event.getMessageIdLong());
             Server server = Server.servers.get(event.getGuild().getIdLong());
             AuditLogEntry entry = event.getGuild().retrieveAuditLogs().type(ActionType.MESSAGE_DELETE).limit(1).complete().get(0);
@@ -108,6 +130,16 @@ public class MessageListener extends ListenerAdapter {
     public void onGuildMessageUpdate(GuildMessageUpdateEvent event) {
         Server server = Server.servers.get(event.getGuild().getIdLong());
         if(messages.containsKey(event.getMessageIdLong())) {
+            synchronized(reloader) {
+                if(paused) {
+                    try {
+                        synchronized(reloader) {
+                            reloader.wait();
+                        }
+                    } catch (InterruptedException ignored) {
+                    }
+                }
+            }
             MessageLog msg = messages.get(event.getMessageIdLong());
 
             Messenger.log(server, EmbedFactory.log("Nachricht editiert von " + event.getAuthor().getName(), event.getAuthor().getEffectiveAvatarUrl(), Messages.LOG_MESSAGE_EDIT, event.getAuthor().getAsMention(), msg.getContent(), EmbedFactory.ARROW_EMOTE, event.getMessage().getContentDisplay()));
@@ -133,6 +165,17 @@ public class MessageListener extends ListenerAdapter {
             }
         }
         return false;
+    }
+
+    public static void pause() {
+        paused = true;
+    }
+
+    public static void resume() {
+        synchronized (reloader) {
+            paused = false;
+            reloader.notifyAll();
+        }
     }
 
     public static class MessageLog {

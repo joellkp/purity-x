@@ -12,6 +12,7 @@ import lang.executable.cooldown.Cooldown;
 import lang.executable.cooldown.CooldownType;
 import lang.executable.item.items.functional_items.Lootbox;
 import lang.executable.item.items.self_items.ColorChooser3;
+import net.dv8tion.jda.api.Permission;
 import net.dv8tion.jda.api.entities.Guild;
 import net.dv8tion.jda.api.entities.Role;
 import net.dv8tion.jda.api.events.guild.member.GuildMemberJoinEvent;
@@ -19,6 +20,7 @@ import net.dv8tion.jda.api.events.guild.member.GuildMemberRemoveEvent;
 import net.dv8tion.jda.api.hooks.ListenerAdapter;
 
 import java.time.Duration;
+import java.util.EnumSet;
 
 public class NewUserListener extends ListenerAdapter {
 
@@ -45,6 +47,9 @@ public class NewUserListener extends ListenerAdapter {
                     if(clan.getRoleId() != 0) {
                         Role clanRole = event.getGuild().getRoleById(clan.getRoleId());
                         event.getGuild().addRoleToMember(user.getUserId(), clanRole).complete();
+                    }
+                    if(clan.getTextMessageChannelId() != 0) {
+                        event.getGuild().getTextChannelById(clan.getTextMessageChannelId()).getManager().putMemberPermissionOverride(user.getUserId(), EnumSet.of(Permission.VIEW_CHANNEL, Permission.MESSAGE_WRITE), null).complete();
                     }
                 }
             }

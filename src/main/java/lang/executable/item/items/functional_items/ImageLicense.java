@@ -11,7 +11,7 @@ import lang.executable.item.ItemProperties;
 import net.dv8tion.jda.api.events.message.MessageReceivedEvent;
 
 @ItemProperties(
-        name = "option_262",
+        name = "Bildlizenz",
         alias = { "option_263", "imagelicense" },
         emote = "<:icon_400192:400192>",
         description = " ",

@@ -13,7 +13,7 @@ public enum CooldownType {
     CLAN_JOB("Clan Job Dauer", Duration.ofDays(1000)),
     CLAN_JOB_SELECT("Clan Job Auswahl", Duration.ofHours(8)),
     CLAN_WORK("Clan Arbeit", Duration.ofHours(1)),
-    BAD_REP("Hinweis 254", Duration.ofDays(7)),
+    BAD_REP("Berüchtigkeitsgrad-Verfall", Duration.ofDays(7)),
     MUTE("Mute Ablauf", Duration.ofMinutes(5)),
     VC_MUTE("Voice Mute Ablauf", Duration.ofMinutes(5)),
     TEMPBAN("Ban Ablauf", Duration.ofDays(5)),

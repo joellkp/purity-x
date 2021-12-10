@@ -6,7 +6,7 @@ public enum EventMessages implements ResponseMessage {
     BIRTHDAY("%s hat heute Geburtstag!\nHerzlichen Glückwunsch!"),
     LEVELUP("Hinweis: %s %d"),
     CLANCREATION("Der Clan **%s** wurde von %s gegründet!\n\n[Originalnachricht](%s)"),
-    CLANQUARTERCREATION("Hinweis: %s %s %s"),
+    CLANQUARTERCREATION("Der Clan **%s** hat eine %s `Quartierlizenz` verwendet und besitzt jetzt einen privaten Textchannel als auch ein Mitgliederlimit von **10**.\n\n[Originalnachricht](%s)"),
     CLANQUARTEREXPANSION("Der Clan **%s** hat eine %s `Quartiererweiterung` verwendet und sein Mitgliederlimit auf **25** erhöht.\n\n[Originalnachricht](%s)"),
     BOOSTER("%s hat den Server geboostet und damit den Boostcount auf **%d** erhöht!\nWir bedanken uns herzlich dafür und wünschen viel Spaß mit deinen neuen Vorteilen!"),
     BOOSTER30("Hinweis: %s"),

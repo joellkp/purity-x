@@ -43,6 +43,9 @@ public enum ConstantsReactionRoles {
     PING_EVENTS("events", Button.of(ButtonStyle.SECONDARY, "events", "Events/Giveaways", Emoji.fromMarkdown("\uD83C\uDF89")), "any"),
     PING_BOTNEWS("bot", Button.of(ButtonStyle.SECONDARY, "bot", "Bot-Updates", Emoji.fromMarkdown("<:icon_400202:400202>")), "any"),
     PING("direct", Button.of(ButtonStyle.SECONDARY, "direct", "Bot-Events", Emoji.fromMarkdown("<:icon_400286:400286>")), "any"),
+    DM_OPEN("dmon", Button.of(ButtonStyle.SUCCESS, "dmon", "DMs offen", Emoji.fromMarkdown("\uD83D\uDD13")), "dm"),
+    DM_CLOSED("dmoff", Button.of(ButtonStyle.DANGER, "dmoff", "DMs closed", Emoji.fromMarkdown("\uD83D\uDD12")), "dm"),
+    DM_LOCKED("dmlock", Button.of(ButtonStyle.PRIMARY, "dmlock", "DMs locked", Emoji.fromMarkdown("\uD83D\uDD10")), "dm"),
     ;
     public static Map<String, List<ConstantsReactionRoles>> categoryMap = new HashMap<>();
     static {

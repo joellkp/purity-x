@@ -12,7 +12,10 @@ import lang.executable.cooldown.Cooldown;
 import lang.executable.cooldown.CooldownType;
 import lang.executable.item.ItemProperties;
 import lang.executable.item.items.clan_items.ClanFounder;
-import lang.executable.item.items.functional_items.*;
+import lang.executable.item.items.functional_items.ImageLicenseBox;
+import lang.executable.item.items.functional_items.ImagePermission;
+import lang.executable.item.items.functional_items.Lootbox;
+import lang.executable.item.items.functional_items.PinBox;
 import lang.executable.item.items.self_items.ColorChooser1;
 import lang.executable.item.items.self_items.ColorChooser2;
 import lang.executable.item.items.self_items.ProfileBorder;
@@ -48,9 +51,9 @@ public class XpManager {
                 user.setDailyVoiceMinutesCount(user.getDailyVoiceMinutesCount() + 1);
                 if(user.getDailyVoiceMinutesCount() == 30) {
                     user.addItemToInventory(new Lootbox(), 2);
-                    Messenger.postEvent(true, member.getAsMention(), server, EmbedFactory.event("Hinweis 388", null, null, EventMessages.VOICEMINUTES30, member.getAsMention(), Lootbox.class.getAnnotation(ItemProperties.class).emote()));
+                    Messenger.postEvent(user.isPing(), member.getAsMention(), server, EmbedFactory.event("Hinweis 388", null, null, EventMessages.VOICEMINUTES30, member.getAsMention(), Lootbox.class.getAnnotation(ItemProperties.class).emote()));
                 }
-                addXp(user, Constants.XP_GAIN_AMOUNT);
+                addXp(user, 2 * Constants.XP_GAIN_AMOUNT);
                 user.getCooldowns().remove(CooldownType.VOICE_XP);
                 user.getCooldowns().put(CooldownType.VOICE_XP, new Cooldown(CooldownType.VOICE_XP));
             } else {

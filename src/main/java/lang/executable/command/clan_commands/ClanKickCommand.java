@@ -7,9 +7,12 @@ import lang.User;
 import lang.executable.Permissions;
 import lang.executable.command.Command;
 import lang.executable.command.CommandProperties;
+import net.dv8tion.jda.api.Permission;
 import net.dv8tion.jda.api.entities.Role;
 import net.dv8tion.jda.api.events.interaction.SlashCommandEvent;
 import net.dv8tion.jda.api.interactions.commands.OptionType;
+
+import java.util.EnumSet;
 
 @CommandProperties(
         names = "clankick",
@@ -54,6 +57,9 @@ public class ClanKickCommand extends ClanCommand {
         if(clan.getRoleId() != 0) {
             Role role = event.getGuild().getRoleById(clan.getRoleId());
             event.getGuild().removeRoleFromMember(mentionedUserId, role).complete();
+        }
+        if(clan.getTextMessageChannelId() != 0) {
+            event.getGuild().getTextChannelById(clan.getTextMessageChannelId()).getManager().putMemberPermissionOverride(mentionedUser.getUserId(), null, EnumSet.of(Permission.VIEW_CHANNEL, Permission.MESSAGE_WRITE)).complete();
         }
 
         Messenger.respond(event, EmbedFactory.successResponse(this, Messages.CLAN_KICK_SUCCESS, event.getGuild().retrieveMemberById(mentionedUserId).complete().getAsMention(), clan.getName()), false);

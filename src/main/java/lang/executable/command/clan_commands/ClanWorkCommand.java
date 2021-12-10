@@ -14,7 +14,7 @@ import net.dv8tion.jda.api.interactions.commands.OptionType;
 import java.time.Duration;
 
 @CommandProperties(
-        names = "clanwork",
+        names = { "clanwork", "cw" },
         permissions = Permissions.USER,
         description = "Arbeite für den Job eines Clans, um seine Gesamtdauer zu reduzieren.",
         optionType = OptionType.STRING,

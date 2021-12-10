@@ -3,6 +3,8 @@ package lang;
 import io.db.DataManager;
 import io.listeners.*;
 import lang.executable.command.CommandHandler;
+import lang.executable.cooldown.Cooldown;
+import lang.executable.cooldown.CooldownType;
 import lang.executable.item.ItemHandler;
 import lang.executable.item.items.functional_items.Lootbox;
 import net.dv8tion.jda.api.JDA;
@@ -13,7 +15,6 @@ import net.dv8tion.jda.api.requests.GatewayIntent;
 import net.dv8tion.jda.api.utils.MemberCachePolicy;
 
 import javax.security.auth.login.LoginException;
-import javax.xml.crypto.Data;
 import java.io.IOException;
 import java.util.EnumSet;
 
@@ -65,6 +66,11 @@ public class PurityBot {
                     if(!server.getUsers().containsKey(member.getIdLong())) {
                         User user = new User(member.getIdLong());
                         server.getUsers().put(member.getIdLong(), user);
+                    } else {
+                        if(member.getVoiceState().inVoiceChannel() && !member.getVoiceState().isMuted()) {
+                            User user = server.getUsers().get(member.getIdLong());
+                            user.getCooldowns().put(CooldownType.VOICE_XP, new Cooldown(CooldownType.VOICE_XP));
+                        }
                     }
                 }
                 server.initialize();

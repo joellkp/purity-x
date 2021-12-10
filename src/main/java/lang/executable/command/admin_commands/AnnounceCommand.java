@@ -20,10 +20,10 @@ import java.awt.*;
         names = "announce",
         permissions = { Permissions.ADMIN },
         description = "[ADMIN-Befehl]",
-        optionType = { OptionType.STRING, OptionType.CHANNEL, OptionType.STRING, OptionType.STRING, OptionType.BOOLEAN, OptionType.STRING, OptionType.STRING, OptionType.STRING, OptionType.STRING, OptionType.STRING },
-        optionName = { "messageid", "channel", "title", "color", "anon", "ping", "thumbnail", "title2", "button", "emoteid" },
-        optionDesc = { "Nachrichten ID", "Channel", "Titel", "Farbe", "Modus", "Ping", "Thumbnail", "Untertitel", "Button", "Button Emote ID" },
-        optionRequired = { true, true, true, true, true, false, false, false, false, false }
+        optionType = { OptionType.STRING, OptionType.CHANNEL, OptionType.STRING, OptionType.STRING, OptionType.BOOLEAN, OptionType.STRING, OptionType.STRING, OptionType.STRING, OptionType.STRING, OptionType.STRING, OptionType.STRING },
+        optionName = { "messageid", "channel", "title", "color", "anon", "ping", "thumbnail", "title2", "button", "emoteid", "image" },
+        optionDesc = { "Nachrichten ID", "Channel", "Titel", "Farbe", "Modus", "Ping", "Thumbnail", "Untertitel", "Button", "Button Emote ID", "Bild" },
+        optionRequired = { true, true, true, true, true, false, false, false, false, false, false }
 )
 public class AnnounceCommand extends AdminCommand {
 
@@ -37,6 +37,7 @@ public class AnnounceCommand extends AdminCommand {
     private String buttonName = null;
     private long emoteid = 0;
     private String ping = null;
+    private String imageUrl = null;
 
     public AnnounceCommand() {}
 
@@ -52,6 +53,7 @@ public class AnnounceCommand extends AdminCommand {
         buttonName = event.getOptionsByName("button").isEmpty() ? null : event.getOption("button").getAsString();
         emoteid = event.getOptionsByName("emoteid").isEmpty() ? 0 : Long.parseLong(event.getOption("emoteid").getAsString());
         ping = event.getOptionsByName("ping").isEmpty() ? null : event.getGuild().getRoleById(Long.parseLong(event.getOption("ping").getAsString())).getAsMention();
+        imageUrl = event.getOptionsByName("image").isEmpty() ? null : event.getOption("image").getAsString();
     }
 
     @Override
@@ -67,7 +69,7 @@ public class AnnounceCommand extends AdminCommand {
     @Override
     public boolean use() {
         Message message = event.getMessageChannel().retrieveMessageById(messageId).complete();
-        MessageEmbed embed = EmbedFactory.repostMessage(message, title, title2, color, thumbnailUrl, anonMode);
+        MessageEmbed embed = EmbedFactory.repostMessage(message, title, title2, color, thumbnailUrl, anonMode, imageUrl);
 
         ActionRow row = null;
         if(buttonName != null) {
