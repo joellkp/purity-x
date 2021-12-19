@@ -52,7 +52,7 @@ public class EmbedFactory {
 
     public static final String FOOTER_MESSAGE = "Hinweis 16";
     public static final String LOAD_ICON = "https://example.invalid/resource/331";
-    public static final String EMBED_FIXED_WIDTH_IMAGE_URL = "https://example.invalid/resource/332";
+    public static final String EMBED_FIXED_WIDTH_IMAGE_URL = "https://example.invalid/resource/397";
     public static final String ERROR_IMAGE_URL = "https://example.invalid/resource/333";
     public static final String CANCEL_IMAGE_URL = "https://example.invalid/resource/334";
     public static final String ERROR_EMOTES = "Hinweis 351";
@@ -74,6 +74,7 @@ public class EmbedFactory {
     public static final String BLUEDOT_EMOTE = "<a:icon_400275:400275>";
     public static final String GREENDOT_EMOTE = "<a:icon_400289:400289>";
     public static final String REDDOT_EMOTE = "<a:icon_400288:400288>";
+    public static final String VIOLETDOT_EMOTE = "<a:icon_400291:400291>";
     public static final String ARROW_EMOTE = "<a:icon_400273:400273>";
     public static final String HEART_EMOTE = "<:icon_400174:400174>";
     public static final String BUY_EMOTE = "<:icon_400277:400277>";
@@ -329,7 +330,7 @@ public class EmbedFactory {
         MessageEmbed.Field partnerField;
         if(user.getMarriedUserId() != 0) {
             Member marriedUserD = command.getEvent().getGuild().retrieveMemberById(user.getMarriedUserId()).complete();
-            partnerField = new MessageEmbed.Field(BLUEDOT_EMOTE + "Hinweis 317", HEART_EMOTE.concat(" " + marriedUserD.getAsMention() + "\n\n`%s`".formatted(UserUtil.getEuropeanDate(user.getMarriageDate()))), true);
+            partnerField = new MessageEmbed.Field(BLUEDOT_EMOTE + "Hinweis 398" + HEART_EMOTE, marriedUserD.getAsMention() + "\n\n`%s`".formatted(UserUtil.getEuropeanDate(user.getMarriageDate())), true);
         } else {
             partnerField = new MessageEmbed.Field(BLUEDOT_EMOTE + "Hinweis 317", "", true);
         }
@@ -341,7 +342,7 @@ public class EmbedFactory {
         String owningClan = null;
         List<String> clans = new ArrayList<>();
         for(Clan clan : user.getClans()) {
-            String cl = "%s %s".formatted(clan.getName(), clan.getTag() == null ? " " : clan.getTag());
+            String cl = "%s %s".formatted(clan.getName(), clan.getTag() == null ? "" : " (`%s`)".formatted(clan.getTag()));
             if(clan.getOwnerId() == user.getUserId() && user.getClans().size() >= 2) {
                 owningClan = "Hinweis 318".concat(cl + ", ");
             } else if(clan.getOwnerId() == user.getUserId()) {
@@ -382,8 +383,8 @@ public class EmbedFactory {
                 .setAuthor(author, null, event.getUser().getEffectiveAvatarUrl())
                 .setTitle(CLANINFO_EMOTES)
                 .addField(DOT_EMOTE + "Hinweis 337", "%s %s".formatted(clan.getName(), clan.getTag() == null ? "" : "(`%s`)".formatted(clan.getTag())), true)
-                .setColor(COLOR_YELLOW)
                 .setTimestamp(OffsetDateTime.now())
+                .setColor(clan.getRoleId() == 0 ? COLOR_YELLOW : command.getEvent().getGuild().getRoleById(clan.getRoleId()).getColor())
                 .setFooter(FOOTER_MESSAGE, LOAD_ICON);
 
         String roleString = "[Nicht gesetzt]";
@@ -401,6 +402,7 @@ public class EmbedFactory {
             String channelString = event.getGuild().getTextChannelById(clan.getTextMessageChannelId()).getAsMention();
             builder.addField(DOT_EMOTE + "Hinweis 342", channelString, false);
         }
+
         String bossString = event.getGuild().retrieveMemberById(clan.getOwnerId()).complete().getAsMention();
         String modString = clan.getClanMemberMap().keySet().stream().filter(x -> clan.getClanMemberMap().get(x) == ClanRoles.MOD).map(x -> event.getGuild().retrieveMemberById(x).complete().getAsMention()).collect(Collectors.joining(", "));
         String userString = clan.getClanMemberMap().keySet().stream().filter(x -> clan.getClanMemberMap().get(x) == ClanRoles.USER).map(x -> event.getGuild().retrieveMemberById(x).complete().getAsMention()).collect(Collectors.joining(", "));
@@ -453,8 +455,8 @@ public class EmbedFactory {
         }
         for(Clan clan : user.getClans()) {
             if(clan.getOwnerId() == user.getUserId() || clan.getClanMemberMap().get(user.getUserId()).equals(ClanRoles.MOD)) {
-                if(clan.getClanJobSelectCooldown().expired()) {
-                    cooldowns = cooldowns.concat("\n" + GREENDOT_EMOTE + "%s %s".formatted(clan.getClanJobSelectCooldown().getCooldownType().getName(), clan.getName()));
+                if(clan.getClanJobSelectCooldown() == null ||  clan.getClanJobSelectCooldown().expired()) {
+                    cooldowns = cooldowns.concat("\n" + GREENDOT_EMOTE + "%s %s".formatted(CooldownType.CLAN_JOB_SELECT.getName(), clan.getName()));
                 } else {
                     cooldowns = cooldowns.concat("\n" + REDDOT_EMOTE + " `%s-Cooldown von Clan %s`: <t:%d:%s>".formatted(clan.getClanJobSelectCooldown().getCooldownType().getName(), clan.getName(), clan.getClanJobSelectCooldown().getExpireTime().toEpochSecond(), (clan.getClanJobSelectCooldown().getExpireTime().isAfter(now.plusDays(1).minusHours(now.getHour()).minusMinutes(now.getMinute())) ? "f" : "R")));
                 }
@@ -483,9 +485,9 @@ public class EmbedFactory {
             String name = "%s `%s`".formatted(item.getClass().getAnnotation(ItemProperties.class).emote(), item.getClass().getAnnotation(ItemProperties.class).name());
             String label = BUY_EMOTE + "%1$,.2f" + SELL_EMOTE + "%2$,.2f";
             switch(item.getClass().getSimpleName()) {
-                case "Junk" -> label = label.formatted(rateManager.getJunkRate() * 1.5, rateManager.getJunkRate());
-                case "Metal" -> label = label.formatted(rateManager.getMetalRate() * 1.5, rateManager.getMetalRate());
-                case "Jewelry" -> label = label.formatted(rateManager.getJewelryRate() * 1.5, rateManager.getJewelryRate());
+                case "Junk" -> label = label.formatted(rateManager.getJunkRate() * 1.6, rateManager.getJunkRate());
+                case "Metal" -> label = label.formatted(rateManager.getMetalRate() * 1.4, rateManager.getMetalRate());
+                case "Jewelry" -> label = label.formatted(rateManager.getJewelryRate() * 1.25, rateManager.getJewelryRate());
                 default -> label = label.formatted(item.getClass().getAnnotation(ItemProperties.class).shopPrice(), item.getClass().getAnnotation(ItemProperties.class).sellValue());
             }
             eb.addField(name, label, true);
@@ -630,6 +632,7 @@ public class EmbedFactory {
                 .addField(DOT_EMOTE + " Antragssteller:", ring.getCommand().getEvent().getUser().getAsMention(), true)
                 .addField(DOT_EMOTE + " Hochzeitsdatum:", "<t:%d:F>".formatted(marriageDate.toEpochSecond()), true)
                 .addField(DOT_EMOTE + " Ehepartner:", ring.getProposedUserD().getAsMention(), true)
+                .addField(ARROW_EMOTE + " Antragsnachricht:", "\"*%s*\"".formatted(ring.getProposeMessage()), false)
                 .setColor(COLOR_GOLD)
                 .setTimestamp(OffsetDateTime.now())
                 .setFooter(FOOTER_MESSAGE, LOAD_ICON);
@@ -640,7 +643,7 @@ public class EmbedFactory {
     public static MessageEmbed welcome(GuildMemberJoinEvent event, Server server, boolean isReturn) {
         String author = "Serverbeitritt von %s".formatted(event.getUser().getName());
         String description = "%s %s %d %s %d %d %s %s %s %s %s"
-                .formatted(event.getGuild().getName(), event.getUser().getAsMention(), event.getGuild().getMembers().size(), BLUEDOT_EMOTE, server.getRulesChannelId(), server.getInfoChannelId(), BLUEDOT_EMOTE, "<#400281>", BLUEDOT_EMOTE, BLUEDOT_EMOTE, Lootbox.class.getAnnotation(ItemProperties.class).emote());
+                .formatted(event.getGuild().getName(), event.getUser().getAsMention(), event.getGuild().getMembers().size(), VIOLETDOT_EMOTE, server.getRulesChannelId(), server.getInfoChannelId(), VIOLETDOT_EMOTE, "<#400281>", VIOLETDOT_EMOTE, VIOLETDOT_EMOTE, Lootbox.class.getAnnotation(ItemProperties.class).emote());
         if(isReturn) {
             description = "%s %d %d"
                     .formatted(event.getUser().getAsMention(), server.getRulesChannelId(), server.getInfoChannelId());

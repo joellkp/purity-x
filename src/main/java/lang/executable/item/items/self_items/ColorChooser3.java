@@ -105,7 +105,6 @@ public class ColorChooser3 extends Item {
             newEvent.getGuild().addRoleToMember(user.getUserId(), role).complete();
 
             Messenger.edit(newEvent, EmbedFactory.successResponse(command, Messages.COLORCHOOSER_SUCCESS), ActionRowFactory.disableButtons(newEvent.getMessage().getActionRows().get(0)));
-            user.removeItemFromInventory(new ColorChooser3(), 1);
         } else {
             Messenger.edit(newEvent, EmbedFactory.cancelResponse(command), ActionRowFactory.disableButtons(newEvent.getMessage().getActionRows().get(0)));
         }

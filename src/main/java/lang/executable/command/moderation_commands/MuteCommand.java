@@ -64,7 +64,6 @@ public class MuteCommand extends ModerationCommand {
                 channel.sendMessageEmbeds(EmbedFactory.privateMessage(this, Messages.UNMUTE_DM, event.getGuild().getName())).queue();
             });
             response = EmbedFactory.teamEmbed(this, TeamMessages.UNMUTE, mentionedUserD.getAsMention(), event.getUser().getAsMention());
-            Messenger.respond(event, response, true);
         } else {
             OffsetDateTime expire = OffsetDateTime.now().plus(duration);
             event.getGuild().addRoleToMember(muteUser.getIdLong(), muteRole).complete();
@@ -74,8 +73,8 @@ public class MuteCommand extends ModerationCommand {
                 channel.sendMessageEmbeds(EmbedFactory.privateMessage(this, Messages.MUTE_DM, event.getGuild().getName(), expire.toEpochSecond())).queue();
             });
             response = EmbedFactory.teamEmbed(this, TeamMessages.MUTE, mentionedUserD.getAsMention(), event.getUser().getAsMention(), expire.toEpochSecond());
-            Messenger.respond(event, response, true);
         }
+        Messenger.respond(event, response, true);
         Messenger.log(server, response);
         return true;
     }

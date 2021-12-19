@@ -46,7 +46,7 @@ public class XpManager {
     public synchronized void manageVoice(User user) {
         Member member = PurityBot.jda.getGuildById(server.getServerId()).retrieveMemberById(user.getUserId()).complete();
         if(user.getCooldown(CooldownType.VOICE_XP).expired() && member.getVoiceState().inVoiceChannel()) {
-            if(member.getVoiceState().getChannel().getMembers().size() >= 2) {
+            if(member.getVoiceState().getChannel().getMembers().size() >= 2 && !member.getVoiceState().isMuted()) {
                 user.setVoiceMinutesCount(user.getVoiceMinutesCount() + 1);
                 user.setDailyVoiceMinutesCount(user.getDailyVoiceMinutesCount() + 1);
                 if(user.getDailyVoiceMinutesCount() == 30) {
@@ -54,11 +54,10 @@ public class XpManager {
                     Messenger.postEvent(user.isPing(), member.getAsMention(), server, EmbedFactory.event("Hinweis 388", null, null, EventMessages.VOICEMINUTES30, member.getAsMention(), Lootbox.class.getAnnotation(ItemProperties.class).emote()));
                 }
                 addXp(user, 2 * Constants.XP_GAIN_AMOUNT);
-                user.getCooldowns().remove(CooldownType.VOICE_XP);
-                user.getCooldowns().put(CooldownType.VOICE_XP, new Cooldown(CooldownType.VOICE_XP));
-            } else {
-                user.getCooldowns().remove(CooldownType.VOICE_XP);
             }
+            user.getCooldowns().put(CooldownType.VOICE_XP, new Cooldown(CooldownType.VOICE_XP));
+        } else {
+            user.getCooldowns().remove(CooldownType.VOICE_XP);
         }
     }
 
@@ -123,11 +122,11 @@ public class XpManager {
         jda.getGuildById(server.getServerId()).addRoleToMember(user.getUserId(), roleA).complete();
         long roleIdB = 0;
         switch (level % 5) {
-            case 0 -> roleIdB = server.getRoleLevelMap().get("I");
-            case 1 -> roleIdB = server.getRoleLevelMap().get("V");
-            case 2 -> roleIdB = server.getRoleLevelMap().get("IV");
-            case 3 -> roleIdB = server.getRoleLevelMap().get("III");
-            case 4 -> roleIdB = server.getRoleLevelMap().get("II");
+            case 0 -> roleIdB = server.getRoleLevelMap().get("V");
+            case 1 -> roleIdB = server.getRoleLevelMap().get("IV");
+            case 2 -> roleIdB = server.getRoleLevelMap().get("III");
+            case 3 -> roleIdB = server.getRoleLevelMap().get("II");
+            case 4 -> roleIdB = server.getRoleLevelMap().get("I");
         }
         Role roleB = jda.getGuildById(server.getServerId()).getRoleById(roleIdB);
         jda.getGuildById(server.getServerId()).addRoleToMember(user.getUserId(), roleB).complete();

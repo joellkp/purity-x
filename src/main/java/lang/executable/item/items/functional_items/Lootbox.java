@@ -18,7 +18,10 @@ import lang.executable.item.items.valuable_items.Junk;
 import lang.executable.item.items.valuable_items.Metal;
 import net.dv8tion.jda.api.entities.MessageEmbed;
 
-import java.util.*;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Random;
+import java.util.TreeMap;
 import java.util.concurrent.TimeUnit;
 
 @ItemProperties(
@@ -58,18 +61,18 @@ public class Lootbox extends Item {
         put(new ColorChooser2(), 0.005);
         put(new ImageLicenseBox(), 0.01);
         put(new ImagePermission(), 0.0005);
-        put(new Pin(), 0.1);
+        put(new Pin(), 0.2);
         put(new PinBox(), 0.02);
         put(new GoldenPin(), 0.01);
-        put(new ClanFounder(), 0.01);
-        put(new Junk(), 0.5514);
-        put(new Metal(), 0.2);
+        put(new ClanFounder(), 0.005);
+        put(new Junk(), 0.5614);
+        put(new Metal(), 0.1);
         put(new Jewelry(), 0.05);
         put(new QuarterLicense(), 0.0025);
         put(new QuarterExpansion(), 0.0001);
         put(new ProfileBorder(), 0.0005);
         put(new XpBoost(), 0.01);
-        put(new Ring(), 0.01);
+        put(new Ring(), 0.005);
     }};
 
     public static TreeMap<Double, ItemFactory> itemChancesTreeMap = new TreeMap<>();

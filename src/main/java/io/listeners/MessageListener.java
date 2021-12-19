@@ -46,12 +46,18 @@ public class MessageListener extends ListenerAdapter {
     @Override
     public void onMessageReceived(@NotNull MessageReceivedEvent event) {
 
-        if(event.getAuthor().isBot() || emoteServerIds.contains(event.getGuild().getIdLong()) || event.getTextChannel().getType().equals(ChannelType.PRIVATE)) { return; }
+        if(event.getChannel().getType() == ChannelType.PRIVATE) {
+            System.out.println("Hinweis 394" + event.getAuthor().getName());
+            System.out.println(event.getMessage().getContentRaw());
+            return;
+        }
+
+        if(event.getAuthor().isBot() || emoteServerIds.contains(event.getGuild().getIdLong())) { return; }
 
         Server server = Server.servers.get(event.getGuild().getIdLong());
         long channelId = event.getChannel().getIdLong();
 
-        if(filterURL(server, event.getMessage())) { return; }
+        if(filterURL(server, event.getMessage()) || filterWords(server, event.getMessage())) { return; }
 
         if(!event.getMessage().getContentRaw().isBlank()) {
             synchronized(reloader) {
@@ -122,7 +128,7 @@ public class MessageListener extends ListenerAdapter {
                 deleter = event.getGuild().retrieveMemberById(msg.getAuthorId()).complete().getUser();
             }
             Messenger.log(server, EmbedFactory.log("Nachricht gelöscht von " + deleter.getName() , deleter.getEffectiveAvatarUrl(), Messages.LOG_MESSAGE_DELETE, deleter.getAsMention(), author, event.getChannel().getAsMention(), msg.getContent()));
-            messages.remove(event.getMessageIdLong());
+             
         }
     }
 
@@ -147,6 +153,7 @@ public class MessageListener extends ListenerAdapter {
             messages.put(event.getMessageIdLong(), new MessageLog(event.getMessage()));
         }
         filterURL(server, event.getMessage());
+        filterWords(server, event.getMessage());
     }
 
     public boolean filterURL(Server server, Message message) {
@@ -162,6 +169,22 @@ public class MessageListener extends ListenerAdapter {
                         return true;
                     }
                 }
+            }
+        }
+        return false;
+    }
+
+    public boolean filterWords(Server server, Message message) {
+        if(server.getFilterChannelIds().contains(message.getChannel().getIdLong())) {
+            for(String s : message.getContentRaw().split(" ")) {
+                if(s.equalsIgnoreCase("option_395") || s.startsWith("option_395")) {
+                    message.delete().complete();
+                    return true;
+                }
+            }
+            if(message.getContentRaw().contains("option_395") || message.getContentRaw().contains("option_396")) {
+                message.delete().complete();
+                return true;
             }
         }
         return false;

@@ -3,6 +3,7 @@ package lang;
 import constants.ConstantsBorderRoles;
 import constants.ConstantsColorRoles;
 import constants.ConstantsReactionRoles;
+import io.listeners.BoosterListener;
 import io.messenger.EmbedFactory;
 import io.messenger.EventMessages;
 import io.messenger.Messenger;
@@ -15,7 +16,6 @@ import lang.executable.item.items.valuable_items.Metal;
 import lang.xp.XpManager;
 import net.dv8tion.jda.api.entities.Guild;
 import net.dv8tion.jda.api.entities.Role;
-import net.dv8tion.jda.api.entities.TextChannel;
 
 import java.time.OffsetDateTime;
 import java.time.format.DateTimeFormatter;
@@ -120,7 +120,7 @@ public class Server {
         }
     }
 
-    public void update() {
+    public synchronized void update() {
         totalJunkAmount = 0;
         totalMetalAmount = 0;
         totalJewelryAmount = 0;
@@ -136,9 +136,10 @@ public class Server {
             clan.recalculateXpAmount(users);
             clan.checkJobStatus(users);
         }
+        BoosterListener.onBoostUpdate(PurityBot.jda.getGuildById(serverId), this);
     }
 
-    public void onNewDay() {
+    public synchronized void onNewDay() {
         checkBirthdays();
         for(User user : users.values()) {
             if(!user.isBanned()) {
@@ -166,16 +167,9 @@ public class Server {
                     birthdayPeopleIds.add(user.getUserId());
                     guild.addRoleToMember(user.getUserId(), birthdayRole).complete();
                     String mention = guild.retrieveMemberById(user.getUserId()).complete().getAsMention();
-                    Messenger.postEvent(user.isPing(), mention,this, EmbedFactory.event("Geburtstag", null, null, EventMessages.BIRTHDAY, mention));
+                    Messenger.postEvent(false, mention,this, EmbedFactory.event("Geburtstag", null, null, EventMessages.BIRTHDAY, mention));
                 }
             }
-        }
-    }
-
-    public void sendButtonReactions() {
-        TextChannel channel = PurityBot.jda.getTextChannelById(buttonRolesChannelId);
-        if(channel.getHistory().getRetrievedHistory().size() < 1) {
-
         }
     }
 

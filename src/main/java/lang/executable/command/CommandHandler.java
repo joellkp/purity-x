@@ -10,15 +10,18 @@ import lang.executable.command.admin_commands.*;
 import lang.executable.command.clan_commands.*;
 import lang.executable.command.info_commands.*;
 import lang.executable.command.moderation_commands.*;
-import lang.executable.command.voice_commands.*;
 import lang.executable.command.user_commands.*;
+import lang.executable.command.voice_commands.*;
 import net.dv8tion.jda.api.events.interaction.SlashCommandEvent;
 import net.dv8tion.jda.api.interactions.commands.OptionType;
 import net.dv8tion.jda.api.interactions.commands.build.CommandData;
 import net.dv8tion.jda.api.interactions.commands.build.OptionData;
 import net.dv8tion.jda.api.requests.restaction.CommandListUpdateAction;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 public class CommandHandler {
@@ -107,8 +110,7 @@ public class CommandHandler {
         commandUpdater.queue();
     }
 
-    public void handleSlashCommand(SlashCommandEvent event) {
-
+    public synchronized void handleSlashCommand(SlashCommandEvent event) {
         long serverId = event.getGuild().getIdLong();
         long userId = event.getUser().getIdLong();
         String commandName = event.getName();
@@ -127,14 +129,13 @@ public class CommandHandler {
     }
 
     public static boolean permissionGranted(long serverId, long userId, String commandName) {
-
         List<Permissions> userPermissions = Server.servers.get(serverId).getUsers().get(userId).getPermissions();
+        List<Permissions> requiredPermissions = Arrays.asList(commandMap.get(commandName).getClass().getAnnotation(CommandProperties.class).permissions());
+
         if(userPermissions.contains(Permissions.OWNER)) {
             return true;
+        } else {
+            return userPermissions.stream().anyMatch(requiredPermissions::contains);
         }
-
-        List<Permissions> requiredPermissions = Arrays.asList(commandMap.get(commandName).getClass().getAnnotation(CommandProperties.class).permissions());
-        return userPermissions.stream().anyMatch(requiredPermissions::contains);
-
     }
 }

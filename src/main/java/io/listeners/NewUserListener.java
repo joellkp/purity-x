@@ -12,7 +12,6 @@ import lang.executable.cooldown.Cooldown;
 import lang.executable.cooldown.CooldownType;
 import lang.executable.item.items.functional_items.Lootbox;
 import lang.executable.item.items.self_items.ColorChooser3;
-import net.dv8tion.jda.api.Permission;
 import net.dv8tion.jda.api.entities.Guild;
 import net.dv8tion.jda.api.entities.Role;
 import net.dv8tion.jda.api.events.guild.member.GuildMemberJoinEvent;
@@ -20,7 +19,6 @@ import net.dv8tion.jda.api.events.guild.member.GuildMemberRemoveEvent;
 import net.dv8tion.jda.api.hooks.ListenerAdapter;
 
 import java.time.Duration;
-import java.util.EnumSet;
 
 public class NewUserListener extends ListenerAdapter {
 
@@ -40,19 +38,9 @@ public class NewUserListener extends ListenerAdapter {
             Messenger.log(server, EmbedFactory.log("Serverbeitritt von " + event.getUser().getName(), event.getUser().getEffectiveAvatarUrl(), Messages.LOG_USER_FIRST_JOIN, event.getUser().getAsMention()));
 
         } else {
+
             user = server.getUsers().get(event.getUser().getIdLong());
             user.setBanned(false);
-            if(!user.getClans().isEmpty()) {
-                for(Clan clan : user.getClans()) {
-                    if(clan.getRoleId() != 0) {
-                        Role clanRole = event.getGuild().getRoleById(clan.getRoleId());
-                        event.getGuild().addRoleToMember(user.getUserId(), clanRole).complete();
-                    }
-                    if(clan.getTextMessageChannelId() != 0) {
-                        event.getGuild().getTextChannelById(clan.getTextMessageChannelId()).getManager().putMemberPermissionOverride(user.getUserId(), EnumSet.of(Permission.VIEW_CHANNEL, Permission.MESSAGE_WRITE), null).complete();
-                    }
-                }
-            }
             if(user.getLevel() >= 15) {
                 event.getGuild().addRoleToMember(user.getUserId(), event.getGuild().getRoleById(server.getUserPlusRoleId())).complete();
             }
@@ -93,7 +81,10 @@ public class NewUserListener extends ListenerAdapter {
             user.removePermission(Permissions.MODERATOR);
             user.removePermission(Permissions.ADMIN);
         }
-
+        for(Clan clan : user.getClans()) {
+            clan.getClanMemberMap().remove(user.getUserId());
+            user.getClans().remove(clan);
+        }
         if(server.getBoosterIds().contains(user.getUserId())) {
             server.getBoosterIds().remove(user.getUserId());
             if(user.getItemAmount(new ColorChooser3()) >= 1) {

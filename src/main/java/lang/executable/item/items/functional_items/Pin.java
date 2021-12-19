@@ -14,7 +14,7 @@ import net.dv8tion.jda.api.events.message.react.MessageReactionAddEvent;
 
 @ItemProperties(
         name = "Pin",
-        alias = { "stecknadel", "pind" },
+        alias = { "stecknadel", "pind", "pin" },
         emote = "<:icon_400198:400198>",
         description = " ",
         sellValue = 20.0,

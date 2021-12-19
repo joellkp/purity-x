@@ -7,22 +7,18 @@ import lang.executable.sessions.Session;
 
 import java.io.IOException;
 import java.time.OffsetDateTime;
-import java.time.temporal.ChronoUnit;
 
 public class GuildMaintenance implements Runnable {
 
     private static volatile boolean running = true;
     private static volatile boolean paused = false;
-    private static volatile boolean isBackUp = false;
-    private static final Object backUpWaiter = new Object();
     private static final Object reloader = new Object();
 
     @Override
     public synchronized void run() {
 
         OffsetDateTime now = OffsetDateTime.now();
-        OffsetDateTime tomorrow = now.minusHours(now.getHour()).minusMinutes(now.getMinute()).minusSeconds(now.getMinute()).plusDays(1);
-        int checkForNewDayInSeconds = (int) now.until(tomorrow, ChronoUnit.SECONDS);
+        OffsetDateTime tomorrow = now.minusHours(now.getHour()).minusMinutes(now.getMinute()).minusSeconds(now.getSecond()).plusDays(1);
 
         int i = 0, j = 0, k = 0, l = 0;
         while (running) {
@@ -38,17 +34,19 @@ public class GuildMaintenance implements Runnable {
             }
             try {
                 Thread.sleep(1000);
-                j++;k++;l++;
+                j++;k++;l++;i++;
                 for(Server server : Server.servers.values()) {
                     server.update();
                 }
                 Session.checkSessionExpireTime();
-                if(i >= checkForNewDayInSeconds) {
+                if(i >= 5) {
+                    i = 0;
                     now = OffsetDateTime.now();
-                    i = (int) OffsetDateTime.now().until(now.plusDays(1), ChronoUnit.SECONDS);
-                    onNewDay();
+                    if(now.isAfter(tomorrow)) {
+                        onNewDay();
+                        tomorrow = tomorrow.plusDays(1);
+                    }
                 }
-
                 if (j >= Constants.BACKUP_TIME) {
                     j = 0;
                     DataManager.createBackup();
@@ -62,11 +60,14 @@ public class GuildMaintenance implements Runnable {
                     RateManager.changeServerRates();
                 }
             }
-            catch (InterruptedException | IOException ignored) {}
+            catch (InterruptedException | IOException e) {
+                e.printStackTrace();
+            }
         }
+        run();
     }
 
-    public void onNewDay() {
+    public synchronized void onNewDay() {
         for(Server server : Server.servers.values()) {
             server.onNewDay();
         }

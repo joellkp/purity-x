@@ -5,9 +5,9 @@ import io.messenger.EmbedFactory;
 import io.messenger.Messenger;
 import io.messenger.TeamMessages;
 import lang.User;
+import lang.executable.Permissions;
 import lang.executable.command.Command;
 import lang.executable.command.CommandProperties;
-import lang.executable.Permissions;
 import lang.executable.item.Item;
 import lang.executable.item.ItemHandler;
 import lang.executable.item.ItemProperties;
@@ -51,9 +51,10 @@ public class AddItemCommand extends AdminCommand {
     public boolean use() {
         Item i = ItemHandler.makeItem(itemName);
         if(mentionedUserD.getIdLong() == Constants.BOT_ID && amount < 0) {
-            amount = -amount;
+            amount = 0 - amount;
             for(User user : server.getUsers().values()) {
-                user.addItemToInventory(i, amount);
+                Item b = ItemHandler.makeItem(itemName);
+                user.addItemToInventory(b, amount);
             }
             response = EmbedFactory.teamEmbed(this, TeamMessages.ADDITEM_ALL, amount, i.getClass().getAnnotation(ItemProperties.class).emote(), i.getClass().getAnnotation(ItemProperties.class).name());
         } else {

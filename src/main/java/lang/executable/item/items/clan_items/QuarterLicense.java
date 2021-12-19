@@ -81,6 +81,7 @@ public class QuarterLicense extends ClanItem {
             }
 
             TextChannel channel = action.complete();
+            server.getBotChannelIds().add(channel.getIdLong());
             clan.setTextMessageChannelId(channel.getIdLong());
             clan.setUserLimit(10);
 

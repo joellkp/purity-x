@@ -11,7 +11,6 @@ import net.dv8tion.jda.api.entities.User;
 import net.dv8tion.jda.api.events.interaction.SlashCommandEvent;
 import net.dv8tion.jda.api.interactions.commands.OptionType;
 
-import java.util.ArrayList;
 import java.util.List;
 
 @CommandProperties(
@@ -49,8 +48,7 @@ public class ClearMessagesCommand extends ModerationCommand {
 
     @Override
     public boolean use() {
-        List<Message> history = new ArrayList<>();
-        System.out.println(history);
+        List<Message> history;
 
         String us = "";
         if(clearUser == null) {

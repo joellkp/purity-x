@@ -1,7 +1,6 @@
 package lang.executable.item;
 
 import io.messenger.Messenger;
-import lang.Server;
 import lang.User;
 import lang.executable.command.user_commands.UseItemCommand;
 import lang.executable.item.items.clan_items.ClanFounder;
@@ -16,7 +15,6 @@ import lang.executable.item.items.valuable_items.Jewelry;
 import lang.executable.item.items.valuable_items.Junk;
 import lang.executable.item.items.valuable_items.Key;
 import lang.executable.item.items.valuable_items.Metal;
-import net.dv8tion.jda.api.events.interaction.SlashCommandEvent;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -61,7 +59,7 @@ public class ItemHandler {
             itemMap.put(name, item);
             if(aliases != null) {
                 for(String a : aliases) {
-                    itemMap.put(a, item);
+                    itemMap.put(a.toLowerCase(), item);
                 }
             }
         }

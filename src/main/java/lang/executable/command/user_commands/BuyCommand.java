@@ -60,9 +60,9 @@ public class BuyCommand extends UserCommand {
     @Override
     public boolean use() {
         switch (item.getClass().getSimpleName()) {
-            case "Junk" -> price = server.getRateManager().getJunkRate() * amount * 1.5;
-            case "Metal" -> price = server.getRateManager().getMetalRate() * amount * 1.5;
-            case "Jewelry" -> price = server.getRateManager().getJewelryRate() * amount * 1.5;
+            case "Junk" -> price = server.getRateManager().getJunkRate() * amount * 1.6;
+            case "Metal" -> price = server.getRateManager().getMetalRate() * amount * 1.4;
+            case "Jewelry" -> price = server.getRateManager().getJewelryRate() * amount * 1.25;
             default -> price = item.getClass().getAnnotation(ItemProperties.class).shopPrice() * amount;
         }
         MessageEmbed embed = EmbedFactory.askResponse(this, Messages.BUY_ITEM_QUESTION, item.getClass().getAnnotation(ItemProperties.class).emote(), item.getClass().getAnnotation(ItemProperties.class).name(), amount, price, EmbedFactory.CURRENCY_EMOTE);

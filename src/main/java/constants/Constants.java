@@ -32,10 +32,10 @@ public class Constants {
     public static final String CUSTOM_ROLE_NAME = "🧨";
     public static final String LOCK_EMOTE_ID = "400127";
     public static final int BORDER_ROLES_AMOUNT = 5;
-    public static final int BACKUP_TIME = 1800;
-    public static final int UPDATE_TIME = 5;
-    public static final int RATE_CHANGE_TIME = 600;
-    public static final double RATE_CHANGE_PERCENTILE = 0.35;
+    public static final int BACKUP_TIME = 1200;
+    public static final int UPDATE_TIME = 10;
+    public static final int RATE_CHANGE_TIME = 900;
+    public static final double RATE_CHANGE_PERCENTILE = 0.2;
     public static final double DEFAULT_JUNK_RATE = 25.0;
     public static final double MAXIMUM_JUNK_RATE = 40.0;
     public static final double MINIMUM_JUNK_RATE = 10.0;

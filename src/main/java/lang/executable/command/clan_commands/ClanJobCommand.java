@@ -94,8 +94,11 @@ public class ClanJobCommand extends ClanCommand{
                     Duration duration = Duration.between(OffsetDateTime.now(), clan.getClanJobSelectCooldown().getExpireTime());
                     button = ActionRow.of(Button.primary("q", "Job wechselbar in %d Stunden und %d Minuten".formatted(duration.toHoursPart(), duration.toMinutesPart())).asDisabled());
                 }
-            } else {
+            } else if((clan.getClanJobSelectCooldown() == null || clan.getClanJobSelectCooldown().expired()) && clan.getCurrentClanJob() == ClanJobs.DEFAULT) {
                 button = ActionRow.of(Button.success("yes", "Job arbeiten"));
+            } else {
+                Duration duration = Duration.between(OffsetDateTime.now(), clan.getClanJobSelectCooldown().getExpireTime());
+                button = ActionRow.of(Button.success("q", "Job annehmbar in %d Stunden und %d Minuten".formatted(duration.toHoursPart(), duration.toMinutesPart())).asDisabled());
             }
             Messenger.edit(this, event, SessionState.DEFAULT, response, List.of(selectionMenu, button), SessionResponseType.SELECTION, SessionResponseType.BUTTON);
         } else if(!selectedOption.equals(ClanJobs.DEFAULT) && clan.getCurrentClanJob().equals(selectedOption) && !clan.getClanMemberMap().get(user.getUserId()).equals(ClanRoles.USER)) {

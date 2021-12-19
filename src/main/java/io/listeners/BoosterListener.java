@@ -34,7 +34,7 @@ public class BoosterListener extends ListenerAdapter {
             User user = server.getUsers().get(id);
             if(!user.getCooldowns().containsKey(CooldownType.BOOST)) {
                 user.getCooldowns().put(CooldownType.BOOST, new Cooldown(CooldownType.BOOST));
-                user.addItemToInventory(new ColorChooser3(), 5);
+                user.addItemToInventory(new ColorChooser3(), 1);
                 if(!user.hasBoosted()) {
                     user.setHasBoosted(true);
                     user.addItemToInventory(new Lootbox(), 5);

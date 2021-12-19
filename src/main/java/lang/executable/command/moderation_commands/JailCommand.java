@@ -1,6 +1,9 @@
 package lang.executable.command.moderation_commands;
 
-import io.messenger.*;
+import io.messenger.EmbedFactory;
+import io.messenger.Messages;
+import io.messenger.Messenger;
+import io.messenger.TeamMessages;
 import lang.executable.Permissions;
 import lang.executable.command.Command;
 import lang.executable.command.CommandProperties;
@@ -56,7 +59,6 @@ public class JailCommand extends ModerationCommand {
             jailUserD.openPrivateChannel().queue(channel -> {
                 channel.sendMessageEmbeds(EmbedFactory.privateMessage(this, Messages.JAIL_DM, event.getGuild().getName(), "entjailt", reason)).queue();
             });
-
             event.getGuild().removeRoleFromMember(jailUserD.getIdLong(), jailRole).queue();
         } else {
             jl = "gejailt";

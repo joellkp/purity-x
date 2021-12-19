@@ -50,7 +50,7 @@ public class ClanLeaveCommand extends ClanCommand {
     public boolean state_0() {
         ButtonClickEvent newEvent = (ButtonClickEvent) session.getNewEvent();
 
-        if(newEvent.getButton().getId().equals("y")) {
+        if(newEvent.getButton().getId().startsWith("y")) {
             clan.getClanMemberMap().remove(user.getUserId());
             user.getClans().remove(clan);
 

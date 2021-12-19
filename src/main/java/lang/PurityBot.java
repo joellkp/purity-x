@@ -26,6 +26,8 @@ public class PurityBot {
 
     public static void main(String[] args)
     {
+        ItemHandler.updateItemList();
+        Lootbox.initializeItemTreeMap();
         try
         {
             jda = JDABuilder.create(args[0], EnumSet.allOf(GatewayIntent.class))
@@ -45,17 +47,17 @@ public class PurityBot {
         }
         catch (InterruptedException | LoginException e)
         {
-            System.err.println(e.getMessage());
+            e.printStackTrace();
         }
-        ItemHandler.updateItemList();
         loadData();
         timerThread = new Thread(timer);
         timerThread.start();
         CommandHandler.updateCommandList();
-        Lootbox.initializeItemTreeMap();
         try {
             DataManager.createBackup();
-        } catch (IOException e) {}
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
     }
 
     private static void loadData() {
@@ -63,13 +65,14 @@ public class PurityBot {
             try {
                 Server server = DataManager.loadServer(g.getIdLong());
                 for(Member member : g.loadMembers().get()) {
+                    User user = server.getUsers().get(member.getIdLong());
                     if(!server.getUsers().containsKey(member.getIdLong())) {
-                        User user = new User(member.getIdLong());
                         server.getUsers().put(member.getIdLong(), user);
                     } else {
-                        if(member.getVoiceState().inVoiceChannel() && !member.getVoiceState().isMuted()) {
-                            User user = server.getUsers().get(member.getIdLong());
+                        if(member.getVoiceState().inVoiceChannel()) {
                             user.getCooldowns().put(CooldownType.VOICE_XP, new Cooldown(CooldownType.VOICE_XP));
+                        } else {
+                            user.getCooldowns().remove(CooldownType.VOICE_XP, new Cooldown(CooldownType.VOICE_XP));
                         }
                     }
                 }

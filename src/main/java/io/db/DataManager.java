@@ -24,15 +24,14 @@ public class DataManager {
 
     public static FileReader reader;
     public static FileWriter writer;
-    public static Gson gson = new GsonBuilder()
-            .setFieldNamingPolicy(FieldNamingPolicy.LOWER_CASE_WITH_UNDERSCORES)
-            .setPrettyPrinting()
-            .registerTypeAdapter(Item.class, new Item.ItemAdapter())
-            .registerTypeAdapter(Clan.class, new Clan.ClanAdapter())
-            .serializeNulls()
-            .create();
+    
 
-    public static void createBackup() throws IOException {
+
+
+
+
+
+    public synchronized static void createBackup() throws IOException {
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd_MM_yyyy_HH_mm_ss");
         String now = OffsetDateTime.now().format(formatter);
 
@@ -45,31 +44,45 @@ public class DataManager {
         System.out.println("Hinweis 13" + OffsetDateTime.now());
     }
 
-    public static void updateData() {
+    public synchronized static void updateData() {
         for (Server server : Server.servers.values()) {
             try {
-                Thread.sleep(150);
+                Thread.sleep(100);
                 storeServer(server);
-                Thread.sleep(200);
-            } catch (Exception ignored) {}
+            } catch(Exception e) {
+                e.printStackTrace();
+            }
         }
         storeMessages();
     }
 
-    public static Server loadServer(Long serverId) {
+    public synchronized static Server loadServer(Long serverId) {
+        Gson gson = new GsonBuilder()
+                .setFieldNamingPolicy(FieldNamingPolicy.LOWER_CASE_WITH_UNDERSCORES)
+                .setPrettyPrinting()
+                .registerTypeAdapter(Item.class, new Item.ItemAdapter())
+                .registerTypeAdapter(Clan.class, new Clan.ClanAdapter())
+                .create();
         try {
             reader = new FileReader(Constants.PATH + "value_14" + serverId + ".json");
 
             Server server = gson.fromJson(reader, Server.class);
             reader.close();
             return server;
-        } catch (Exception ignored) {
+        } catch(Exception e) {
+            e.printStackTrace();
             return null;
         }
     }
 
 
-    public static void loadMessages() {
+    public synchronized static void loadMessages() {
+        Gson gson = new GsonBuilder()
+                .setFieldNamingPolicy(FieldNamingPolicy.LOWER_CASE_WITH_UNDERSCORES)
+                .setPrettyPrinting()
+                .registerTypeAdapter(Item.class, new Item.ItemAdapter())
+                .registerTypeAdapter(Clan.class, new Clan.ClanAdapter())
+                .create();
         try {
             reader = new FileReader(Constants.PATH + "value_349");
 
@@ -77,23 +90,36 @@ public class DataManager {
             HashMap<Long, MessageListener.MessageLog> messages = gson.fromJson(reader, type);
             MessageListener.messages = messages;
             reader.close();
-        } catch (IOException e) {
+        } catch(IOException e) {
             e.printStackTrace();
         }
     }
 
-    public static void storeServer(Server server) {
+    public synchronized static void storeServer(Server server) {
+        Gson gson = new GsonBuilder()
+                .setFieldNamingPolicy(FieldNamingPolicy.LOWER_CASE_WITH_UNDERSCORES)
+                .setPrettyPrinting()
+                .registerTypeAdapter(Item.class, new Item.ItemAdapter())
+                .registerTypeAdapter(Clan.class, new Clan.ClanAdapter())
+                .create();
         try {
+
             writer = new FileWriter(Constants.PATH + "value_14" + server.getServerId() + ".json");
 
             gson.toJson(server, writer);
             writer.close();
-        } catch (IOException e) {
+        } catch(IOException e) {
             e.printStackTrace();
         }
     }
 
-    public static void storeMessages() {
+    public synchronized static void storeMessages() {
+        Gson gson = new GsonBuilder()
+                .setFieldNamingPolicy(FieldNamingPolicy.LOWER_CASE_WITH_UNDERSCORES)
+                .setPrettyPrinting()
+                .registerTypeAdapter(Item.class, new Item.ItemAdapter())
+                .registerTypeAdapter(Clan.class, new Clan.ClanAdapter())
+                .create();
         try {
             writer = new FileWriter(Constants.PATH + "value_349");
 
@@ -101,19 +127,25 @@ public class DataManager {
             gson.toJson(MessageListener.messages, writer);
             writer.close();
             MessageListener.resume();
-        } catch (IOException e) {
+        } catch(IOException e) {
             e.printStackTrace();
         }
     }
 
-    public static Server loadServerFromFile(File file) {
+    public synchronized static Server loadServerFromFile(File file) {
+        Gson gson = new GsonBuilder()
+                .setFieldNamingPolicy(FieldNamingPolicy.LOWER_CASE_WITH_UNDERSCORES)
+                .setPrettyPrinting()
+                .registerTypeAdapter(Item.class, new Item.ItemAdapter())
+                .registerTypeAdapter(Clan.class, new Clan.ClanAdapter())
+                .create();
         try {
             reader = new FileReader(file.getAbsolutePath());
 
             Server server = gson.fromJson(reader, Server.class);
             reader.close();
             return server;
-        } catch (IOException e) {
+        } catch(IOException e) {
             e.printStackTrace();
             return null;
         }
