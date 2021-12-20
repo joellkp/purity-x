@@ -15,7 +15,6 @@ import net.dv8tion.jda.api.requests.GatewayIntent;
 import net.dv8tion.jda.api.utils.MemberCachePolicy;
 
 import javax.security.auth.login.LoginException;
-import java.io.IOException;
 import java.util.EnumSet;
 
 public class PurityBot {
@@ -53,11 +52,6 @@ public class PurityBot {
         timerThread = new Thread(timer);
         timerThread.start();
         CommandHandler.updateCommandList();
-        try {
-            DataManager.createBackup();
-        } catch (IOException e) {
-            e.printStackTrace();
-        }
     }
 
     private static void loadData() {
@@ -65,10 +59,11 @@ public class PurityBot {
             try {
                 Server server = DataManager.loadServer(g.getIdLong());
                 for(Member member : g.loadMembers().get()) {
-                    User user = server.getUsers().get(member.getIdLong());
                     if(!server.getUsers().containsKey(member.getIdLong())) {
+                        User user = new User(member.getIdLong());
                         server.getUsers().put(member.getIdLong(), user);
                     } else {
+                        User user = server.getUsers().get(member.getIdLong());
                         if(member.getVoiceState().inVoiceChannel()) {
                             user.getCooldowns().put(CooldownType.VOICE_XP, new Cooldown(CooldownType.VOICE_XP));
                         } else {
@@ -79,6 +74,8 @@ public class PurityBot {
                 server.initialize();
                 Server.servers.put(g.getIdLong(), server);
             } catch (Exception e) {
+                e.printStackTrace();
+
                 Server server = new Server(g.getIdLong());
                 DataManager.storeServer(server);
                 for(Member member : g.loadMembers().get()) {

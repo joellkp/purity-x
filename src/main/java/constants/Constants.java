@@ -17,9 +17,9 @@ import java.util.Map;
 
 public class Constants {
 
-    public static final String PATH = "value_298";
-    public static final String BACKUP_PATH = "value_299";
-    public static final String TEMP = "value_300";
+    public static final String PATH = "value_399";  
+    public static final String BACKUP_PATH = "value_400"; 
+    public static final String TEMP = "value_401"; 
     public static final double XP_GAIN_AMOUNT = 5.0;
     public static final double XP_MULTIPLIER = 1.0;
     public static final Map<Integer, Double> XP_REQUIRED_LEVEL_UP = new HashMap<>();
@@ -32,8 +32,8 @@ public class Constants {
     public static final String CUSTOM_ROLE_NAME = "🧨";
     public static final String LOCK_EMOTE_ID = "400127";
     public static final int BORDER_ROLES_AMOUNT = 5;
-    public static final int BACKUP_TIME = 1200;
-    public static final int UPDATE_TIME = 10;
+    public static final int BACKUP_TIME = 21600;
+    public static final int UPDATE_TIME = 30;
     public static final int RATE_CHANGE_TIME = 900;
     public static final double RATE_CHANGE_PERCENTILE = 0.2;
     public static final double DEFAULT_JUNK_RATE = 25.0;

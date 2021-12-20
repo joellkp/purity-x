@@ -112,7 +112,6 @@ public class Server {
         cdChecker = new CooldownChecker(this);
         rateManager = new RateManager(this);
         rateManager.changeRateValues();
-        update();
         checkBirthdays();
         if(day != OffsetDateTime.now().getDayOfMonth()) {
             onNewDay();
@@ -136,13 +135,15 @@ public class Server {
             clan.recalculateXpAmount(users);
             clan.checkJobStatus(users);
         }
-        BoosterListener.onBoostUpdate(PurityBot.jda.getGuildById(serverId), this);
+        if(eventChannelId != 0) {
+            BoosterListener.onBoostUpdate(PurityBot.jda.getGuildById(serverId), this);
+        }
     }
 
     public synchronized void onNewDay() {
         checkBirthdays();
         for(User user : users.values()) {
-            if(!user.isBanned()) {
+            if(user != null && !user.isBanned()) {
                 user.setDailyVoiceMinutesCount(0);
                 user.setDailyMessageCount(0);
             }
@@ -162,7 +163,7 @@ public class Server {
         }
         birthdayPeopleIds = new ArrayList<>();
         for(User user : users.values()) {
-            if(!user.isBanned()) {
+            if(user != null && !user.isBanned()) {
                 if(user.getBirthday() != null && user.getBirthday().getMonth().equals(now.getMonth()) && user.getBirthday().getDayOfMonth() == now.getDayOfMonth()) {
                     birthdayPeopleIds.add(user.getUserId());
                     guild.addRoleToMember(user.getUserId(), birthdayRole).complete();

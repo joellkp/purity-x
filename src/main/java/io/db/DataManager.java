@@ -24,12 +24,6 @@ public class DataManager {
 
     public static FileReader reader;
     public static FileWriter writer;
-    
-
-
-
-
-
 
     public synchronized static void createBackup() throws IOException {
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd_MM_yyyy_HH_mm_ss");
@@ -64,7 +58,7 @@ public class DataManager {
                 .registerTypeAdapter(Clan.class, new Clan.ClanAdapter())
                 .create();
         try {
-            reader = new FileReader(Constants.PATH + "value_14" + serverId + ".json");
+            reader = new FileReader(Constants.PATH + "server/" + serverId + ".json");
 
             Server server = gson.fromJson(reader, Server.class);
             reader.close();
@@ -84,7 +78,7 @@ public class DataManager {
                 .registerTypeAdapter(Clan.class, new Clan.ClanAdapter())
                 .create();
         try {
-            reader = new FileReader(Constants.PATH + "value_349");
+            reader = new FileReader(Constants.PATH + "value_402");
 
             Type type = new TypeToken<HashMap<Long, MessageListener.MessageLog>>(){}.getType();
             HashMap<Long, MessageListener.MessageLog> messages = gson.fromJson(reader, type);
@@ -104,7 +98,7 @@ public class DataManager {
                 .create();
         try {
 
-            writer = new FileWriter(Constants.PATH + "value_14" + server.getServerId() + ".json");
+            writer = new FileWriter(Constants.PATH + "server/" + server.getServerId() + ".json");
 
             gson.toJson(server, writer);
             writer.close();
@@ -121,7 +115,7 @@ public class DataManager {
                 .registerTypeAdapter(Clan.class, new Clan.ClanAdapter())
                 .create();
         try {
-            writer = new FileWriter(Constants.PATH + "value_349");
+            writer = new FileWriter(Constants.PATH + "value_402");
 
             MessageListener.pause();
             gson.toJson(MessageListener.messages, writer);
