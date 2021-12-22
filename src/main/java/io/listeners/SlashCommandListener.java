@@ -20,8 +20,6 @@ public class SlashCommandListener extends ListenerAdapter {
         Server server = Server.servers.get(e.getGuild().getIdLong());
         User user = server.getUsers().get(e.getUser().getIdLong());
 
-        e.deferReply().queue();
-
         if(user.getPermissions().contains(Permissions.TEAM) || user.getPermissions().contains(Permissions.OWNER)) {
             commandHandler.handleSlashCommand(e);
         } else if(server.getTicketCategoryId() != 0 && e.getGuild().getCategoryById(server.getTicketCategoryId()).getTextChannels().contains(e.getTextChannel()) && e.getName().equals("close")) {
@@ -29,6 +27,5 @@ public class SlashCommandListener extends ListenerAdapter {
         } else if(server.getBotChannelIds().contains(e.getChannel().getIdLong())) {
             commandHandler.handleSlashCommand(e);
         }
-
     }
 }
