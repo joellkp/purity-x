@@ -80,6 +80,7 @@ public class CommandHandler {
         commandList.add(new ClanJobCommand());
         commandList.add(new ClanWorkCommand());
         commandList.add(new ClanInfoCommand());
+        commandList.add(new RedeemCommand());
     }
 
     public static void updateCommandList() {

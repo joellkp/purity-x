@@ -54,6 +54,7 @@ public class BuyCommand extends UserCommand {
         }
         item = ItemHandler.makeItem(itemName);
         return itemIsBuyable()
+                && amountIsPositive(amount)
                 && hasEnoughMoney();
     }
 

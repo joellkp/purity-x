@@ -22,7 +22,7 @@ import java.util.List;
         emote = "<:icon_400199:400199>",
         description = " ",
         sellValue = 4000.0,
-        shopPrice = 5000.0,
+        shopPrice = 10000.0,
         imageUrl = "https://example.invalid/resource/368"
 )
 public class ClanFounder extends ClanItem {
@@ -31,6 +31,10 @@ public class ClanFounder extends ClanItem {
     private transient Clan newClan;
 
     public ClanFounder() {}
+
+    public ClanFounder(int amount) {
+        super(amount);
+    }
 
     public ClanFounder(UseItemCommand command) {
         super(command);

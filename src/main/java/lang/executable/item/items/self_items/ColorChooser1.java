@@ -1,7 +1,10 @@
 package lang.executable.item.items.self_items;
 
 import constants.ConstantsColorRoles;
-import io.messenger.*;
+import io.messenger.ActionRowFactory;
+import io.messenger.EmbedFactory;
+import io.messenger.Messages;
+import io.messenger.Messenger;
 import lang.executable.command.user_commands.UseItemCommand;
 import lang.executable.item.Item;
 import lang.executable.item.ItemProperties;
@@ -31,6 +34,10 @@ public class ColorChooser1 extends Item {
     protected transient ConstantsColorRoles selectedOption;
 
     public ColorChooser1() {}
+
+    public ColorChooser1(int amount) {
+        super(amount);
+    }
 
     public ColorChooser1(UseItemCommand command) {
         super(command);

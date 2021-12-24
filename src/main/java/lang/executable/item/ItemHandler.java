@@ -6,6 +6,7 @@ import lang.executable.command.user_commands.UseItemCommand;
 import lang.executable.item.items.clan_items.ClanFounder;
 import lang.executable.item.items.clan_items.QuarterExpansion;
 import lang.executable.item.items.clan_items.QuarterLicense;
+import lang.executable.item.items.event_items.EventBadge;
 import lang.executable.item.items.functional_items.*;
 import lang.executable.item.items.self_items.ColorChooser1;
 import lang.executable.item.items.self_items.ColorChooser2;
@@ -47,6 +48,10 @@ public class ItemHandler {
         itemList.add(new QuarterLicense());
         itemList.add(new Ring());
         itemList.add(new XpBoost());
+        itemList.add(new ChristmasGift());
+        itemList.add(new EventBadge.EventBadge1Christmas2021());
+        itemList.add(new EventBadge.EventBadge2NewYear2022());
+        itemList.add(new FortuneCookie());
     }
 
     public static void updateItemList() {

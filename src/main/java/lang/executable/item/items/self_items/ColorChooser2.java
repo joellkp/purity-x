@@ -1,6 +1,9 @@
 package lang.executable.item.items.self_items;
 
-import io.messenger.*;
+import io.messenger.ActionRowFactory;
+import io.messenger.EmbedFactory;
+import io.messenger.Messages;
+import io.messenger.Messenger;
 import lang.executable.command.user_commands.UseItemCommand;
 import lang.executable.item.Item;
 import lang.executable.item.ItemProperties;
@@ -19,6 +22,10 @@ import net.dv8tion.jda.api.interactions.components.ActionRow;
 public class ColorChooser2 extends ColorChooser1 {
 
     public ColorChooser2() {}
+
+    public ColorChooser2(int amount) {
+        super(amount);
+    }
 
     public ColorChooser2(UseItemCommand command) {
         super(command);

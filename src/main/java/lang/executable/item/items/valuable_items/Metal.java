@@ -20,6 +20,10 @@ public class Metal extends Item {
 
     public Metal() {}
 
+    public Metal(int amount) {
+        super(amount);
+    }
+
     public Metal(UseItemCommand command) {
         super(command);
     }

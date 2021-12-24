@@ -58,7 +58,7 @@ public class DataManager {
                 .registerTypeAdapter(Clan.class, new Clan.ClanAdapter())
                 .create();
         try {
-            reader = new FileReader(Constants.PATH + "server/" + serverId + ".json");
+            reader = new FileReader(Constants.PATH + "value_403" + serverId + ".json");
 
             Server server = gson.fromJson(reader, Server.class);
             reader.close();
@@ -78,7 +78,7 @@ public class DataManager {
                 .registerTypeAdapter(Clan.class, new Clan.ClanAdapter())
                 .create();
         try {
-            reader = new FileReader(Constants.PATH + "value_402");
+            reader = new FileReader(Constants.PATH + "value_404");
 
             Type type = new TypeToken<HashMap<Long, MessageListener.MessageLog>>(){}.getType();
             HashMap<Long, MessageListener.MessageLog> messages = gson.fromJson(reader, type);
@@ -98,7 +98,7 @@ public class DataManager {
                 .create();
         try {
 
-            writer = new FileWriter(Constants.PATH + "server/" + server.getServerId() + ".json");
+            writer = new FileWriter(Constants.PATH + "value_403" + server.getServerId() + ".json");
 
             gson.toJson(server, writer);
             writer.close();
@@ -115,7 +115,7 @@ public class DataManager {
                 .registerTypeAdapter(Clan.class, new Clan.ClanAdapter())
                 .create();
         try {
-            writer = new FileWriter(Constants.PATH + "value_402");
+            writer = new FileWriter(Constants.PATH + "value_404");
 
             MessageListener.pause();
             gson.toJson(MessageListener.messages, writer);

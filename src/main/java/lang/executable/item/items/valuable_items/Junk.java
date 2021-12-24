@@ -20,6 +20,10 @@ public class Junk extends Item {
 
     public Junk() {}
 
+    public Junk(int amount) {
+        super(amount);
+    }
+
     public Junk(UseItemCommand command) {
         super(command);
     }

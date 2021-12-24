@@ -26,6 +26,10 @@ public class Ring extends Item {
 
     public Ring() {}
 
+    public Ring(int amount) {
+        super(amount);
+    }
+
     public Ring(UseItemCommand command) {
         super(command);
         proposedUserD = event.getOptionsByName("user").isEmpty() ? null : event.getOption("user").getAsUser();

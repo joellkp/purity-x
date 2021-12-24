@@ -10,12 +10,9 @@ import lang.User;
 import lang.executable.Permissions;
 import lang.executable.cooldown.Cooldown;
 import lang.executable.cooldown.CooldownType;
+import lang.executable.item.Item;
 import lang.executable.item.ItemProperties;
-import lang.executable.item.items.clan_items.ClanFounder;
-import lang.executable.item.items.functional_items.ImageLicenseBox;
-import lang.executable.item.items.functional_items.ImagePermission;
-import lang.executable.item.items.functional_items.Lootbox;
-import lang.executable.item.items.functional_items.PinBox;
+import lang.executable.item.items.functional_items.*;
 import lang.executable.item.items.self_items.ColorChooser1;
 import lang.executable.item.items.self_items.ColorChooser2;
 import lang.executable.item.items.self_items.ProfileBorder;
@@ -23,6 +20,7 @@ import net.dv8tion.jda.api.JDA;
 import net.dv8tion.jda.api.entities.Guild;
 import net.dv8tion.jda.api.entities.Member;
 import net.dv8tion.jda.api.entities.Role;
+import util.EmbedUtil;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -49,9 +47,9 @@ public class XpManager {
             if(member.getVoiceState().getChannel().getMembers().size() >= 2 && !member.getVoiceState().isMuted()) {
                 user.setVoiceMinutesCount(user.getVoiceMinutesCount() + 1);
                 user.setDailyVoiceMinutesCount(user.getDailyVoiceMinutesCount() + 1);
-                if(user.getDailyVoiceMinutesCount() == 30) {
+                if(user.getDailyVoiceMinutesCount() == 15) {
                     user.addItemToInventory(new Lootbox(), 2);
-                    Messenger.postEvent(user.isPing(), member.getAsMention(), server, EmbedFactory.event("Hinweis 388", null, null, EventMessages.VOICEMINUTES30, member.getAsMention(), Lootbox.class.getAnnotation(ItemProperties.class).emote()));
+                    Messenger.postEvent(user.isPing(), member.getAsMention(), server, EmbedFactory.event("Täglicher Erfolg: 15 Voice-Minuten", null, null, EventMessages.VOICEMINUTES30, member.getAsMention(), Lootbox.class.getAnnotation(ItemProperties.class).emote()));
                 }
                 addXp(user, 2 * Constants.XP_GAIN_AMOUNT);
             }
@@ -62,7 +60,7 @@ public class XpManager {
     }
 
     public synchronized void addXp(User user, double amount) {
-        user.setXpAmount(user.getXpAmount() + amount * user.getXpMultiplier() * Constants.XP_MULTIPLIER);
+        user.setXpAmount(user.getXpAmount() + amount * user.getXpMultiplier() * server.getXpMultiplier());
         checkForLevelUp(user);
     }
 
@@ -93,25 +91,36 @@ public class XpManager {
     }
 
     public synchronized void giveLevelUpReward(User user) {
-        user.addItemToInventory(new Lootbox(), 1);
+        List<Item> itemList = new ArrayList<>(List.of(new Lootbox(1)));
+
         switch (user.getLevel()) {
-            case 5 -> user.addItemToInventory(new ColorChooser1(), 1);
-            case 10 -> user.addItemToInventory(new PinBox(), 1);
-            case 15 -> {
+            case 5 -> itemList.add(new ColorChooser1(1));
+            case 10 -> itemList.add(new PinBox(1));
+            case 15 -> itemList.add(new ImageLicenseBox(1));
+            case 20 -> {
                 user.getPermissions().add(Permissions.USERPLUS);
                 Guild guild = PurityBot.jda.getGuildById(server.getServerId());
                 guild.addRoleToMember(user.getUserId(), guild.getRoleById(server.getUserPlusRoleId())).complete();
             }
-            case 20 -> user.addItemToInventory(new ImageLicenseBox(), 1);
-            case 25 -> user.addItemToInventory(new ClanFounder(), 1);
-            case 30 -> user.addItemToInventory(new ColorChooser2(), 1);
-            case 35 -> user.addItemToInventory(new Lootbox(), 14);
-            case 40 -> user.addItemToInventory(new ImagePermission(), 1);
-            case 45 -> user.addItemToInventory(new Lootbox(), 24);
-            case 50 -> user.addItemToInventory(new ProfileBorder(), 1);
+            case 25 -> itemList.add(new GoldenPin());
+            case 30 -> itemList.add(new ColorChooser2());
+            case 35 -> {
+                itemList.remove(0);
+                itemList.add(new Lootbox(15));
+            }
+            case 40 -> itemList.add(new ImagePermission());
+            case 45 -> {
+                itemList.remove(0);
+                itemList.add(new Lootbox(25));
+            }
+            case 50 -> itemList.add(new ProfileBorder());
         }
+
+        user.addItemsToInventory(itemList);
+        String itemString = EmbedUtil.itemsToStringLine(EmbedUtil.sortItemList(itemList));
+
         String mention = PurityBot.jda.getGuildById(server.getServerId()).retrieveMemberById(user.getUserId()).complete().getAsMention();
-        Messenger.postEvent(user.isPing(), mention, server, EmbedFactory.event("Hinweis 389", null, null, EventMessages.LEVELUP, mention, user.getLevel()));
+        Messenger.postEvent(user.isPing(), mention, server, EmbedFactory.event("Hinweis 389", null, null, EventMessages.LEVELUP, mention, user.getLevel(), itemString));
     }
 
     public synchronized void giveLevelUpRoles(User user) {

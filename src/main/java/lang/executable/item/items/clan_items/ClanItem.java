@@ -10,6 +10,10 @@ public abstract class ClanItem extends Item {
 
     public ClanItem() {}
 
+    public ClanItem(int amount) {
+        super(amount);
+    }
+
     public ClanItem(UseItemCommand command) {
         super(command);
         this.clanCommand = new ClanCommand(command.getEvent());

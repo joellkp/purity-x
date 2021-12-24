@@ -22,6 +22,7 @@ import lang.executable.item.RateManager;
 import lang.executable.item.items.clan_items.ClanFounder;
 import lang.executable.item.items.clan_items.QuarterExpansion;
 import lang.executable.item.items.clan_items.QuarterLicense;
+import lang.executable.item.items.event_items.EventBadge;
 import lang.executable.item.items.functional_items.*;
 import lang.executable.item.items.self_items.ColorChooser1;
 import lang.executable.item.items.self_items.ColorChooser2;
@@ -36,6 +37,7 @@ import net.dv8tion.jda.api.entities.Message;
 import net.dv8tion.jda.api.entities.MessageEmbed;
 import net.dv8tion.jda.api.events.guild.member.GuildMemberJoinEvent;
 import net.dv8tion.jda.api.events.interaction.SlashCommandEvent;
+import util.EmbedUtil;
 import util.UserUtil;
 
 import javax.annotation.Nullable;
@@ -65,6 +67,7 @@ public class EmbedFactory {
     public static final String SHOP_EMOTES = "Hinweis 358";
     public static final String CLANINFO_EMOTES = "Hinweis 359";
     public static final String LOOTBOX_EMOTES = "Hinweis 360";
+    public static final String SPECIAL_EVENT_EMOTES = "Hinweis 405";
     public static final String PROPOSE_EMOTES = "Hinweis 361";
     public static final String HIGHLIGHT_EMOTES = "Hinweis 362";
     public static final String EVENT_EMOTES = "Hinweis 363";
@@ -354,6 +357,13 @@ public class EmbedFactory {
         String clanString = owningClan == null ? "" : owningClan;
         clanString = clanString.concat(clans.stream().collect(Collectors.joining(", ")));
 
+        List<Item> badgeList = new ArrayList<>();
+        for(Item item : user.getInventory()) {
+           if(item.getClass().getSuperclass().getSimpleName() == EventBadge.class.getSimpleName()) {
+               badgeList.add(item);
+           }
+        }
+
         EmbedBuilder builder = new EmbedBuilder()
                 .setAuthor(author, null, userD.getEffectiveAvatarUrl())
                 .setTitle(PROFILE_EMOTES)
@@ -367,10 +377,15 @@ public class EmbedFactory {
                 .addField(BLUEDOT_EMOTE + "Hinweis 322", "`%1$s`".formatted(UserUtil.getEuropeanDateTime(member.getTimeJoined())), true)
                 .addField(BLUEDOT_EMOTE + "Hinweis 323", "`%1$s`".formatted(UserUtil.getEuropeanDateTime(member.getTimeCreated())), true)
                 .addField(BLUEDOT_EMOTE + "Hinweis 324", "`%s`".formatted(birthday), true)
-                .addField(BLUEDOT_EMOTE + "Hinweis 325", clanString, false)
+                .addField(BLUEDOT_EMOTE + "Hinweis 406", "```%d```".formatted(user.getRedeemCount()), true)
+                .addField(BLUEDOT_EMOTE + "Hinweis 325", clanString, true)
                 .setColor(COLOR_LIGHT_BLUE)
                 .setTimestamp(OffsetDateTime.now())
                 .setFooter(FOOTER_MESSAGE, LOAD_ICON);
+
+        if(!badgeList.isEmpty()) {
+            builder.addField(BLUEDOT_EMOTE + "Hinweis 407", EmbedUtil.itemsToStringLineWithoutAmount(EmbedUtil.sortItemList(badgeList)), false);
+        }
 
         return builder.build();
     }
@@ -421,11 +436,7 @@ public class EmbedFactory {
                 .setTimestamp(OffsetDateTime.now())
                 .setFooter(FOOTER_MESSAGE, LOAD_ICON);
 
-        List<Item> inventar = user.getInventory().stream().sorted((item1, item2) -> item1.getClass().getAnnotation(ItemProperties.class).name().compareTo(item2.getClass().getAnnotation(ItemProperties.class).name())).collect(Collectors.toList());
-
-        for(Item i : inventar) {
-            description = description.concat("\n%s `%s` **x%d**").formatted(i.getClass().getAnnotation(ItemProperties.class).emote(), i.getClass().getAnnotation(ItemProperties.class).name(), i.getAmount());
-        }
+        description = description.concat(EmbedUtil.itemsToStringFormatted(EmbedUtil.sortItemList(user.getInventory())));
 
         return builder.setDescription(description).build();
     }
@@ -590,7 +601,7 @@ public class EmbedFactory {
         return eb.build();
     }
 
-    public static MessageEmbed violetEmbed(Command command, String title, ResponseMessage message, String thumbnailUrl, @Nullable Object... objects) {
+    public static MessageEmbed violetEmbed(Command command, @Nullable String title, ResponseMessage message, String thumbnailUrl, @Nullable Object... objects) {
         String description = objects == null ? message.getMessage() : message.getMessage().formatted(objects);
         description = "%s %s".formatted(ARROW_EMOTE, description);
 

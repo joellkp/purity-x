@@ -37,6 +37,10 @@ public class Lootbox extends Item {
 
     public Lootbox() {}
 
+    public Lootbox(int amount) {
+        super(amount);
+    }
+
     public Lootbox(UseItemCommand command) {
         super(command);
     }

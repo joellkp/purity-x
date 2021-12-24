@@ -20,6 +20,10 @@ public class ImageLicenseBox extends FunctionalItem {
 
     public ImageLicenseBox() {}
 
+    public ImageLicenseBox(int amount) {
+        super(amount);
+    }
+
     public ImageLicenseBox(UseItemCommand command) {
         super(command);
     }

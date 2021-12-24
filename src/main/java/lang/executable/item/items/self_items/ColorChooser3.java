@@ -33,6 +33,10 @@ public class ColorChooser3 extends Item {
 
     public ColorChooser3() {}
 
+    public ColorChooser3(int amount) {
+        super(amount);
+    }
+
     public ColorChooser3(UseItemCommand command) {
         super(command);
         hex = event.getOptionsByName("nachricht").isEmpty() ? null : event.getOption("nachricht").getAsString();

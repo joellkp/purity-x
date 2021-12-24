@@ -86,9 +86,9 @@ public class MessageListener extends ListenerAdapter {
         if(server.getXpChannelIds().contains(channelId)) {
             user.setMessageCount(user.getMessageCount() + 1);
             user.setDailyMessageCount(user.getDailyMessageCount() + 1);
-            if(user.getDailyMessageCount() == 250) {
+            if(user.getDailyMessageCount() == 100) {
                 user.addItemToInventory(new Lootbox(), 2);
-                Messenger.postEvent(user.isPing(), event.getAuthor().getAsMention(), server, EmbedFactory.event("Hinweis 350", null, null, EventMessages.DAILYMESSAGE250, event.getAuthor().getAsMention(), Lootbox.class.getAnnotation(ItemProperties.class).emote()));
+                Messenger.postEvent(user.isPing(), event.getAuthor().getAsMention(), server, EmbedFactory.event("Täglicher Erfolg: 100 Nachrichten", null, null, EventMessages.DAILYMESSAGE250, event.getAuthor().getAsMention(), Lootbox.class.getAnnotation(ItemProperties.class).emote()));
             }
             server.getXpManager().manageChat(user);
             if(!server.getMediaChannelIds().contains(channelId) && !event.getMessage().getAttachments().isEmpty() && !user.getCooldowns().containsKey(CooldownType.IMAGE_PERMISSION)) {

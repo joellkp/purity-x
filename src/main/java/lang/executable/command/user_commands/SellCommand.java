@@ -1,16 +1,16 @@
 package lang.executable.command.user_commands;
 
 import io.messenger.*;
+import lang.executable.Permissions;
 import lang.executable.command.Command;
 import lang.executable.command.CommandProperties;
-import lang.executable.Permissions;
+import lang.executable.item.Item;
+import lang.executable.item.ItemHandler;
+import lang.executable.item.ItemProperties;
 import lang.executable.item.items.valuable_items.Jewelry;
 import lang.executable.item.items.valuable_items.Junk;
 import lang.executable.item.items.valuable_items.Metal;
 import lang.executable.sessions.SessionResponseType;
-import lang.executable.item.Item;
-import lang.executable.item.ItemHandler;
-import lang.executable.item.ItemProperties;
 import net.dv8tion.jda.api.entities.MessageEmbed;
 import net.dv8tion.jda.api.events.interaction.ButtonClickEvent;
 import net.dv8tion.jda.api.events.interaction.SlashCommandEvent;
@@ -52,12 +52,16 @@ public class SellCommand extends UserCommand  {
             return false;
         }
         item = ItemHandler.makeItem(itemName);
-        return ownsItemAmount(itemName, amount)
+        return ownsItem(itemName)
                 && itemIsSellable();
     }
 
     @Override
     public boolean use() {
+        if(user.getItemAmount(item) < amount || amount <= 0) {
+            amount = user.getItemAmount(item);
+        }
+
         switch(item.getClass().getSimpleName()) {
             case "Junk" -> money = server.getRateManager().getJunkRate() * amount;
             case "Metal" -> money = server.getRateManager().getMetalRate() * amount;

@@ -47,6 +47,7 @@ public enum ErrorMessages implements ResponseMessage {
     ALREADY_MARRIED("%s ist bereits verheiratet! Aktuell darf man mit nur einem User verheiratet sein."),
     MESSAGE_TOO_LONG("Die angegebene Nachricht ist zu lang! Maximal **%d** Zeichen sind erlaubt!"),
     WRONG_USAGE("Den Befehl kannst du hier nicht verwenden."),
+    ALREADY_REDEEMED("Du hast diese Aktion bereits eingelöst!"),
     ;
 
     private String message;

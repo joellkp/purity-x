@@ -20,6 +20,10 @@ public class Jewelry extends Item {
 
     public Jewelry() {}
 
+    public Jewelry(int amount) {
+        super(amount);
+    }
+
     public Jewelry(UseItemCommand command) {
         super(command);
     }

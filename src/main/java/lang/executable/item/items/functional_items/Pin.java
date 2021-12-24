@@ -25,6 +25,10 @@ public class Pin extends Item {
 
     public Pin() {}
 
+    public Pin(int amount) {
+        super(amount);
+    }
+
     public Pin(UseItemCommand command) {
         super(command);
     }

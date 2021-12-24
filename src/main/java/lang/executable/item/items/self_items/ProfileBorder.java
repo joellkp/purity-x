@@ -2,7 +2,10 @@ package lang.executable.item.items.self_items;
 
 import constants.Constants;
 import constants.ConstantsBorderRoles;
-import io.messenger.*;
+import io.messenger.ActionRowFactory;
+import io.messenger.EmbedFactory;
+import io.messenger.Messages;
+import io.messenger.Messenger;
 import lang.executable.command.user_commands.UseItemCommand;
 import lang.executable.item.Item;
 import lang.executable.item.ItemProperties;
@@ -32,6 +35,10 @@ public class ProfileBorder extends Item {
     private transient ConstantsBorderRoles selectedOption = null;
 
     public ProfileBorder() {}
+
+    public ProfileBorder(int amount) {
+        super(amount);
+    }
 
     public ProfileBorder(UseItemCommand command) {
         super(command);

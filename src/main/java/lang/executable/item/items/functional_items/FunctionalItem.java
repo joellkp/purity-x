@@ -9,6 +9,10 @@ public abstract class FunctionalItem extends Item {
 
     public FunctionalItem() {}
 
+    public FunctionalItem(int amount) {
+        super(amount);
+    }
+
     public FunctionalItem(UseItemCommand command) {
         super(command);
         amount = event.getOptionsByName("menge").isEmpty() ? 1 : (int) event.getOption("menge").getAsDouble();

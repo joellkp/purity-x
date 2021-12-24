@@ -33,6 +33,10 @@ public abstract class Item extends Executable implements ItemFactory {
 
     public Item() {}
 
+    public Item(int amount) {
+        this.amount = amount;
+    }
+
     public Item(UseItemCommand command) {
         super();
         this.event = command.getEvent();
@@ -83,7 +87,7 @@ public abstract class Item extends Executable implements ItemFactory {
     }
 
     public boolean userHasItemAmount(int amount) {
-        if(user.getItemAmount(this) >= amount) {
+        if(user.getItemAmount(this) >= amount && amount > 0) {
             return true;
         }
         response = EmbedFactory.errorResponse(command, ErrorMessages.NOT_ENOUGH_ITEMS, this.getClass().getAnnotation(ItemProperties.class).emote(), this.getClass().getAnnotation(ItemProperties.class).name(), amount);
@@ -94,10 +98,6 @@ public abstract class Item extends Executable implements ItemFactory {
         String s = this.getClass().getAnnotation(ItemProperties.class).emote().split(":")[2];
         s = s.substring(0, s.length() - 1);
         return Long.parseLong(s);
-    }
-
-    public Item(int amount) {
-        this.amount = amount;
     }
 
     public static Item fromString(String string) {

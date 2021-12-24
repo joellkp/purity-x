@@ -22,6 +22,10 @@ public class ImagePermission extends FunctionalItem {
 
     public ImagePermission() {}
 
+    public ImagePermission(int amount) {
+        super(amount);
+    }
+
     public ImagePermission(UseItemCommand command) {
         super(command);
     }

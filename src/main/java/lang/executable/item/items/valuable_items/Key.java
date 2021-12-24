@@ -16,6 +16,10 @@ public class Key extends Item {
 
     public Key() {}
 
+    public Key(int amount) {
+        super(amount);
+    }
+
     public Key(UseItemCommand command) {
         super(command);
     }

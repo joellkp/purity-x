@@ -9,11 +9,11 @@ import lang.Server;
 import lang.User;
 import lang.executable.item.Item;
 import lang.executable.item.ItemHandler;
+import lang.executable.item.items.event_items.EventBadge;
 import lang.executable.item.items.self_items.ColorChooser1;
 import org.junit.jupiter.api.Test;
 
 import java.io.*;
-import java.time.OffsetDateTime;
 
 public class ClanJobsTest {
 
@@ -78,5 +78,12 @@ public class ClanJobsTest {
         for(int i = 1; i <= 5; i++) {
             System.out.println(i);
         }
+    }
+
+    @Test
+    public void testEmbedBadgeNames() {
+        EventBadge.EventBadge1Christmas2021 christmas2021 = new EventBadge.EventBadge1Christmas2021();
+
+        System.out.println(christmas2021.getClass().getSuperclass().getSimpleName());
     }
 }

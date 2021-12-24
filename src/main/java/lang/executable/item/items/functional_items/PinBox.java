@@ -20,6 +20,10 @@ public class PinBox extends FunctionalItem {
 
     public PinBox() {}
 
+    public PinBox(int amount) {
+        super(amount);
+    }
+
     public PinBox(UseItemCommand command) {
         super(command);
     }

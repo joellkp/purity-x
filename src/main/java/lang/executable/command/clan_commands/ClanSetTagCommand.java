@@ -1,6 +1,9 @@
 package lang.executable.command.clan_commands;
 
-import io.messenger.*;
+import io.messenger.EmbedFactory;
+import io.messenger.ErrorMessages;
+import io.messenger.Messages;
+import io.messenger.Messenger;
 import lang.executable.Permissions;
 import lang.executable.command.Command;
 import lang.executable.command.CommandProperties;
@@ -48,7 +51,7 @@ public class ClanSetTagCommand extends ClanCommand {
             for (Long id : clan.getClanMemberMap().keySet()) {
                 event.getGuild().addRoleToMember(id, role).complete();
             }
-            event.getGuild().modifyRolePositions().selectPosition(role).moveTo(event.getGuild().getRoles().size() - (18 + server.getRoleColorMap().size())).complete();
+            event.getGuild().modifyRolePositions().selectPosition(role).moveTo(event.getGuild().getRoles().size() - (20 + server.getRoleColorMap().size())).complete();
         } else {
             server.getClanTagMap().remove(clan.getTag());
             Role role = event.getGuild().getRoleById(clan.getRoleId());

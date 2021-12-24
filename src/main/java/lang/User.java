@@ -22,6 +22,7 @@ public class User
     private boolean ping = false;
     private boolean jailed = false;
     private boolean hasBoosted = false;
+    private boolean redeemed = false;
     private boolean leftDuringPunishment = false;
     private int messageCount = 0;
     private int voiceMinutesCount = 0;
@@ -34,6 +35,7 @@ public class User
     private List<Item> inventory = new ArrayList<>();
     private long marriedUserId = 0;
     private OffsetDateTime marriageDate = null;
+    private int redeemCount = 0;
     private transient long voiceChannelId = 0;
     private transient List<Clan> clans = new ArrayList<>();
     private transient boolean removePin = false;
@@ -86,6 +88,24 @@ public class User
 
         item.setAmount(amount);
         inventory.add(item);
+    }
+
+    public void addItemToInventory(Item item) {
+        for(Item i : inventory) {
+            if(i.getClass().equals(item.getClass())) {
+                i.setAmount(i.getAmount() + item.getAmount());
+                return;
+            }
+        }
+
+        item.setAmount(item.getAmount());
+        inventory.add(item);
+    }
+
+    public void addItemsToInventory(List<Item> items) {
+        for(Item item : items) {
+            addItemToInventory(item);
+        }
     }
 
     public long getUserId() {
@@ -306,5 +326,21 @@ public class User
 
     public void setRemovePin(boolean removePin) {
         this.removePin = removePin;
+    }
+
+    public boolean isRedeemed() {
+        return redeemed;
+    }
+
+    public void setRedeemed(boolean redeemed) {
+        this.redeemed = redeemed;
+    }
+
+    public int getRedeemCount() {
+        return redeemCount;
+    }
+
+    public void setRedeemCount(int redeemCount) {
+        this.redeemCount = redeemCount;
     }
 }

@@ -23,6 +23,10 @@ public class ImageLicense extends Item {
 
     public ImageLicense() {}
 
+    public ImageLicense(int amount) {
+        super(amount);
+    }
+
     public ImageLicense(UseItemCommand command) {
         super(command);
     }

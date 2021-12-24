@@ -21,6 +21,10 @@ public class QuarterExpansion extends ClanItem {
 
     public QuarterExpansion() {}
 
+    public QuarterExpansion(int amount) {
+        super(amount);
+    }
+
     public QuarterExpansion(UseItemCommand command) {
         super(command);
     }

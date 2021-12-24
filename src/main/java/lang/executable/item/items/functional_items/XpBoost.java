@@ -22,6 +22,10 @@ public class XpBoost extends FunctionalItem {
 
     public XpBoost() {}
 
+    public XpBoost(int amount) {
+        super(amount);
+    }
+
     public XpBoost(UseItemCommand command) {
         super(command);
     }

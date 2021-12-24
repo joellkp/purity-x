@@ -21,7 +21,6 @@ public class Constants {
     public static final String BACKUP_PATH = "value_299"; 
     public static final String TEMP = "value_300"; 
     public static final double XP_GAIN_AMOUNT = 5.0;
-    public static final double XP_MULTIPLIER = 1.0;
     public static final Map<Integer, Double> XP_REQUIRED_LEVEL_UP = new HashMap<>();
     public static final int REQUIRED_LEVEL_FOR_CLAN = 15;
     public static final String DEFAULT_PIN_EMOTE_NAME = "pinD";

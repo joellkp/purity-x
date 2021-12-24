@@ -28,6 +28,10 @@ public class QuarterLicense extends ClanItem {
 
     public QuarterLicense() {}
 
+    public QuarterLicense(int amount) {
+        super(amount);
+    }
+
     public QuarterLicense(UseItemCommand command) {
         super(command);
     }

@@ -22,6 +22,10 @@ public class GoldenPin extends Item {
 
     public GoldenPin() {}
 
+    public GoldenPin(int amount) {
+        super(amount);
+    }
+
     public GoldenPin(UseItemCommand command) {
         super(command);
     }

@@ -70,6 +70,7 @@ public class ActionRowFactory {
 
     public static ActionRow clanJobSelection(Clan clan, @Nullable ClanJobs selectedOption) {
         SelectionMenu.Builder builder = SelectionMenu.create(String.valueOf(clan.getName()));
+
         for(var job : ClanJobs.values()) {
             if(job.getRequiredXp() <= clan.getClanXpAmount()) {
                 if(clan.getCurrentClanJob().equals(job)) {
@@ -79,6 +80,7 @@ public class ActionRowFactory {
                 }
             }
         }
+
         builder.setPlaceholder(selectedOption == null ? "Job auswählen..." : selectedOption.getName());
         return ActionRow.of(builder.build());
     }
@@ -87,6 +89,7 @@ public class ActionRowFactory {
         SelectionMenu.Builder builder = SelectionMenu.create("cc");
         List<Long> roleList = item.getEvent().getMember().getRoles().stream().map(Role::getIdLong).collect(Collectors.toList());
         Map<String, Long> roleMap = item.getServer().getRoleColorMap();
+
         for(ConstantsColorRoles color : ConstantsColorRoles.getRoleList(grade)) {
             if(!roleList.contains(roleMap.get(color.toString()))) {
                 builder.addOption(color.getGerman(), color.toString(), Emoji.fromMarkdown(color.getEmote()));
@@ -100,8 +103,9 @@ public class ActionRowFactory {
         SelectionMenu.Builder builder = SelectionMenu.create("pb");
         List<Long> roleList = item.getEvent().getMember().getRoles().stream().map(Role::getIdLong).collect(Collectors.toList());
         Map<String, Long> roleMap = item.getServer().getRoleBorderMap();
+
         for(ConstantsBorderRoles border : ConstantsBorderRoles.values()) {
-            if(!roleList.contains(roleMap.get(border.toString()))) {
+            if(!roleList.contains(roleMap.get(border.toString() + "1"))) {
                 Role role = item.getEvent().getGuild().getRoleById(roleMap.get(border.toString() + "2"));
                 builder.addOption(border.getGerman(), border.toString(), role.getName(), Emoji.fromMarkdown(border.getEmote()));
             }
