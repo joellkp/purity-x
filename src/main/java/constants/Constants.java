@@ -17,9 +17,9 @@ import java.util.Map;
 
 public class Constants {
 
-    public static final String PATH = "value_298"; 
-    public static final String BACKUP_PATH = "value_299"; 
-    public static final String TEMP = "value_300"; 
+    public static final String PATH = "value_399"; 
+    public static final String BACKUP_PATH = "value_400"; 
+    public static final String TEMP = "value_401"; 
     public static final double XP_GAIN_AMOUNT = 5.0;
     public static final Map<Integer, Double> XP_REQUIRED_LEVEL_UP = new HashMap<>();
     public static final int REQUIRED_LEVEL_FOR_CLAN = 15;

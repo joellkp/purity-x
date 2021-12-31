@@ -54,11 +54,11 @@ public class RemoveItemCommand extends AdminCommand {
             amount = -amount;
             for(User user : server.getUsers().values()) {
                 Item b = ItemHandler.makeItem(itemName);
-                user.addItemToInventory(b, amount);
+                user.removeItemFromInventory(b, amount);
             }
             response = EmbedFactory.teamEmbed(this, TeamMessages.REMOVEITEM_ALL, amount, i.getClass().getAnnotation(ItemProperties.class).emote(), i.getClass().getAnnotation(ItemProperties.class).name());
         } else {
-            mentionedUser.addItemToInventory(ItemHandler.makeItem(itemName), amount);
+            mentionedUser.removeItemFromInventory(ItemHandler.makeItem(itemName), amount);
             response = EmbedFactory.teamEmbed(this, TeamMessages.REMOVEITEM, amount, i.getClass().getAnnotation(ItemProperties.class).emote(), i.getClass().getAnnotation(ItemProperties.class).name(), mentionedUserD.getAsMention());
         }
         Messenger.respond(event, response, true);
