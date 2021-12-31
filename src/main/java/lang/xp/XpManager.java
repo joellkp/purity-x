@@ -43,7 +43,7 @@ public class XpManager {
 
     public synchronized void manageVoice(User user) {
         Member member = PurityBot.jda.getGuildById(server.getServerId()).retrieveMemberById(user.getUserId()).complete();
-        if(user.getCooldown(CooldownType.VOICE_XP).expired() && member.getVoiceState().inVoiceChannel()) {
+        if(member.getVoiceState().inVoiceChannel()) {
             if(member.getVoiceState().getChannel().getMembers().size() >= 2 && !member.getVoiceState().isMuted()) {
                 user.setVoiceMinutesCount(user.getVoiceMinutesCount() + 1);
                 user.setDailyVoiceMinutesCount(user.getDailyVoiceMinutesCount() + 1);

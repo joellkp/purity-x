@@ -61,6 +61,7 @@ public class ItemHandler {
             String name = item.getClass().getAnnotation(ItemProperties.class).name().toLowerCase();
             String[] aliases = item.getClass().getAnnotation(ItemProperties.class).alias();
 
+            itemMap.put(item.getClass().getSimpleName().toLowerCase(), item);
             itemMap.put(name, item);
             if(aliases != null) {
                 for(String a : aliases) {

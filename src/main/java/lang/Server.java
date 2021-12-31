@@ -8,7 +8,9 @@ import io.messenger.EmbedFactory;
 import io.messenger.EventMessages;
 import io.messenger.Messenger;
 import lang.clans.Clan;
+import lang.executable.cooldown.Cooldown;
 import lang.executable.cooldown.CooldownChecker;
+import lang.executable.cooldown.CooldownType;
 import lang.executable.item.RateManager;
 import lang.executable.item.items.valuable_items.Jewelry;
 import lang.executable.item.items.valuable_items.Junk;
@@ -119,7 +121,7 @@ public class Server {
         }
     }
 
-    public synchronized void update() {
+    public void update() {
         totalJunkAmount = 0;
         totalMetalAmount = 0;
         totalJewelryAmount = 0;
@@ -140,12 +142,16 @@ public class Server {
         }
     }
 
-    public synchronized void onNewDay() {
+    public void onNewDay() {
         checkBirthdays();
         for(User user : users.values()) {
             if(user != null && !user.isBanned()) {
                 user.setDailyVoiceMinutesCount(0);
                 user.setDailyMessageCount(0);
+                if(user.getCooldowns().containsKey(CooldownType.VOICE_XP)) {
+                    user.getCooldowns().remove(CooldownType.VOICE_XP);
+                    user.getCooldowns().put(CooldownType.VOICE_XP, new Cooldown(CooldownType.VOICE_XP));
+                }
             }
         }
         if(dateChannelId != 0) {

@@ -56,7 +56,7 @@ public class BoosterListener extends ListenerAdapter {
                 }
                 if(server.getRoleColorMap().containsKey("custom " + user.getUserId())) {
                     Role roleRemove = guild.getRoleById(server.getRoleColorMap().get("custom " + user.getUserId()));
-                    Role roleAdd = guild.getRoleById(user.getPreviousColorRole().toString());
+                    Role roleAdd = guild.getRoleById(server.getRoleColorMap().get(user.getPreviousColorRole().toString()));
                     guild.removeRoleFromMember(id, roleRemove).complete();
                     guild.addRoleToMember(id, roleAdd).complete();
                 }

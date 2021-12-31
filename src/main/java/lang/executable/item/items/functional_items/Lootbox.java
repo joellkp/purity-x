@@ -60,7 +60,7 @@ public class Lootbox extends Item {
         return true;
     }
 
-    public static Map<ItemFactory, Double> itemChancesMap = new HashMap<>() {{
+    private final transient static Map<ItemFactory, Double> itemChancesMap = new HashMap<>() {{
         put(new ColorChooser1(), 0.02);
         put(new ColorChooser2(), 0.005);
         put(new ImageLicenseBox(), 0.01);
@@ -78,9 +78,8 @@ public class Lootbox extends Item {
         put(new XpBoost(), 0.01);
         put(new Ring(), 0.005);
     }};
-
-    public static TreeMap<Double, ItemFactory> itemChancesTreeMap = new TreeMap<>();
-    private static final Random random = new Random();
+    private final transient static TreeMap<Double, ItemFactory> itemChancesTreeMap = new TreeMap<>();
+    private final transient static Random random = new Random();
 
     public static void initializeItemTreeMap() {
         double total = 0.0d;
@@ -109,6 +108,5 @@ public class Lootbox extends Item {
     public static Item drawRandomItem() {
         return itemChancesTreeMap.ceilingEntry(random.nextDouble()).getValue().newInstance();
     }
-
 
 }

@@ -48,9 +48,9 @@ public class EventBadge extends Item {
     }
 
     @ItemProperties(
-            name = "value_408",
+            name = "2021 Weihnachten",
             alias = { "eventbadge1christmas2021" },
-            emote = "value_409",
+            emote = "value_413",
             description = " ",
             imageUrl = "https://example.invalid/resource/371"
     )
@@ -70,9 +70,9 @@ public class EventBadge extends Item {
     }
 
     @ItemProperties(
-            name = "value_410",
+            name = "2022 Neujahr",
             alias = { "eventbadge2newyear2022" },
-            emote = "value_411",
+            emote = "value_414",
             description = " ",
             imageUrl = "https://example.invalid/resource/371"
     )

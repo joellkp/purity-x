@@ -54,7 +54,7 @@ public class PurityBot {
         CommandHandler.updateCommandList();
     }
 
-    private static void loadData() {
+    private synchronized static void loadData() {
         for(Guild g : jda.getGuilds()) {
             try {
                 Server server = DataManager.loadServer(g.getIdLong());
@@ -67,7 +67,10 @@ public class PurityBot {
                         if(member.getVoiceState().inVoiceChannel()) {
                             user.getCooldowns().put(CooldownType.VOICE_XP, new Cooldown(CooldownType.VOICE_XP));
                         } else {
-                            user.getCooldowns().remove(CooldownType.VOICE_XP, new Cooldown(CooldownType.VOICE_XP));
+                            user.getCooldowns().remove(CooldownType.VOICE_XP);
+                        }
+                        if(user.isBanned()) {
+                            user.setBanned(false);
                         }
                     }
                 }

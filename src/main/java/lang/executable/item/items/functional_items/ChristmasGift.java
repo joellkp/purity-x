@@ -15,7 +15,7 @@ import java.util.List;
 
 @ItemProperties(
         name = "Weihnachts-Geschenk",
-        alias = { "gift", "weihnachts geschenk", "christmas gift" },
+        alias = { "gift", "weihnachts geschenk", "christmas gift", "christmasgift" },
         emote = "<a:icon_400295:400295>",
         description = " ",
         imageUrl = "https://example.invalid/resource/412"

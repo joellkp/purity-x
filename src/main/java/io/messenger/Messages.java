@@ -53,6 +53,8 @@ public enum Messages implements ResponseMessage {
     LOOTBOX_SUCCESS1("Hinweis: %s %s"),
     LOOTBOX_SUCCESS2("Hinweis: %s %s %s %s"),
     CHRISTMASGIFT_SUCCESS("%s öffnet ein %s `Weihnachts-Geschenk` und erhält:\n\n%s\n\n**__Frohe Weihnachten wünscht dir das Serverteam!__**"),
+    FORTUNE_COOKIE_1("%s bricht den %s `Glückskeks` entzwei..."),
+    FORTUNE_COOKIE_2("%s bricht den %s `Glückskeks` entzwei...\nund liest den sich dort drin befindenen Zettel:\n\n\"*%s*\"\n\nZusätzlich befindet sich drin:\n\n%s\n\n**__Ein frohes neues Jahr wünscht dir das Serverteam!__**"),
     OPEN_TICKET_SUCCESS("Du hast erfolgreich ein Ticket eröffnet. Dein Channel ist %s.\nDamit dir mit deinem Anliegen so schnell wie möglich geholfen werden kann, beschreibe es direkt dort.\n\nDu kannst das Ticket jederzeit mit `/close` schließen."),
     PING_TOGGLE_SUCCESS("Direkte Pings von *internen Events* wurden %s."),
     ROLE_GIVE_SUCCESS("Dir wurde erfolgreich die Rolle **%s** %s."),

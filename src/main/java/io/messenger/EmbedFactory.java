@@ -268,7 +268,12 @@ public class EmbedFactory {
                 eb.addField(field);
             }
         } else {
-            String description = ARROW_EMOTE + "%s".formatted(message.getContentRaw()) + "\n\n[**Nachrichtenlink**](" + message.getJumpUrl() + ")";
+            String description;
+            if(message.getContentRaw().equals("")) {
+                description = "\n\n[**Nachrichtenlink**](" + message.getJumpUrl() + ")";
+            } else {
+                description = "\"%s\"".formatted(message.getContentRaw()) + "\n\n[**Nachrichtenlink**](" + message.getJumpUrl() + ")";
+            }
             eb.setDescription(description);
         }
         if(message.getAuthor().getIdLong() != 400123L) {

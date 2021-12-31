@@ -51,7 +51,7 @@ public class AddItemCommand extends AdminCommand {
     public boolean use() {
         Item i = ItemHandler.makeItem(itemName);
         if(mentionedUserD.getIdLong() == Constants.BOT_ID && amount < 0) {
-            amount = 0 - amount;
+            amount = -amount;
             for(User user : server.getUsers().values()) {
                 Item b = ItemHandler.makeItem(itemName);
                 user.addItemToInventory(b, amount);

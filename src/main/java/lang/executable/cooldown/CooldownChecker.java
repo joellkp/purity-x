@@ -1,8 +1,5 @@
 package lang.executable.cooldown;
 
-import io.messenger.EmbedFactory;
-import io.messenger.EventMessages;
-import io.messenger.Messenger;
 import lang.PurityBot;
 import lang.Server;
 import lang.User;
@@ -44,7 +41,7 @@ public class CooldownChecker {
         }
         if(cooldowns.containsKey(CooldownType.BOOST) && cooldowns.get(CooldownType.BOOST).expired()) {
             Member member = PurityBot.jda.getGuildById(server.getServerId()).retrieveMemberById(user.getUserId()).complete();
-            Messenger.postEvent(true, member.getAsMention(), server, EmbedFactory.event("Hinweis 350", null, null, EventMessages.DAILYMESSAGE250, member.getAsMention()));
+             
             cooldowns.get(CooldownType.BOOST).extend(Duration.ofDays(30));
             user.addItemToInventory(new PinBox(), 1);
             user.addItemToInventory(new ImageLicenseBox(), 1);

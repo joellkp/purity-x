@@ -32,7 +32,7 @@ public class VoiceActionListener extends ListenerAdapter {
             createVoice(user, event.getMember(), createVoiceChannel, event.getGuild());
         }
 
-        if(!user.getCooldowns().containsKey(CooldownType.VOICE_XP)) {
+        if(!user.getCooldowns().containsKey(CooldownType.VOICE_XP) || (user.getCooldowns().containsKey(CooldownType.VOICE_XP)) && user.getCooldown(CooldownType.VOICE_XP).expired()) {
             user.getCooldowns().put(CooldownType.VOICE_XP, new Cooldown(CooldownType.VOICE_XP));
         }
     }
@@ -60,7 +60,7 @@ public class VoiceActionListener extends ListenerAdapter {
             event.getChannelJoined().getManager().putMemberPermissionOverride(user.getUserId(), EnumSet.of(Permission.MANAGE_CHANNEL), null).queueAfter(500, TimeUnit.MILLISECONDS);
         }
 
-        if(!user.getCooldowns().containsKey(CooldownType.VOICE_XP)) {
+        if(!user.getCooldowns().containsKey(CooldownType.VOICE_XP) || (user.getCooldowns().containsKey(CooldownType.VOICE_XP)) && user.getCooldown(CooldownType.VOICE_XP).expired()) {
             user.getCooldowns().put(CooldownType.VOICE_XP, new Cooldown(CooldownType.VOICE_XP));
         }
 

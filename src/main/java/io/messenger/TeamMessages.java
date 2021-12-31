@@ -5,6 +5,7 @@ public enum TeamMessages implements ResponseMessage {
     ADDITEM("**%d** %s `%s` %s gegeben."),
     ADDITEM_ALL("**%d** %s `%s` jedem gegeben."),
     REMOVEITEM("**%d** %s `%s` von %s entfernt."),
+    REMOVEITEM_ALL("**%d** %s `%s` jedem entfernt."),
     ADDMONEY("**%1$,.2f** Credits an %2$s gegeben."),
     XPMULTI("Server XP Multiplier auf **%1$,.2f** gesetzt."),
     PERM("%s Recht `%s` %s."),

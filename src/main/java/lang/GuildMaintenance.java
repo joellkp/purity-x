@@ -62,6 +62,7 @@ public class GuildMaintenance implements Runnable {
             }
             catch (InterruptedException | IOException e) {
                 e.printStackTrace();
+                run();
             }
         }
         run();

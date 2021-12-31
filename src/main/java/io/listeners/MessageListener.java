@@ -24,8 +24,6 @@ import net.dv8tion.jda.api.hooks.ListenerAdapter;
 import org.jetbrains.annotations.NotNull;
 
 import java.net.URL;
-import java.time.Duration;
-import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -116,6 +114,9 @@ public class MessageListener extends ListenerAdapter {
                     }
                 }
             }
+            try{
+                Thread.sleep(500);
+            } catch (InterruptedException ignored) { }
             MessageLog msg = messages.get(event.getMessageIdLong());
             Server server = Server.servers.get(event.getGuild().getIdLong());
             AuditLogEntry entry = event.getGuild().retrieveAuditLogs().type(ActionType.MESSAGE_DELETE).limit(1).complete().get(0);
@@ -123,9 +124,6 @@ public class MessageListener extends ListenerAdapter {
             net.dv8tion.jda.api.entities.User deleter = entry.getUser();
             if(msg.getContent().isBlank()) {
                 return;
-            }
-            if(Duration.between(OffsetDateTime.now(), entry.getTimeCreated()).toSeconds() < 2 && !entry.getUser().isBot()) {
-                deleter = event.getGuild().retrieveMemberById(msg.getAuthorId()).complete().getUser();
             }
             Messenger.log(server, EmbedFactory.log("Nachricht gelöscht von " + deleter.getName() , deleter.getEffectiveAvatarUrl(), Messages.LOG_MESSAGE_DELETE, deleter.getAsMention(), author, event.getChannel().getAsMention(), msg.getContent()));
              

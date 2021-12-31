@@ -1,11 +1,13 @@
 package lang.executable.command.admin_commands;
 
+import constants.Constants;
 import io.messenger.EmbedFactory;
 import io.messenger.Messenger;
 import io.messenger.TeamMessages;
+import lang.User;
+import lang.executable.Permissions;
 import lang.executable.command.Command;
 import lang.executable.command.CommandProperties;
-import lang.executable.Permissions;
 import lang.executable.item.Item;
 import lang.executable.item.ItemHandler;
 import lang.executable.item.ItemProperties;
@@ -47,13 +49,20 @@ public class RemoveItemCommand extends AdminCommand {
 
     @Override
     public boolean use() {
-        if(ItemHandler.itemExists(itemName)) {
-            Item i = ItemHandler.makeItem(itemName);
-            mentionedUser.removeItemFromInventory(i, amount);
+        Item i = ItemHandler.makeItem(itemName);
+        if(mentionedUserD.getIdLong() == Constants.BOT_ID && amount < 0) {
+            amount = -amount;
+            for(User user : server.getUsers().values()) {
+                Item b = ItemHandler.makeItem(itemName);
+                user.addItemToInventory(b, amount);
+            }
+            response = EmbedFactory.teamEmbed(this, TeamMessages.REMOVEITEM_ALL, amount, i.getClass().getAnnotation(ItemProperties.class).emote(), i.getClass().getAnnotation(ItemProperties.class).name());
+        } else {
+            mentionedUser.addItemToInventory(ItemHandler.makeItem(itemName), amount);
             response = EmbedFactory.teamEmbed(this, TeamMessages.REMOVEITEM, amount, i.getClass().getAnnotation(ItemProperties.class).emote(), i.getClass().getAnnotation(ItemProperties.class).name(), mentionedUserD.getAsMention());
-            Messenger.respond(event, response, true);
-            Messenger.log(server, response);
         }
+        Messenger.respond(event, response, true);
+        Messenger.log(server, response);
         return true;
     }
 }
