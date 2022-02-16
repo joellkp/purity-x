@@ -1,5 +1,6 @@
 package lang.executable.command.info_commands;
 
+import constants.Constants;
 import io.messenger.ActionRowFactory;
 import io.messenger.EmbedFactory;
 import io.messenger.Messenger;
@@ -17,6 +18,8 @@ import net.dv8tion.jda.api.events.interaction.SlashCommandEvent;
         embed = "Shop"
 )
 public class ShopCommand extends InfoCommand {
+
+    private static int maxPage = (Constants.SHOP_ITEM_ORDER.size() + 5) / 6;
 
     public ShopCommand() {}
 
@@ -36,16 +39,16 @@ public class ShopCommand extends InfoCommand {
 
     @Override
     public boolean use() {
-        Messenger.respond(this, event, EmbedFactory.shopEmbed(this, 1), ActionRowFactory.pageButtons(1), SessionResponseType.BUTTON);
+        Messenger.respond(this, event, EmbedFactory.shopEmbed(this, 1, maxPage), ActionRowFactory.pageButtons(1, maxPage), SessionResponseType.BUTTON);
         return true;
     }
 
     @Override
     public boolean state_0() {
         ButtonClickEvent newEvent = (ButtonClickEvent) session.getNewEvent();
-        int page = Integer.parseInt(newEvent.getButton().getId());
+        int page = Integer.parseInt(newEvent.getButton().getId().split(" ")[1]);
 
-        Messenger.edit(newEvent, EmbedFactory.shopEmbed(this, page), ActionRowFactory.pageButtons(page));
+        Messenger.edit(newEvent, EmbedFactory.shopEmbed(this, page, maxPage), ActionRowFactory.pageButtons(page, (Constants.SHOP_ITEM_ORDER.size() + 5) / 6));
         return false;
     }
 }

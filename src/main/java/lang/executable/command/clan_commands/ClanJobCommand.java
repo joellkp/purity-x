@@ -85,7 +85,7 @@ public class ClanJobCommand extends ClanCommand{
         response = EmbedFactory.clanJobEmbed(this, selectedOption);
         ActionRow selectionMenu = ActionRowFactory.clanJobSelection(clan, selectedOption);
 
-        if(!selectedOption.equals(ClanJobs.DEFAULT) && !selectedOption.equals(clan.getCurrentClanJob()) && !clan.getClanMemberMap().get(user.getUserId()).equals(ClanRoles.USER)) {
+        if(!selectedOption.equals(ClanJobs.DEFAULT) && !selectedOption.equals(clan.getCurrentClanJob()) && (!clan.getClanMemberMap().get(user.getUserId()).equals(ClanRoles.USER) || (!clan.getClanMemberMap().get(user.getUserId()).equals(ClanRoles.SUPP)))) {
             ActionRow button;
             if(clan.getClanJobSelectCooldown() != null && clan.getCurrentClanJob() != ClanJobs.DEFAULT) {
                 if(clan.getClanJobSelectCooldown().expired()) {
@@ -101,7 +101,7 @@ public class ClanJobCommand extends ClanCommand{
                 button = ActionRow.of(Button.success("q", "Job annehmbar in %d Stunden und %d Minuten".formatted(duration.toHoursPart(), duration.toMinutesPart())).asDisabled());
             }
             Messenger.edit(this, event, SessionState.DEFAULT, response, List.of(selectionMenu, button), SessionResponseType.SELECTION, SessionResponseType.BUTTON);
-        } else if(!selectedOption.equals(ClanJobs.DEFAULT) && clan.getCurrentClanJob().equals(selectedOption) && !clan.getClanMemberMap().get(user.getUserId()).equals(ClanRoles.USER)) {
+        } else if(!selectedOption.equals(ClanJobs.DEFAULT) && clan.getCurrentClanJob().equals(selectedOption) && (!clan.getClanMemberMap().get(user.getUserId()).equals(ClanRoles.USER)) || (!clan.getClanMemberMap().get(user.getUserId()).equals(ClanRoles.SUPP))) {
             ActionRow cancelButton = ActionRowFactory.cancelButton("Aktuellen Job abbrechen");
             Messenger.edit(this, event, SessionState.DEFAULT, response, List.of(selectionMenu, cancelButton), SessionResponseType.SELECTION, SessionResponseType.BUTTON);
         } else {
@@ -119,6 +119,7 @@ public class ClanJobCommand extends ClanCommand{
 
             clan.setCurrentClanJob(ClanJobs.DEFAULT);
             clan.setCurrentClanJobEnd(null);
+
         } else {
             clan.setCurrentClanJob(selectedOption);
             clan.setCurrentClanJobEnd(new Cooldown(CooldownType.CLAN_JOB, Duration.ofMinutes(selectedOption.getDuration())));

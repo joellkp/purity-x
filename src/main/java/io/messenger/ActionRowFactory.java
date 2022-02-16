@@ -57,16 +57,22 @@ public class ActionRowFactory {
         );
     }
 
-    public static ActionRow pageButtons(int page) {
-        Button left = Button.primary(String.valueOf(page - 1), Emoji.fromMarkdown("◀"));
-        Button right = Button.primary(String.valueOf(page + 1), Emoji.fromMarkdown("▶"));
+    public static ActionRow pageButtons(int page, int maxPage) {
+        Button farLeft = Button.primary("START " + 1, Emoji.fromMarkdown("⏪"));
+        Button left = Button.primary("PAGE " + (page - 1), Emoji.fromMarkdown("◀"));
+        Button right = Button.primary("PAGE " + (page + 1), Emoji.fromMarkdown("▶"));
+        Button farRight = Button.primary("END " + maxPage, Emoji.fromMarkdown("⏩"));
         if(page == 1) {
             left = left.asDisabled();
-        } else if(page == 3) {
+            farLeft = farLeft.asDisabled();
+        } else if(page == maxPage) {
             right = right.asDisabled();
+            farRight = farRight.asDisabled();
         }
-        return ActionRow.of(left, right);
+        return ActionRow.of(farLeft, left, right, farRight);
     }
+
+
 
     public static ActionRow clanJobSelection(Clan clan, @Nullable ClanJobs selectedOption) {
         SelectionMenu.Builder builder = SelectionMenu.create(String.valueOf(clan.getName()));

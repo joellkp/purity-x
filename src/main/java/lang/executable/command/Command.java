@@ -7,6 +7,7 @@ import lang.User;
 import lang.executable.Executable;
 import lang.executable.Permissions;
 import lang.executable.cooldown.Cooldown;
+import lang.executable.cooldown.CooldownType;
 import net.dv8tion.jda.api.entities.Member;
 import net.dv8tion.jda.api.entities.MessageEmbed;
 import net.dv8tion.jda.api.events.interaction.SlashCommandEvent;
@@ -86,6 +87,14 @@ public abstract class Command extends Executable implements CommandFactory {
             return true;
         }
         response = EmbedFactory.errorResponse(this, ErrorMessages.COOLDOWN_NOT_UP, cooldown.getCooldownType().getName(), cooldown.getExpireTime().toEpochSecond());
+        return false;
+    }
+
+    public boolean cooldownUp(CooldownType cooldownType) {
+        if(!user.getCooldowns().containsKey(cooldownType) || user.getCooldown(cooldownType).expired()) {
+            return true;
+        }
+        response = EmbedFactory.errorResponse(this, ErrorMessages.COOLDOWN_NOT_UP, cooldownType.getName(), user.getCooldown(cooldownType).getExpireTime().toEpochSecond());
         return false;
     }
 

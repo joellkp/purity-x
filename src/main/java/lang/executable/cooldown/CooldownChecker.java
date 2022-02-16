@@ -1,5 +1,8 @@
 package lang.executable.cooldown;
 
+import io.messenger.EmbedFactory;
+import io.messenger.EventMessages;
+import io.messenger.Messenger;
 import lang.PurityBot;
 import lang.Server;
 import lang.User;
@@ -41,7 +44,7 @@ public class CooldownChecker {
         }
         if(cooldowns.containsKey(CooldownType.BOOST) && cooldowns.get(CooldownType.BOOST).expired()) {
             Member member = PurityBot.jda.getGuildById(server.getServerId()).retrieveMemberById(user.getUserId()).complete();
-             
+            Messenger.postEvent(true, member.getAsMention(), server, EmbedFactory.event("28 Tage lang geboostet", null, null, EventMessages.BOOSTER28, member.getAsMention()));
             cooldowns.get(CooldownType.BOOST).extend(Duration.ofDays(30));
             user.addItemToInventory(new PinBox(), 1);
             user.addItemToInventory(new ImageLicenseBox(), 1);
@@ -58,7 +61,7 @@ public class CooldownChecker {
         }
         if(cooldowns.containsKey(CooldownType.VC_MUTE) && cooldowns.get(CooldownType.VC_MUTE).expired()) {
             cooldowns.remove(CooldownType.VC_MUTE);
-            if(PurityBot.jda.getGuildById(server.getServerId()).retrieveMemberById(user.getUserId()).complete().getVoiceState().inVoiceChannel()) {
+            if(PurityBot.jda.getGuildById(server.getServerId()).retrieveMemberById(user.getUserId()).complete().getVoiceState().inAudioChannel()) {
                 PurityBot.jda.getGuildById(server.getServerId()).retrieveMemberById(user.getUserId()).complete().mute(false).complete();
             }
         }

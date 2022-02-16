@@ -49,17 +49,17 @@ public class AddItemCommand extends AdminCommand {
 
     @Override
     public boolean use() {
-        Item i = ItemHandler.makeItem(itemName);
-        if(mentionedUserD.getIdLong() == Constants.BOT_ID && amount < 0) {
+        Item item = ItemHandler.makeItem(itemName);
+        if(mentionedUserD.getIdLong() == Constants.BOT_ID && amount < 0) { // if user mentions the bot itself and enters a negative amount it counts as giving everyone the item.
             amount = -amount;
             for(User user : server.getUsers().values()) {
-                Item b = ItemHandler.makeItem(itemName);
-                user.addItemToInventory(b, amount);
+                Item i = ItemHandler.makeItem(itemName);
+                user.addItemToInventory(i, amount);
             }
-            response = EmbedFactory.teamEmbed(this, TeamMessages.ADDITEM_ALL, amount, i.getClass().getAnnotation(ItemProperties.class).emote(), i.getClass().getAnnotation(ItemProperties.class).name());
+            response = EmbedFactory.teamEmbed(this, TeamMessages.ADDITEM_ALL, amount, item.getClass().getAnnotation(ItemProperties.class).emote(), item.getClass().getAnnotation(ItemProperties.class).name());
         } else {
             mentionedUser.addItemToInventory(ItemHandler.makeItem(itemName), amount);
-            response = EmbedFactory.teamEmbed(this, TeamMessages.ADDITEM, amount, i.getClass().getAnnotation(ItemProperties.class).emote(), i.getClass().getAnnotation(ItemProperties.class).name(), mentionedUserD.getAsMention());
+            response = EmbedFactory.teamEmbed(this, TeamMessages.ADDITEM, amount, item.getClass().getAnnotation(ItemProperties.class).emote(), item.getClass().getAnnotation(ItemProperties.class).name(), mentionedUserD.getAsMention());
         }
         Messenger.respond(event, response, true);
         Messenger.log(server, response);

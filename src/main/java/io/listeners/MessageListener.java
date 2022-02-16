@@ -17,13 +17,14 @@ import net.dv8tion.jda.api.audit.ActionType;
 import net.dv8tion.jda.api.audit.AuditLogEntry;
 import net.dv8tion.jda.api.entities.ChannelType;
 import net.dv8tion.jda.api.entities.Message;
+import net.dv8tion.jda.api.events.message.MessageDeleteEvent;
 import net.dv8tion.jda.api.events.message.MessageReceivedEvent;
-import net.dv8tion.jda.api.events.message.guild.GuildMessageDeleteEvent;
-import net.dv8tion.jda.api.events.message.guild.GuildMessageUpdateEvent;
+import net.dv8tion.jda.api.events.message.MessageUpdateEvent;
 import net.dv8tion.jda.api.hooks.ListenerAdapter;
 import org.jetbrains.annotations.NotNull;
 
 import java.net.URL;
+import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -35,7 +36,6 @@ public class MessageListener extends ListenerAdapter {
     private static List<Long> emoteServerIds = new ArrayList<>();
     private static volatile boolean paused = false;
     private static final Object reloader = new Object();
-
     static {
         emoteServerIds.add(400186L);
         emoteServerIds.add(400187L);
@@ -102,7 +102,8 @@ public class MessageListener extends ListenerAdapter {
     }
 
     @Override
-    public void onGuildMessageDelete(GuildMessageDeleteEvent event) {
+    public void onMessageDelete(MessageDeleteEvent event) {
+        OffsetDateTime now = OffsetDateTime.now();
         if(messages.containsKey(event.getMessageIdLong())) {
             synchronized(reloader) {
                 if(paused) {
@@ -121,17 +122,15 @@ public class MessageListener extends ListenerAdapter {
             Server server = Server.servers.get(event.getGuild().getIdLong());
             AuditLogEntry entry = event.getGuild().retrieveAuditLogs().type(ActionType.MESSAGE_DELETE).limit(1).complete().get(0);
             String author = event.getGuild().retrieveMemberById(msg.getAuthorId()).complete().getAsMention();
-            net.dv8tion.jda.api.entities.User deleter = entry.getUser();
-            if(msg.getContent().isBlank()) {
-                return;
-            }
+            net.dv8tion.jda.api.entities.User deleter = entry.getTimeCreated().isAfter(now) ? entry.getUser() : event.getJDA().getUserById(msg.getAuthorId());
+
             Messenger.log(server, EmbedFactory.log("Nachricht gelöscht von " + deleter.getName() , deleter.getEffectiveAvatarUrl(), Messages.LOG_MESSAGE_DELETE, deleter.getAsMention(), author, event.getChannel().getAsMention(), msg.getContent()));
              
         }
     }
 
     @Override
-    public void onGuildMessageUpdate(GuildMessageUpdateEvent event) {
+    public void onMessageUpdate(MessageUpdateEvent event) {
         Server server = Server.servers.get(event.getGuild().getIdLong());
         if(messages.containsKey(event.getMessageIdLong())) {
             synchronized(reloader) {
@@ -163,6 +162,7 @@ public class MessageListener extends ListenerAdapter {
                 } catch (Exception ignored) { }
                 if(url != null) {
                     if(message.getStickers().isEmpty() && message.getAttachments().isEmpty()) {
+                        Messenger.log(server, EmbedFactory.log("Nachrichtenfilter - Nachricht automatisch gelöscht von " + message.getAuthor() , message.getAuthor().getEffectiveAvatarUrl(), Messages.LOG_MESSAGE_DELETE, message.getAuthor().getAsMention(), message.getAuthor(), message.getChannel().getAsMention(), message.getContentRaw()));
                         message.delete().complete();
                         return true;
                     }
@@ -176,11 +176,13 @@ public class MessageListener extends ListenerAdapter {
         if(server.getFilterChannelIds().contains(message.getChannel().getIdLong())) {
             for(String s : message.getContentRaw().split(" ")) {
                 if(s.equalsIgnoreCase("option_395") || s.startsWith("option_395")) {
+                    Messenger.log(server, EmbedFactory.log("Nachrichtenfilter - Nachricht automatisch gelöscht von " + message.getAuthor() , message.getAuthor().getEffectiveAvatarUrl(), Messages.LOG_MESSAGE_DELETE, message.getAuthor().getAsMention(), message.getAuthor(), message.getChannel().getAsMention(), message.getContentRaw()));
                     message.delete().complete();
                     return true;
                 }
             }
             if(message.getContentRaw().contains("option_395") || message.getContentRaw().contains("option_396")) {
+                Messenger.log(server, EmbedFactory.log("Nachrichtenfilter - Nachricht automatisch gelöscht von " + message.getAuthor() , message.getAuthor().getEffectiveAvatarUrl(), Messages.LOG_MESSAGE_DELETE, message.getAuthor().getAsMention(), message.getAuthor(), message.getChannel().getAsMention(), message.getContentRaw()));
                 message.delete().complete();
                 return true;
             }
@@ -207,6 +209,14 @@ public class MessageListener extends ListenerAdapter {
         public MessageLog(Message message) {
             this.authorId = message.getAuthor().getIdLong();
             this.content = message.getContentRaw();
+
+            if(!message.getAttachments().isEmpty()) {
+                for(Message.Attachment attachment : message.getAttachments()) {
+                    if(attachment.isImage() || attachment.isVideo()) {
+                        content = content + "Hinweis 450" + attachment.getUrl();
+                    }
+                }
+            }
         }
 
         public long getAuthorId() {

@@ -14,7 +14,7 @@ import net.dv8tion.jda.api.interactions.components.ActionRow;
         emote = "<:icon_400200:400200>",
         description = " ",
         sellValue = 10000.0,
-        shopPrice = 50000.0,
+        shopPrice = 100000.0,
         imageUrl = "https://example.invalid/resource/369"
 )
 public class QuarterExpansion extends ClanItem {
@@ -43,7 +43,7 @@ public class QuarterExpansion extends ClanItem {
     public boolean isEligible() {
         if(clanCommand.clanExists()
                 && clanCommand.userOwnsClan(user.getUserId())
-                && usedQuarterLicense()
+                && clanCommand.usedQuarterLicense()
                 && notAlreadyUsed()) {
             return true;
         } else {
@@ -78,14 +78,6 @@ public class QuarterExpansion extends ClanItem {
         ActionRow buttons = ActionRowFactory.disableButtons(ActionRowFactory.acceptButtons("Benutzen", "Abbrechen"));
         Messenger.edit(newEvent, response, buttons);
         return true;
-    }
-
-    public boolean usedQuarterLicense() {
-        if(clanCommand.getClan().getUserLimit() != 5) {
-            return true;
-        }
-        response = EmbedFactory.errorResponse(command, ErrorMessages.QUARTERLICENSE_NOT_USED, clanCommand.getClan().getName());
-        return false;
     }
 
     public boolean notAlreadyUsed() {

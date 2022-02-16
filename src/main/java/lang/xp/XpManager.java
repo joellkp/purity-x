@@ -43,7 +43,7 @@ public class XpManager {
 
     public synchronized void manageVoice(User user) {
         Member member = PurityBot.jda.getGuildById(server.getServerId()).retrieveMemberById(user.getUserId()).complete();
-        if(member.getVoiceState().inVoiceChannel()) {
+        if(member.getVoiceState().inAudioChannel()) {
             if(member.getVoiceState().getChannel().getMembers().size() >= 2 && !member.getVoiceState().isMuted()) {
                 user.setVoiceMinutesCount(user.getVoiceMinutesCount() + 1);
                 user.setDailyVoiceMinutesCount(user.getDailyVoiceMinutesCount() + 1);
@@ -65,7 +65,7 @@ public class XpManager {
     }
 
     public synchronized void checkForLevelUp(User user) {
-        Double requiredXpForLevelUp = Constants.XP_REQUIRED_LEVEL_UP.get(user.getLevel() + 1);
+        double requiredXpForLevelUp = Constants.XP_REQUIRED_LEVEL_UP.get(user.getLevel() + 1);
         if(user.getXpAmount() >= requiredXpForLevelUp) {
             removeLevelRoles(user.getUserId());
             addLevel(user);
@@ -88,6 +88,7 @@ public class XpManager {
     public synchronized void addLevel(User user) {
         user.setLevel(user.getLevel() + 1);
         user.setXpAmount(user.getXpAmount() - Constants.XP_REQUIRED_LEVEL_UP.get(user.getLevel()));
+        checkForLevelUp(user);
     }
 
     public synchronized void giveLevelUpReward(User user) {

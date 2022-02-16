@@ -52,7 +52,7 @@ public class VoiceMuteCommand extends ModerationCommand {
     @Override
     public boolean use() {
         if(mentionedUser.getCooldowns().containsKey(CooldownType.VC_MUTE)) {
-            if(event.getGuild().retrieveMemberById(mentionedUserD.getIdLong()).complete().getVoiceState().inVoiceChannel()) {
+            if(event.getGuild().retrieveMemberById(mentionedUserD.getIdLong()).complete().getVoiceState().inAudioChannel()) {
                 event.getGuild().retrieveMemberById(mentionedUserD.getIdLong()).complete().mute(false).complete();
             }
             mentionedUser.getCooldowns().remove(CooldownType.VC_MUTE);
@@ -63,7 +63,7 @@ public class VoiceMuteCommand extends ModerationCommand {
             response = EmbedFactory.teamEmbed(this, TeamMessages.VC_UNMUTE, mentionedUserD.getAsMention(), event.getUser().getAsMention());
         } else {
             OffsetDateTime expire = OffsetDateTime.now().plus(duration);
-            if(event.getGuild().retrieveMemberById(mentionedUserD.getIdLong()).complete().getVoiceState().inVoiceChannel()) {
+            if(event.getGuild().retrieveMemberById(mentionedUserD.getIdLong()).complete().getVoiceState().inAudioChannel()) {
                 event.getGuild().retrieveMemberById(mentionedUserD.getIdLong()).complete().mute(true).complete();
             }
             mentionedUser.getCooldowns().put(CooldownType.VC_MUTE, new Cooldown(CooldownType.VC_MUTE, duration));

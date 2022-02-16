@@ -137,7 +137,7 @@ public class Server {
             clan.recalculateXpAmount(users);
             clan.checkJobStatus(users);
         }
-        if(eventChannelId != 0) {
+        if(eventChannelId != 0 && PurityBot.jda.getGuildById(serverId) != null) {
             BoosterListener.onBoostUpdate(PurityBot.jda.getGuildById(serverId), this);
         }
     }

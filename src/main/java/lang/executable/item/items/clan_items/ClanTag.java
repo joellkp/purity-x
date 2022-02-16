@@ -1,0 +1,143 @@
+package lang.executable.item.items.clan_items;
+
+import io.messenger.*;
+import lang.clans.Clan;
+import lang.executable.command.user_commands.UseItemCommand;
+import lang.executable.item.Item;
+import lang.executable.item.ItemProperties;
+import lang.executable.sessions.SessionResponseType;
+import lang.executable.sessions.SessionState;
+import net.dv8tion.jda.api.entities.Role;
+import net.dv8tion.jda.api.events.interaction.ButtonClickEvent;
+import net.dv8tion.jda.api.events.message.MessageReceivedEvent;
+import net.dv8tion.jda.api.interactions.components.ActionRow;
+
+import java.util.List;
+
+@ItemProperties(
+        name = "Clan-Tag",
+        alias = { "clantag", "tag", "ct" },
+        emote = "<:icon_400308:400308>",
+        description = " ",
+        sellValue = 1000.0,
+        shopPrice = 5000.0,
+        imageUrl = "https://example.invalid/resource/454"
+)
+public class ClanTag extends ClanItem {
+
+    private transient String tag = "[Nicht gesetzt]";;
+
+    public ClanTag() {}
+
+    public ClanTag(int amount) {
+        super(amount);
+    }
+
+    public ClanTag(UseItemCommand command) {
+        super(command);
+        if(!event.getOptionsByName("nachricht").isEmpty()) {
+            tag = event.getOptionsByName("nachricht").get(0).getAsString();
+        }
+    }
+
+    @Override
+    public Item newInstance() {
+        return new ClanTag();
+    }
+
+    @Override
+    public Item newInstance(UseItemCommand command) {
+        return new ClanTag(command);
+    }
+
+    @Override
+    public boolean isEligible() {
+        if(clanCommand.userOwnsClan(user.getUserId())
+                && tagIsValid()) {
+            return true;
+        } else {
+            if(clanCommand.getResponse() != null) {
+                response = clanCommand.getResponse();
+            }
+            return false;
+        }
+    }
+
+    @Override
+    public boolean use() {
+        ActionRow buttons = ActionRowFactory.acceptButtons("Setzen", "Abbrechen");
+
+        if(!event.getOptionsByName("nachricht").isEmpty()) {
+            response = EmbedFactory.askResponse(command, Messages.CLAN_TAG_QUESTION, tag, clanCommand.getClan().getName());
+            Messenger.respond(this, command.getEvent(), List.of(response), List.of(buttons), SessionResponseType.BUTTON).setState(SessionState.STATE_1);
+        } else {
+            response = EmbedFactory.askResponse(command, Messages.CLAN_TAG_NAME_QUESTION, clanCommand.getClan().getName());
+            Messenger.respond(this, command.getEvent(), List.of(response));
+        }
+        return false;
+    }
+
+    @Override
+    public boolean state_0() {
+        MessageReceivedEvent newEvent = (MessageReceivedEvent) session.getNewEvent();
+        tag = newEvent.getMessage().getContentRaw();
+
+        if(tagIsValid()) {
+            ActionRow buttons = ActionRowFactory.acceptButtons("Setzen", "Abbrechen");
+            response = EmbedFactory.askResponse(command, Messages.CLAN_TAG_QUESTION, tag, clanCommand.getClan().getName());
+
+            Messenger.edit(this, SessionState.STATE_1, List.of(response), List.of(buttons), SessionResponseType.BUTTON);
+        }
+        return false;
+    }
+
+    @Override
+    public boolean state_1() {
+        ButtonClickEvent newEvent = (ButtonClickEvent) session.getNewEvent();
+        ActionRow buttons = ActionRowFactory.disableButtons(ActionRowFactory.acceptButtons("Setzen", "Abbrechen"));
+
+        if(newEvent.getButton().getId().startsWith("y") && isEligible()) {
+            Clan clan = clanCommand.getClan();
+
+            if(clan.getTag() == null) {
+                Role role = event.getGuild().createRole().setName(tag).setMentionable(false).setHoisted(false).complete();
+                clan.setRoleId(role.getIdLong());
+                for (Long id : clan.getClanMemberMap().keySet()) {
+                    event.getGuild().addRoleToMember(id, role).complete();
+                }
+                event.getGuild().modifyRolePositions().selectPosition(role).moveTo(event.getGuild().getRoles().size() - (20 + server.getRoleColorMap().size())).complete();
+            } else {
+                server.getClanTagMap().remove(clan.getTag());
+                Role role = event.getGuild().getRoleById(clan.getRoleId());
+                role.getManager().setName(tag).complete();
+            }
+            clan.setTag(tag);
+            server.getClanTagMap().put(tag, clan);
+            response = EmbedFactory.successResponse(command, Messages.CLAN_TAG_SUCCESS, clan.getName(), tag);
+
+            user.removeItemFromInventory(new ClanTag(), 1);
+
+        } else {
+            response = EmbedFactory.cancelResponse(command);
+        }
+
+        Messenger.edit(newEvent, response, buttons);
+        return true;
+    }
+
+    public boolean tagIsValid() {
+        if(event.getOptionsByName("nachricht").isEmpty() && tag.equals("[Nicht gesetzt]")) {
+            return true;
+        }
+
+        if(server.getClanMap().containsKey(tag) || server.getClanTagMap().containsKey(tag)) {
+            response = EmbedFactory.errorResponse(command, ErrorMessages.CLAN_TAG_NOT_AVAILABLE, tag);
+            return false;
+        } else if(tag.length() > 5 || tag.length() < 2 || !tag.matches("[a-zA-Z0-9äöüÄÖÜ.-]*")) {
+            response = EmbedFactory.errorResponse(command, ErrorMessages.CLAN_TAG_WRONG_FORMAT);
+            return false;
+        } else {
+            return true;
+        }
+    }
+}

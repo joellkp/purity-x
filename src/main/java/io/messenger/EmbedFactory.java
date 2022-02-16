@@ -79,7 +79,7 @@ public class EmbedFactory {
     public static final String REDDOT_EMOTE = "<a:icon_400288:400288>";
     public static final String VIOLETDOT_EMOTE = "<a:icon_400291:400291>";
     public static final String ARROW_EMOTE = "<a:icon_400273:400273>";
-    public static final String HEART_EMOTE = "<:icon_400174:400174>";
+    public static final String HEART_EMOTE = "<:icon_400306:400306>";
     public static final String BUY_EMOTE = "<:icon_400277:400277>";
     public static final String SELL_EMOTE = "<:icon_400278:400278>";
     public static final String CURRENCY_EMOTE = "<a:icon_400290:400290>";
@@ -212,6 +212,21 @@ public class EmbedFactory {
                 .setColor(COLOR_INVISIBLE)
                 .build();
     }
+
+    public static MessageEmbed teamEmbed(String type, net.dv8tion.jda.api.entities.User user, ResponseMessage message, @Nullable Object... objects) {
+        String description = objects == null ? message.getMessage() : message.getMessage().formatted(objects);
+        description = "%s %s".formatted(ARROW_EMOTE, description);
+        String author = type + " von %s".formatted(user.getName());
+
+        return new EmbedBuilder()
+                .setAuthor(author, null, user.getEffectiveAvatarUrl())
+                .addField("", description, true)
+                .setImage(EMBED_FIXED_WIDTH_IMAGE_URL)
+                .setColor(COLOR_INVISIBLE)
+                .build();
+    }
+
+
 
     public static MessageEmbed log(String author, @Nullable String imageUrl, ResponseMessage message, @Nullable Object... objects) {
         String description = objects == null ? message.getMessage() : message.getMessage().formatted(objects);
@@ -369,7 +384,7 @@ public class EmbedFactory {
            }
         }
 
-        EmbedBuilder builder = new EmbedBuilder()
+        EmbedBuilder eb = new EmbedBuilder()
                 .setAuthor(author, null, userD.getEffectiveAvatarUrl())
                 .setTitle(PROFILE_EMOTES)
                 .setThumbnail(userD.getAvatarUrl())
@@ -389,17 +404,17 @@ public class EmbedFactory {
                 .setFooter(FOOTER_MESSAGE, LOAD_ICON);
 
         if(!badgeList.isEmpty()) {
-            builder.addField(BLUEDOT_EMOTE + "Hinweis 407", EmbedUtil.itemsToStringLineWithoutAmount(EmbedUtil.sortItemList(badgeList)), false);
+            eb.addField(BLUEDOT_EMOTE + "Hinweis 407", EmbedUtil.itemsToStringLineWithoutAmount(EmbedUtil.sortItemList(badgeList)), false);
         }
 
-        return builder.build();
+        return eb.build();
     }
 
     public static MessageEmbed clanInfo(ClanCommand command, Clan clan) {
         SlashCommandEvent event = command.getEvent();
         String author = "Clanübersicht von Clan %s".formatted(clan.getName());
 
-        EmbedBuilder builder = new EmbedBuilder()
+        EmbedBuilder eb = new EmbedBuilder()
                 .setAuthor(author, null, event.getUser().getEffectiveAvatarUrl())
                 .setTitle(CLANINFO_EMOTES)
                 .addField(DOT_EMOTE + "Hinweis 337", "%s %s".formatted(clan.getName(), clan.getTag() == null ? "" : "(`%s`)".formatted(clan.getTag())), true)
@@ -412,7 +427,7 @@ public class EmbedFactory {
             roleString = event.getGuild().getRoleById(clan.getRoleId()).getAsMention();
         }
 
-        builder.addField(DOT_EMOTE + "Hinweis 338", roleString, true)
+        eb.addField(DOT_EMOTE + "Hinweis 338", roleString, true)
                 .addField(DOT_EMOTE + "Hinweis 339", "`%d / %d`".formatted(clan.getClanMemberMap().size(), clan.getUserLimit()), true)
                 .addField(DOT_EMOTE + "Hinweis 340", "%s".formatted(clan.getCurrentClanJob().getName()), true)
                 .addField(DOT_EMOTE + "Hinweis 341", "`%1$,.2f`".formatted(clan.getClanXpAmount()), true)
@@ -420,30 +435,31 @@ public class EmbedFactory {
 
         if(clan.getTextMessageChannelId() != 0) {
             String channelString = event.getGuild().getTextChannelById(clan.getTextMessageChannelId()).getAsMention();
-            builder.addField(DOT_EMOTE + "Hinweis 342", channelString, false);
+            eb.addField(DOT_EMOTE + "Hinweis 342", channelString, false);
         }
 
         String bossString = event.getGuild().retrieveMemberById(clan.getOwnerId()).complete().getAsMention();
         String modString = clan.getClanMemberMap().keySet().stream().filter(x -> clan.getClanMemberMap().get(x) == ClanRoles.MOD).map(x -> event.getGuild().retrieveMemberById(x).complete().getAsMention()).collect(Collectors.joining(", "));
+        String suppString = clan.getClanMemberMap().keySet().stream().filter(x -> clan.getClanMemberMap().get(x) == ClanRoles.SUPP).map(x -> event.getGuild().retrieveMemberById(x).complete().getAsMention()).collect(Collectors.joining(", "));
         String userString = clan.getClanMemberMap().keySet().stream().filter(x -> clan.getClanMemberMap().get(x) == ClanRoles.USER).map(x -> event.getGuild().retrieveMemberById(x).complete().getAsMention()).collect(Collectors.joining(", "));
-        String memberString = "%s %s %s".formatted(bossString, modString, userString);
-        return builder.addField(DOT_EMOTE + "Hinweis 343", memberString, false).build();
+        String memberString = "%s %s %s %s".formatted(bossString, modString, suppString, userString);
+        return eb.addField(DOT_EMOTE + "Hinweis 343", memberString, false).build();
     }
 
     public static MessageEmbed inventoryShow(InventoryShowCommand command, User user, net.dv8tion.jda.api.entities.User userD) {
         String author = command.getClass().getAnnotation(CommandProperties.class).embed() + " von %s".formatted(userD.getName());
         String description = "\n";
 
-        EmbedBuilder builder = new EmbedBuilder()
+        EmbedBuilder eb = new EmbedBuilder()
                 .setAuthor(author, null, userD.getEffectiveAvatarUrl())
                 .setTitle(INVENTORY_EMOTES)
                 .setColor(COLOR_LIGHT_BLUE)
                 .setTimestamp(OffsetDateTime.now())
                 .setFooter(FOOTER_MESSAGE, LOAD_ICON);
 
-        description = description.concat(EmbedUtil.itemsToStringFormatted(EmbedUtil.sortItemList(user.getInventory())));
+        description = description.concat(EmbedUtil.itemsToStringFormatted(EmbedUtil.sortItemList(user.getInventory()), true));
 
-        return builder.setDescription(description).build();
+        return eb.setDescription(description).build();
     }
 
     public static MessageEmbed cooldownsShow(CooldownsShowCommand command, User user, net.dv8tion.jda.api.entities.User userD) {
@@ -460,7 +476,7 @@ public class EmbedFactory {
 
         String cooldowns = "";
         OffsetDateTime now = OffsetDateTime.now();
-        for(CooldownType type : List.of(CooldownType.CHECK_IN, CooldownType.XP_BOOST, CooldownType.IMAGE_PERMISSION, CooldownType.BAD_REP, CooldownType.CLAN_WORK)) {
+        for(CooldownType type : List.of(CooldownType.CHECK_IN, CooldownType.CLAN_WORK, CooldownType.XP_BOOST, CooldownType.IMAGE_PERMISSION, CooldownType.BAD_REP, CooldownType.BUY_VALUABLES)) {
             if(user.getCooldowns().containsKey(type)) {
                 if(user.getCooldown(type).expired()) {
                     cooldowns = cooldowns.concat("\n" + GREENDOT_EMOTE + "%s".formatted(type.getName()));
@@ -483,7 +499,7 @@ public class EmbedFactory {
         return eb.addField(ARROW_EMOTE + "Hinweis 366", cooldowns, false).build();
     }
 
-    public static MessageEmbed shopEmbed(ShopCommand command, int page) {
+    public static MessageEmbed shopEmbed(ShopCommand command, int page, int maxPage) {
         String author = command.getClass().getAnnotation(CommandProperties.class).embed() + " aufgerufen von %s".formatted(command.getEvent().getUser().getName());
 
         EmbedBuilder eb = new EmbedBuilder()
@@ -492,18 +508,18 @@ public class EmbedFactory {
                 .setImage(EMBED_FIXED_WIDTH_IMAGE_URL)
                 .setColor(COLOR_LIGHT_BLUE)
                 .setTimestamp(OffsetDateTime.now())
-                .setFooter(FOOTER_MESSAGE + "%d".formatted(page), LOAD_ICON);
+                .setFooter(FOOTER_MESSAGE + " • Seite %d/%d".formatted(page, maxPage), LOAD_ICON);
 
         RateManager rateManager = command.getServer().getRateManager();
 
-        for(int i = 1; i < 7; i++) {
+        for(int i = 1; i < 7 && i + 6 * (page - 1) <= Constants.SHOP_ITEM_ORDER.size(); i++) {
             Item item = Constants.SHOP_ITEM_ORDER.get(i + 6 * (page - 1));
             String name = "%s `%s`".formatted(item.getClass().getAnnotation(ItemProperties.class).emote(), item.getClass().getAnnotation(ItemProperties.class).name());
             String label = BUY_EMOTE + "%1$,.2f" + SELL_EMOTE + "%2$,.2f";
             switch(item.getClass().getSimpleName()) {
                 case "Junk" -> label = label.formatted(rateManager.getJunkRate() * 1.6, rateManager.getJunkRate());
-                case "Metal" -> label = label.formatted(rateManager.getMetalRate() * 1.4, rateManager.getMetalRate());
-                case "Jewelry" -> label = label.formatted(rateManager.getJewelryRate() * 1.25, rateManager.getJewelryRate());
+                case "Metal" -> label = label.formatted(rateManager.getMetalRate() * 1.35, rateManager.getMetalRate());
+                case "Jewelry" -> label = label.formatted(rateManager.getJewelryRate() * 1.20, rateManager.getJewelryRate());
                 default -> label = label.formatted(item.getClass().getAnnotation(ItemProperties.class).shopPrice(), item.getClass().getAnnotation(ItemProperties.class).sellValue());
             }
             eb.addField(name, label, true);
@@ -518,9 +534,9 @@ public class EmbedFactory {
         return new EmbedBuilder()
                 .setAuthor(author, null, command.getEvent().getUser().getEffectiveAvatarUrl())
                 .setTitle(INFO_EMOTES)
-                .addField("%1$s %2$s %3$s".formatted(BLUEDOT_EMOTE, Junk.class.getAnnotation(ItemProperties.class).emote(), Junk.class.getAnnotation(ItemProperties.class).name()), "(`%1$d`)\n```%2$,.2f```".formatted(server.getTotalJunkAmount(), server.getRateManager().getJunkRate()), true)
-                .addField("%1$s %2$s %3$s".formatted(BLUEDOT_EMOTE, Metal.class.getAnnotation(ItemProperties.class).emote(), Metal.class.getAnnotation(ItemProperties.class).name()), "(`%1$d`)\n```%2$,.2f```".formatted(server.getTotalMetalAmount(), server.getRateManager().getMetalRate()), true)
-                .addField("%1$s %2$s %3$s".formatted(BLUEDOT_EMOTE, Jewelry.class.getAnnotation(ItemProperties.class).emote(), Jewelry.class.getAnnotation(ItemProperties.class).name()), "(`%1$d`)\n```%2$,.2f```".formatted(server.getTotalJewelryAmount(), server.getRateManager().getJewelryRate()), true)
+                .addField("%1$s %2$s:".formatted(Junk.class.getAnnotation(ItemProperties.class).emote(), Junk.class.getAnnotation(ItemProperties.class).name()), "(`%1$d`)\n```%2$,.2f```".formatted(server.getTotalJunkAmount(), server.getRateManager().getJunkRate()), true)
+                .addField("%1$s %2$s:".formatted(Metal.class.getAnnotation(ItemProperties.class).emote(), Metal.class.getAnnotation(ItemProperties.class).name()), "(`%1$d`)\n```%2$,.2f```".formatted(server.getTotalMetalAmount(), server.getRateManager().getMetalRate()), true)
+                .addField("%1$s %2$s:".formatted(Jewelry.class.getAnnotation(ItemProperties.class).emote(), Jewelry.class.getAnnotation(ItemProperties.class).name()), "(`%1$d`)\n```%2$,.2f```".formatted(server.getTotalJewelryAmount(), server.getRateManager().getJewelryRate()), true)
                 .setColor(COLOR_LIGHT_BLUE)
                 .setTimestamp(OffsetDateTime.now())
                 .setFooter(FOOTER_MESSAGE, LOAD_ICON)

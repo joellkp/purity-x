@@ -4,6 +4,7 @@ import io.messenger.Messenger;
 import lang.User;
 import lang.executable.command.user_commands.UseItemCommand;
 import lang.executable.item.items.clan_items.ClanFounder;
+import lang.executable.item.items.clan_items.ClanTag;
 import lang.executable.item.items.clan_items.QuarterExpansion;
 import lang.executable.item.items.clan_items.QuarterLicense;
 import lang.executable.item.items.event_items.EventBadge;
@@ -52,6 +53,8 @@ public class ItemHandler {
         itemList.add(new EventBadge.EventBadge1Christmas2021());
         itemList.add(new EventBadge.EventBadge2NewYear2022());
         itemList.add(new FortuneCookie());
+         
+        itemList.add(new ClanTag());
     }
 
     public static void updateItemList() {

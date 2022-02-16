@@ -57,7 +57,7 @@ public class ClanFounder extends ClanItem {
     public boolean isEligible() {
         if(clanCommand.userIsLevel(Constants.REQUIRED_LEVEL_FOR_CLAN)
                 && userOwnsAlreadyClan()
-                && isNotInThreeClans()
+                && isNotInMaxAmountClans()
                 && nameIsValid()) {
             return true;
         } else {
@@ -70,7 +70,6 @@ public class ClanFounder extends ClanItem {
 
     @Override
     public boolean use() {
-
         newClan = new Clan(clanName, user.getUserId());
         newClan.setClanXpAmount(UserUtil.getTotalXpAmountBad(user));
         MessageEmbed preview = EmbedFactory.clanInfo(clanCommand, newClan);
@@ -88,30 +87,26 @@ public class ClanFounder extends ClanItem {
 
     @Override
     public boolean state_0() {
-
         MessageReceivedEvent newEvent = (MessageReceivedEvent) session.getNewEvent();
         clanName = newEvent.getMessage().getContentRaw();
-        if(nameIsValid()) {
 
+        if(nameIsValid()) {
             newClan.setName(clanName);
             MessageEmbed preview = EmbedFactory.clanInfo(clanCommand, newClan);
             ActionRow buttons = ActionRowFactory.acceptButtons("Gründen", "Abbrechen");
             response = EmbedFactory.askResponse(command, Messages.CLANFOUNDER_QUESTION, clanName);
 
             Messenger.edit(this, SessionState.STATE_1, List.of(response, preview), List.of(buttons), SessionResponseType.BUTTON);
-
         }
         return false;
     }
 
     @Override
     public boolean state_1() {
-
         ButtonClickEvent newEvent = (ButtonClickEvent) session.getNewEvent();
         ActionRow buttons = ActionRowFactory.disableButtons(ActionRowFactory.acceptButtons("Gründen", "Abbrechen"));
 
         if(newEvent.getButton().getId().startsWith("y") && isEligible()) {
-
             server.getClanMap().put(newClan.getName(), newClan);
             server.getClanIdMap().put(user.getUserId(), newClan);
             user.getClans().add(newClan);
@@ -120,7 +115,6 @@ public class ClanFounder extends ClanItem {
             user.removeItemFromInventory(new ClanFounder(), 1);
 
             Messenger.postEvent(false, null, server, EmbedFactory.event("Clangründung", null, null, EventMessages.CLANCREATION, newClan.getName(), event.getUser().getAsMention(), newEvent.getMessage().getJumpUrl()));
-
         } else {
             response = EmbedFactory.cancelResponse(command);
         }
@@ -137,7 +131,7 @@ public class ClanFounder extends ClanItem {
         return false;
     }
 
-    public boolean isNotInThreeClans() {
+    public boolean isNotInMaxAmountClans() {
         if(user.getClans().size() < 3) {
             return true;
         }

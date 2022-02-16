@@ -13,7 +13,7 @@ import net.dv8tion.jda.api.interactions.commands.OptionType;
 @CommandProperties(
         names = "clanpromote",
         permissions = Permissions.USER,
-        description = "Hinweis 204",
+        description = "Befördere ein Mitglied von deinem Clan.",
         optionType = OptionType.USER,
         optionName = "user",
         optionDesc = "Der User, der befördert werden soll",
@@ -40,13 +40,14 @@ public class ClanPromoteCommand extends ClanCommand {
     public boolean isEligible() {
         return userOwnsClan(user.getUserId())
                 && userInClan(mentionedUserId)
-                && userHasRank(ClanRoles.USER, mentionedUserId);
+                && userHasNotRank(ClanRoles.MOD, mentionedUserId);
     }
 
     @Override
     public boolean use() {
-        clan.getClanMemberMap().put(mentionedUserId, ClanRoles.MOD);
-        Messenger.respond(event, EmbedFactory.successResponse(this, Messages.CLAN_PROMOTE_SUCCESS, event.getGuild().retrieveMemberById(mentionedUserId).complete().getAsMention(), clan.getName()), false);
+        ClanRoles role = ClanRoles.getRoleByValue(clan.getClanMemberMap().get(mentionedUserId).getValue() + 1);
+        clan.getClanMemberMap().put(mentionedUserId, role);
+        Messenger.respond(event, EmbedFactory.successResponse(this, Messages.CLAN_PROMOTE_SUCCESS, event.getGuild().retrieveMemberById(mentionedUserId).complete().getAsMention(), role.getGerman(), clan.getName()), false);
         return true;
     }
 }

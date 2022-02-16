@@ -1,6 +1,9 @@
 package lang.executable.command.clan_commands;
 
-import io.messenger.*;
+import io.messenger.EmbedFactory;
+import io.messenger.ErrorMessages;
+import io.messenger.Messages;
+import io.messenger.Messenger;
 import lang.executable.Permissions;
 import lang.executable.command.Command;
 import lang.executable.command.CommandProperties;
@@ -41,6 +44,7 @@ public class ClanSetRoleColorCommand extends ClanCommand {
     public boolean isEligible() {
         return userOwnsClan(user.getUserId())
                 && clanTagSet()
+                && usedQuarterLicense()
                 && isHexCode();
     }
 

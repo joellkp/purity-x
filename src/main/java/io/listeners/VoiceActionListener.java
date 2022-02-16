@@ -6,6 +6,7 @@ import lang.executable.Permissions;
 import lang.executable.cooldown.Cooldown;
 import lang.executable.cooldown.CooldownType;
 import net.dv8tion.jda.api.Permission;
+import net.dv8tion.jda.api.entities.AudioChannel;
 import net.dv8tion.jda.api.entities.Guild;
 import net.dv8tion.jda.api.entities.Member;
 import net.dv8tion.jda.api.entities.VoiceChannel;
@@ -55,9 +56,9 @@ public class VoiceActionListener extends ListenerAdapter {
 
         if(event.getChannelJoined().getIdLong() == server.getVoiceCreateChannelId()) {
             createVoice(user, event.getMember(), createVoiceChannel, event.getGuild());
-        } else if(event.getChannelJoined().getMembers().size() == 1 && createVoiceChannel.getParent() == event.getChannelJoined().getParent() && !server.getVoiceChannelIds().contains(event.getChannelJoined().getIdLong())) {
+        } else if(event.getChannelJoined().getMembers().size() == 1 && !server.getVoiceChannelIds().contains(event.getChannelJoined().getIdLong())) {
             user.setVoiceChannelId(event.getChannelJoined().getIdLong());
-            event.getChannelJoined().getManager().putMemberPermissionOverride(user.getUserId(), EnumSet.of(Permission.MANAGE_CHANNEL), null).queueAfter(500, TimeUnit.MILLISECONDS);
+            event.getChannelJoined().getPermissionContainer().getManager().putMemberPermissionOverride(user.getUserId(), EnumSet.of(Permission.MANAGE_CHANNEL), null).queueAfter(500, TimeUnit.MILLISECONDS);
         }
 
         if(!user.getCooldowns().containsKey(CooldownType.VOICE_XP) || (user.getCooldowns().containsKey(CooldownType.VOICE_XP)) && user.getCooldown(CooldownType.VOICE_XP).expired()) {
@@ -71,15 +72,15 @@ public class VoiceActionListener extends ListenerAdapter {
         if(user.getPermissions().contains(Permissions.USER)) {
             String voiceName = member.getEffectiveName() + "'s Voicechannel";
 
-            guild.createVoiceChannel(voiceName, createVoiceChannel.getParent()).queue((voiceChannel) ->
+            guild.createVoiceChannel(voiceName, createVoiceChannel.getParentCategory()).queue((voiceChannel) ->
             {
                 guild.moveVoiceMember(member, voiceChannel).queue();
             });
         }
     }
 
-    public void checkIfChannelEmpty(VoiceChannel channel, VoiceChannel createVoiceChannel, Server server) {
-        if(!server.getVoiceChannelIds().contains(channel.getIdLong()) && channel.getMembers().isEmpty() && createVoiceChannel.getIdLong() != channel.getIdLong() && createVoiceChannel.getParent() == channel.getParent()) {
+    public void checkIfChannelEmpty(AudioChannel channel, VoiceChannel createVoiceChannel, Server server) {
+        if(!server.getVoiceChannelIds().contains(channel.getIdLong()) && channel.getMembers().isEmpty() && createVoiceChannel.getIdLong() != channel.getIdLong()) {
             channel.delete().queue();
         }
     }

@@ -50,7 +50,7 @@ public class ChristmasGift extends FunctionalItem {
     @Override
     public boolean use() {
         List<Item> itemList = new ArrayList<>(List.of(new EventBadge.EventBadge1Christmas2021(1), new PinBox(amount), new Lootbox(amount * 5), new ColorChooser1(amount), new XpBoost(amount)));
-        String itemString = EmbedUtil.itemsToStringFormatted(EmbedUtil.sortItemList(itemList));
+        String itemString = EmbedUtil.itemsToStringFormatted(EmbedUtil.sortItemList(itemList), false);
 
         user.addItemsToInventory(itemList);
         user.removeItemFromInventory(new ChristmasGift(), amount - 1);

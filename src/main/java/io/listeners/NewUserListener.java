@@ -7,11 +7,13 @@ import io.messenger.Messenger;
 import lang.Server;
 import lang.User;
 import lang.clans.Clan;
+import lang.clans.ClanRoles;
 import lang.executable.Permissions;
 import lang.executable.cooldown.Cooldown;
 import lang.executable.cooldown.CooldownType;
 import lang.executable.item.items.functional_items.Lootbox;
 import lang.executable.item.items.self_items.ColorChooser3;
+import net.dv8tion.jda.api.Permission;
 import net.dv8tion.jda.api.entities.Guild;
 import net.dv8tion.jda.api.entities.Role;
 import net.dv8tion.jda.api.events.guild.member.GuildMemberJoinEvent;
@@ -19,6 +21,7 @@ import net.dv8tion.jda.api.events.guild.member.GuildMemberRemoveEvent;
 import net.dv8tion.jda.api.hooks.ListenerAdapter;
 
 import java.time.Duration;
+import java.util.EnumSet;
 
 public class NewUserListener extends ListenerAdapter {
 
@@ -50,6 +53,13 @@ public class NewUserListener extends ListenerAdapter {
             if(user.isLeftDuringPunishment()) {
                 event.getGuild().addRoleToMember(user.getUserId(), event.getGuild().getRoleById(server.getMuteRoleId())).complete();
                 user.setLeftDuringPunishment(false);
+            }
+            if(server.getClanIdMap().containsKey(user.getUserId())) {
+                Clan clan = server.getClanIdMap().get(user.getUserId());
+                clan.getClanMemberMap().put(user.getUserId(), ClanRoles.OWNER);
+                if(clan.getTextMessageChannelId() != 0) {
+                    event.getJDA().getTextChannelById(clan.getTextMessageChannelId()).getManager().putMemberPermissionOverride(user.getUserId(), EnumSet.of(Permission.VIEW_CHANNEL, Permission.MESSAGE_SEND), null).complete();
+                }
             }
             event.getGuild().getTextChannelById(server.getWelcomeChannelId()).sendMessageEmbeds(EmbedFactory.welcome(event, server, true)).queue();
             Messenger.log(server, EmbedFactory.log("Serverbeitritt von " + event.getUser().getName(), event.getUser().getEffectiveAvatarUrl(), Messages.LOG_USER_JOIN, event.getUser().getAsMention()));

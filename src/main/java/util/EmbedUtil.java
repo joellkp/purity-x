@@ -2,6 +2,7 @@ package util;
 
 import lang.executable.item.Item;
 import lang.executable.item.ItemProperties;
+import lang.executable.item.items.event_items.EventBadge;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -31,10 +32,12 @@ public class EmbedUtil {
         return s.substring(2);
     }
 
-    public static String itemsToStringFormatted(List<Item> items) {
+    public static String itemsToStringFormatted(List<Item> items, boolean ignoreBadges) {
         String s = "";
         for(Item item : items) {
-            s = s.concat("\n%s `%s` **x%d**").formatted(item.getClass().getAnnotation(ItemProperties.class).emote(), item.getClass().getAnnotation(ItemProperties.class).name(), item.getAmount());
+            if(!ignoreBadges || !item.getClass().getSuperclass().getSimpleName().equals(EventBadge.class.getSimpleName())) {
+                s = s.concat("\n%s `%s` **x%d**").formatted(item.getClass().getAnnotation(ItemProperties.class).emote(), item.getClass().getAnnotation(ItemProperties.class).name(), item.getAmount());
+            }
         }
         return s.substring(1);
     }

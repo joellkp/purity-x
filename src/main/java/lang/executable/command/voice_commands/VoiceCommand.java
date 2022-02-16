@@ -2,7 +2,6 @@ package lang.executable.command.voice_commands;
 
 import io.messenger.EmbedFactory;
 import io.messenger.ErrorMessages;
-import io.messenger.Messenger;
 import lang.clans.Clan;
 import lang.executable.command.Command;
 import net.dv8tion.jda.api.entities.Member;
@@ -28,8 +27,8 @@ public abstract class VoiceCommand extends Command {
         if(voiceChannel != null) {
             return true;
         }
-        VoiceChannel vc = event.getGuild().getVoiceChannelById(server.getVoiceCreateChannelId());
-        response = EmbedFactory.errorResponse(this, ErrorMessages.NO_VOICECHANNEL, vc.getAsMention());
+        VoiceChannel voiceChannel = event.getGuild().getVoiceChannelById(server.getVoiceCreateChannelId());
+        response = EmbedFactory.errorResponse(this, ErrorMessages.NO_VOICECHANNEL, voiceChannel.getAsMention());
         return false;
     }
 
@@ -42,28 +41,10 @@ public abstract class VoiceCommand extends Command {
     }
 
     public boolean clanExists(@Nullable Clan clan) {
-        if(!event.getOptionsByName("clan").isEmpty() && clan != null) {
-            return true;
-        } else if(event.getOptionsByName("clan").isEmpty()) {
+        if((!event.getOptionsByName("clan").isEmpty() && clan != null) || event.getOptionsByName("clan").isEmpty()) {
             return true;
         }
         response = EmbedFactory.errorResponse(this, ErrorMessages.CLAN_NOT_EXIST);
         return false;
-    }
-
-    public Long getVoiceChannelId() {
-        return voiceChannelId;
-    }
-
-    public void setVoiceChannelId(Long voiceChannelId) {
-        this.voiceChannelId = voiceChannelId;
-    }
-
-    public VoiceChannel getVoiceChannel() {
-        return voiceChannel;
-    }
-
-    public void setVoiceChannel(VoiceChannel voiceChannel) {
-        this.voiceChannel = voiceChannel;
     }
 }

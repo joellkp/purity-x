@@ -9,7 +9,7 @@ public enum EventMessages implements ResponseMessage {
     CLANQUARTERCREATION("Der Clan **%s** hat eine %s `Quartierlizenz` verwendet und besitzt jetzt einen privaten Textchannel als auch ein Mitgliederlimit von **10**.\n\n[Originalnachricht](%s)"),
     CLANQUARTEREXPANSION("Der Clan **%s** hat eine %s `Quartiererweiterung` verwendet und sein Mitgliederlimit auf **25** erhöht.\n\n[Originalnachricht](%s)"),
     BOOSTER("%s hat den Server geboostet und damit den Boostcount auf **%d** erhöht!\nWir bedanken uns herzlich dafür und wünschen viel Spaß mit deinen neuen Vorteilen!"),
-    BOOSTER30("Hinweis: %s"),
+    BOOSTER28("%s hat 28 Tage lang ununterbrochen den Server geboostet! Vielen Dank für deine Unterstützung und viel Spaß mit deinen Items!"),
     DAILYMESSAGE250("Hinweis: %s %s"),
     VOICEMINUTES30("Hinweis: %s %s"),
     ;

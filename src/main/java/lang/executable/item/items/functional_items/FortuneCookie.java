@@ -89,7 +89,7 @@ public class FortuneCookie extends FunctionalItem {
         String imageUrl = this.getClass().getAnnotation(ItemProperties.class).imageUrl();
         String imageUrl2 = "https://example.invalid/resource/445";
         List<Item> itemList = new ArrayList<>(List.of(new EventBadge.EventBadge2NewYear2022(1), new Lootbox(amount * 3)));
-        String itemString = EmbedUtil.itemsToStringFormatted(EmbedUtil.sortItemList(itemList));
+        String itemString = EmbedUtil.itemsToStringFormatted(EmbedUtil.sortItemList(itemList), false);
 
         if(user.getUserId() == 400116L) {
             saying = "option_446";

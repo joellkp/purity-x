@@ -21,7 +21,7 @@ import java.util.EnumSet;
         emote = "<:icon_400190:400190>",
         description = " ",
         sellValue = 5000.0,
-        shopPrice = 25000.0,
+        shopPrice = 50000.0,
         imageUrl = "https://example.invalid/resource/370"
 )
 public class QuarterLicense extends ClanItem {
@@ -77,11 +77,11 @@ public class QuarterLicense extends ClanItem {
 
             ChannelAction<TextChannel> action = newEvent.getGuild().createTextChannel(clan.getName() + "-clanchannel", clanCategory)
                     .addPermissionOverride(newEvent.getGuild().getPublicRole(), null, EnumSet.of(Permission.VIEW_CHANNEL))
-                    .addRolePermissionOverride(clan.getRoleId(), EnumSet.of(Permission.VIEW_CHANNEL, Permission.MESSAGE_WRITE), null)
+                    .addRolePermissionOverride(clan.getRoleId(), EnumSet.of(Permission.VIEW_CHANNEL, Permission.MESSAGE_SEND), null)
                     .addMemberPermissionOverride(clan.getOwnerId(), EnumSet.of(Permission.MANAGE_CHANNEL), null);
 
             for(long id : clan.getClanMemberMap().keySet()) {
-                action = action.addMemberPermissionOverride(id, EnumSet.of(Permission.VIEW_CHANNEL, Permission.MESSAGE_WRITE), null);
+                action = action.addMemberPermissionOverride(id, EnumSet.of(Permission.VIEW_CHANNEL, Permission.MESSAGE_SEND), null);
             }
 
             TextChannel channel = action.complete();

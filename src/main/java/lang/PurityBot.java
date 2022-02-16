@@ -64,7 +64,7 @@ public class PurityBot {
                         server.getUsers().put(member.getIdLong(), user);
                     } else {
                         User user = server.getUsers().get(member.getIdLong());
-                        if(member.getVoiceState().inVoiceChannel()) {
+                        if(member.getVoiceState().inAudioChannel()) {
                             user.getCooldowns().put(CooldownType.VOICE_XP, new Cooldown(CooldownType.VOICE_XP));
                         } else {
                             user.getCooldowns().remove(CooldownType.VOICE_XP);

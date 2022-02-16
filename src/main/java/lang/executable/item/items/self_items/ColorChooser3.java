@@ -1,6 +1,5 @@
 package lang.executable.item.items.self_items;
 
-import constants.Constants;
 import io.messenger.*;
 import lang.executable.command.user_commands.UseItemCommand;
 import lang.executable.item.Item;
@@ -20,7 +19,7 @@ import java.util.stream.Collectors;
 @ItemProperties(
         name = "Farbwähler III",
         alias = { "farbwähler 3", "fw3", "colorchooser 3", "colorchooser iii", "colorchooser3" },
-        emote = "<:icon_400203:400203>", //":paintbrush:",
+        emote = "<:icon_400203:400203>",
         description = " ",
         sellValue = 0.0,
         shopPrice = 0.0,
@@ -28,8 +27,10 @@ import java.util.stream.Collectors;
 )
 public class ColorChooser3 extends Item {
 
-    private transient String hex = null;
-    private transient Color color = null;
+    private transient String hex;
+    private transient Color color;
+    private transient String name;
+    private transient String icon;
 
     public ColorChooser3() {}
 
@@ -39,7 +40,9 @@ public class ColorChooser3 extends Item {
 
     public ColorChooser3(UseItemCommand command) {
         super(command);
-        hex = event.getOptionsByName("nachricht").isEmpty() ? null : event.getOption("nachricht").getAsString();
+        hex = event.getOptionsByName("farbe").isEmpty() ? null : event.getOption("farbe").getAsString();
+        name = event.getOptionsByName("nachricht").isEmpty() ? "🧨" : event.getOption("nachricht").getAsString();
+        icon = event.getOptionsByName("url").isEmpty() ? null : event.getOption("url").getAsString();
     }
 
     @Override
@@ -96,8 +99,8 @@ public class ColorChooser3 extends Item {
             if(!roleList.isEmpty()) {
                 roleRemove = newEvent.getGuild().getRoleById(roleList.get(0));
             }
-            Role role = newEvent.getGuild().createRole().setColor(color).setName(Constants.CUSTOM_ROLE_NAME).setMentionable(false).complete();
-            newEvent.getGuild().modifyRolePositions().selectPosition(role).moveTo(newEvent.getGuild().getRoles().size() - 11).complete();
+            Role role = newEvent.getGuild().createRole().setColor(color).setName(name).setIcon(icon).setMentionable(false).complete();
+            newEvent.getGuild().modifyRolePositions().selectPosition(role).moveTo(newEvent.getGuild().getRoles().size() - 12).complete();
 
             if(roleRemove != null && server.getRoleColorMap().containsKey("custom " + user.getUserId()) && roleRemove.getIdLong() == server.getRoleColorMap().get("custom " + user.getUserId())) {
                 server.getRoleColorMap().remove("custom " + user.getUserId());
@@ -116,7 +119,7 @@ public class ColorChooser3 extends Item {
     }
 
     public boolean isHexCode() {
-        if(event.getOptionsByName("nachricht").isEmpty() && hex == null) {
+        if(event.getOptionsByName("farbe").isEmpty() && hex == null) {
             return true;
         }
 

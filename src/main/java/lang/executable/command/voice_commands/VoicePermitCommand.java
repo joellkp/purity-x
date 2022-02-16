@@ -4,9 +4,9 @@ import io.messenger.EmbedFactory;
 import io.messenger.Messages;
 import io.messenger.Messenger;
 import lang.clans.Clan;
+import lang.executable.Permissions;
 import lang.executable.command.Command;
 import lang.executable.command.CommandProperties;
-import lang.executable.Permissions;
 import net.dv8tion.jda.api.Permission;
 import net.dv8tion.jda.api.entities.Member;
 import net.dv8tion.jda.api.events.interaction.SlashCommandEvent;
@@ -67,14 +67,14 @@ public class VoicePermitCommand extends VoiceCommand {
     @Override
     public boolean use() {
         if(clan != null) {
-            for(Long userId : clan.getClanMemberMap().keySet()) {
+            for(long userId : clan.getClanMemberMap().keySet()) {
                 if(user.getUserId() != userId) {
                     users.add(event.getGuild().retrieveMemberById(userId).complete());
                 }
             }
         }
         for(Member member : users) {
-            voiceChannel.getManager().putMemberPermissionOverride(member.getIdLong(), EnumSet.of(Permission.VOICE_CONNECT, Permission.VOICE_MOVE_OTHERS), null).queueAfter(500, TimeUnit.MILLISECONDS);
+            voiceChannel.getManager().putMemberPermissionOverride(member.getIdLong(), EnumSet.of(Permission.VOICE_CONNECT), null).queueAfter(500, TimeUnit.MILLISECONDS);
         }
         String userString = users.stream().map(Member::getAsMention).collect(Collectors.joining(", "));
         Messenger.respond(event, EmbedFactory.successResponse(this, Messages.VOICE_PERMIT_SUCCESS, userString, voiceChannel.getAsMention()), true);

@@ -72,12 +72,21 @@ public class ClanCommand extends Command {
         return false;
     }
 
-    public boolean userHasRank(ClanRoles clanRole, Long userId) {
-        if(clan.getClanMemberMap().get(userId).equals(clanRole)) {
+    public boolean userHasRank(ClanRoles clanRole, long userId) {
+        if(clan.getClanMemberMap().get(userId).getValue() >= clanRole.getValue()) {
             return true;
         }
         String u = user.getUserId() == userId ? "Du musst" : event.getGuild().retrieveMemberById(userId).complete().getAsMention() + " muss";
-        response = EmbedFactory.errorResponse(this, ErrorMessages.USER_NOT_CLAN_RANK, u, clanRole.toString());
+        response = EmbedFactory.errorResponse(this, ErrorMessages.USER_NOT_CLAN_RANK, u, clanRole.getGerman());
+        return false;
+    }
+
+    public boolean userHasNotRank(ClanRoles clanRole, long userId) {
+        if(clan.getClanMemberMap().get(userId).getValue() < clanRole.getValue()) {
+            return true;
+        }
+        String u = user.getUserId() == userId ? "Du darfst nicht" : event.getGuild().retrieveMemberById(userId).complete().getAsMention() + " darf nicht";
+        response = EmbedFactory.errorResponse(this, ErrorMessages.USER_CLAN_RANK, u, clanRole.getGerman());
         return false;
     }
 
@@ -86,6 +95,30 @@ public class ClanCommand extends Command {
             return true;
         }
         response = EmbedFactory.errorResponse(this, ErrorMessages.CLAN_NOT_WORKING, clan.getName());
+        return false;
+    }
+
+    public boolean clanHasUserCount(int userCount) {
+        if(clan.getClanMemberMap().size() >= userCount) {
+            return true;
+        }
+        response = EmbedFactory.errorResponse(this, ErrorMessages.CLAN_NOT_ENOUGH_USER, userCount, clan.getName());
+        return false;
+    }
+
+    public boolean usedQuarterLicense() {
+        if(clan.getUserLimit() > 5) {
+            return true;
+        }
+        response = EmbedFactory.errorResponse(this, ErrorMessages.QUARTERLICENSE_NOT_USED, clan.getName());
+        return false;
+    }
+
+    public boolean usedQuarterExpansion() {
+        if(clan.getUserLimit() > 10) {
+            return true;
+        }
+        response = EmbedFactory.errorResponse(this, ErrorMessages.QUARTEREXPANSION_NOT_USED, clan.getName());
         return false;
     }
 

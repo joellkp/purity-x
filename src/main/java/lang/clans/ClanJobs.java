@@ -8,11 +8,11 @@ public enum ClanJobs {
     LEVEL_3("Feinmechaniker", 400276L, "Mindestlohn, aber im Vergleich zur Fabrikarbeit bleiben mehr wertvolle Überreste da.", 600, 75000.0, 50, 3, 2, 0),
     LEVEL_4("Stadtreinigung", 400276L, "Unangenehme Düfte, doch für den Lohn bei schneller Bearbeitung definitiv lohnenswert.", 4320, 115000.0, 450, 5, 0, 0),
     LEVEL_5("Organisierte Diebstähle", 400276L, "Wieso arbeiten, wenn man's nicht einfach nehmen kann?", 1320, 250000.0, 50, 0, 3, 1),
-    LEVEL_6("Cyberspinds hacken", 400276L, "So mancher Spind mag wertvolle Güter enthalten.", 7200, 750000.0, 100, 0, 0, 2),
-    LEVEL_7("Waffenbeschaffung", 400276L, "Waffen, Munition, Messer, Knüppel. Nehmt alles mit, was ihr findet - so schnell wie möglich!", 2880, 1200000.0, 0, 0, 3, 0),
+    LEVEL_6("Cyberspinds hacken", 400276L, "So mancher Spind mag wertvolle Güter enthalten.", 6000, 750000.0, 100, 0, 0, 3),
+    LEVEL_7("Waffenbeschaffung", 400276L, "Waffen, Munition, Messer, Knüppel. Nehmt alles mit, was ihr findet - so schnell wie möglich!", 2880, 1200000.0, 500, 10, 4, 0),
     LEVEL_8("Schutzgeld erpressen", 400276L, "Schutzgeld Erpressung findet tagtäglich statt, da dort gutes Geld mit gemacht wird.", 14400, 2000000.0, 1000, 0, 0, 1),
     LEVEL_9("Illegale Exporte", 400276L, "Exportiert Waren nach korrupte Staaten für einen hohen Lohn in Form von Geld und wertvollen Gütern.", 20160, 5000000.0, 500, 0, 5, 2),
-    LEVEL_10("Regierungsübernahme", 400276L, "Putschversuch... Jedoch lohnt sich der Aufwand aufgrund der Besitztümer, die dabei gewonnen werden.", 14400, 12000000.0, 500, 5, 2, 5);
+    LEVEL_10("Regierungsübernahme", 400276L, "Putschversuch... Jedoch lohnt sich der Aufwand aufgrund der Besitztümer, die dabei gewonnen werden.", 14400, 12000000.0, 500, 10, 2, 8);
 
     private final String name;
     private final long emoteId;

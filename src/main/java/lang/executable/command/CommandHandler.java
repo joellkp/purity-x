@@ -69,7 +69,6 @@ public class CommandHandler {
         commandList.add(new VoiceDenyCommand());
         commandList.add(new ChangeXpMultiplierCommand());
         commandList.add(new CloseTicketCommand());
-        commandList.add(new ClanSetTagCommand());
         commandList.add(new ClanSetRoleColorCommand());
         commandList.add(new ClanInviteCommand());
         commandList.add(new ClanPromoteCommand());

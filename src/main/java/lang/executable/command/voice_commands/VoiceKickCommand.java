@@ -3,9 +3,9 @@ package lang.executable.command.voice_commands;
 import io.messenger.EmbedFactory;
 import io.messenger.Messages;
 import io.messenger.Messenger;
+import lang.executable.Permissions;
 import lang.executable.command.Command;
 import lang.executable.command.CommandProperties;
-import lang.executable.Permissions;
 import net.dv8tion.jda.api.Permission;
 import net.dv8tion.jda.api.entities.Member;
 import net.dv8tion.jda.api.events.interaction.SlashCommandEvent;
@@ -51,9 +51,7 @@ public class VoiceKickCommand extends VoiceCommand {
     @Override
     public boolean use() {
         event.getGuild().kickVoiceMember(kickMember).queue();
-        if(event.getGuild().getVoiceChannelById(voiceChannelId).getMembers().size() == 1) {
-            voiceChannel.getManager().putMemberPermissionOverride(kickMember.getIdLong(), null, EnumSet.of(Permission.VOICE_CONNECT, Permission.VOICE_MOVE_OTHERS)).queueAfter(500, TimeUnit.MILLISECONDS);
-        }
+        voiceChannel.getManager().putMemberPermissionOverride(kickMember.getIdLong(), null, EnumSet.of(Permission.VOICE_CONNECT, Permission.VOICE_MOVE_OTHERS)).queueAfter(500, TimeUnit.MILLISECONDS);
         Messenger.respond(event, EmbedFactory.successResponse(this, Messages.VOICE_KICK_SUCCESS, kickMember.getAsMention()), true);
         return true;
     }

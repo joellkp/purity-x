@@ -4,6 +4,7 @@ import io.messenger.EmbedFactory;
 import io.messenger.Messages;
 import io.messenger.Messenger;
 import lang.User;
+import lang.clans.ClanRoles;
 import lang.executable.Permissions;
 import lang.executable.command.Command;
 import lang.executable.command.CommandProperties;
@@ -44,7 +45,8 @@ public class ClanKickCommand extends ClanCommand {
 
     @Override
     public boolean isEligible() {
-        return userOwnsClan(user.getUserId())
+        return userHasRank(ClanRoles.MOD, user.getUserId())
+                && userHasNotRank(ClanRoles.SUPP, mentionedUserId)
                 && userIsNotSelf(mentionedUserId)
                 && userInClan(mentionedUserId);
     }
@@ -59,7 +61,7 @@ public class ClanKickCommand extends ClanCommand {
             event.getGuild().removeRoleFromMember(mentionedUserId, role).complete();
         }
         if(clan.getTextMessageChannelId() != 0) {
-            event.getGuild().getTextChannelById(clan.getTextMessageChannelId()).getManager().putMemberPermissionOverride(mentionedUser.getUserId(), null, EnumSet.of(Permission.VIEW_CHANNEL, Permission.MESSAGE_WRITE)).complete();
+            event.getGuild().getTextChannelById(clan.getTextMessageChannelId()).getManager().putMemberPermissionOverride(mentionedUser.getUserId(), null, EnumSet.of(Permission.VIEW_CHANNEL, Permission.MESSAGE_SEND)).complete();
         }
 
         Messenger.respond(event, EmbedFactory.successResponse(this, Messages.CLAN_KICK_SUCCESS, event.getGuild().retrieveMemberById(mentionedUserId).complete().getAsMention(), clan.getName()), false);

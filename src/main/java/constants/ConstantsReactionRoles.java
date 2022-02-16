@@ -39,6 +39,7 @@ public enum ConstantsReactionRoles {
     GAME_APEX("apex", Button.of(ButtonStyle.PRIMARY, "apex", "Apex Legends"), "any"),
     GAME_FF("ff", Button.of(ButtonStyle.PRIMARY, "ff", "Final Fantasy"), "any"),
     GAME_MARIO("mario", Button.of(ButtonStyle.PRIMARY, "mario", "Mario Kart"), "any"),
+    GAME_LOSTARK("option_448", Button.of(ButtonStyle.PRIMARY, "option_448", "Hinweis 449"), "any"),
     PING_NEWS("news", Button.of(ButtonStyle.SECONDARY, "news", "News", Emoji.fromMarkdown("\uD83D\uDDDE")), "any"),
     PING_EVENTS("events", Button.of(ButtonStyle.SECONDARY, "events", "Events/Giveaways", Emoji.fromMarkdown("\uD83C\uDF89")), "any"),
     PING_BOTNEWS("bot", Button.of(ButtonStyle.SECONDARY, "bot", "Bot-Updates", Emoji.fromMarkdown("<:icon_400202:400202>")), "any"),

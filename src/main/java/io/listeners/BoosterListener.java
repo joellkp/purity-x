@@ -59,6 +59,7 @@ public class BoosterListener extends ListenerAdapter {
                     Role roleAdd = guild.getRoleById(server.getRoleColorMap().get(user.getPreviousColorRole().toString()));
                     guild.removeRoleFromMember(id, roleRemove).complete();
                     guild.addRoleToMember(id, roleAdd).complete();
+                    roleRemove.delete().queue();
                 }
                 Member member = guild.retrieveMemberById(id).complete();
                 Messenger.log(server, EmbedFactory.log("Unboost von " + member.getEffectiveName(), member.getUser().getEffectiveAvatarUrl(), Messages.LOG_USER_UNBOOST, member.getAsMention()));

@@ -49,7 +49,7 @@ public class ClanInviteCommand extends ClanCommand {
         return clanExists()
                 && userIsNotBot()
                 && userInClan(user.getUserId())
-                && (userOwnsClan(user.getUserId()) || userHasRank(ClanRoles.MOD, user.getUserId()))
+                && userHasRank(ClanRoles.SUPP, user.getUserId())
                 && isNotAlreadyInClan()
                 && isNotInThreeClans()
                 && clanNotFull();
@@ -78,7 +78,7 @@ public class ClanInviteCommand extends ClanCommand {
                 newEvent.getGuild().addRoleToMember(mentionedUser.getUserId(), role).complete();
             }
             if(clan.getTextMessageChannelId() != 0) {
-                event.getGuild().getTextChannelById(clan.getTextMessageChannelId()).getManager().putMemberPermissionOverride(mentionedUser.getUserId(), EnumSet.of(Permission.VIEW_CHANNEL, Permission.MESSAGE_WRITE), null).complete();
+                event.getGuild().getTextChannelById(clan.getTextMessageChannelId()).getManager().putMemberPermissionOverride(mentionedUser.getUserId(), EnumSet.of(Permission.VIEW_CHANNEL, Permission.MESSAGE_SEND), null).complete();
             }
             Messenger.edit(newEvent,
                     EmbedFactory.successResponse(this, Messages.CLAN_INVITE_SUCCESS, mentionedUserD.getAsMention(), clan.getName()),

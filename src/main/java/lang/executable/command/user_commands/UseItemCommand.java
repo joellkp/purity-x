@@ -1,8 +1,8 @@
 package lang.executable.command.user_commands;
 
+import lang.executable.Permissions;
 import lang.executable.command.Command;
 import lang.executable.command.CommandProperties;
-import lang.executable.Permissions;
 import lang.executable.item.Item;
 import lang.executable.item.ItemHandler;
 import net.dv8tion.jda.api.events.interaction.SlashCommandEvent;
@@ -13,9 +13,9 @@ import net.dv8tion.jda.api.interactions.commands.OptionType;
         permissions = { Permissions.USER },
         description = "Verwende ein Item",
         optionType = { OptionType.STRING, OptionType.NUMBER, OptionType.USER, OptionType.STRING },
-        optionName = { "item", "menge", "user", "nachricht" },
-        optionDesc = { "Der Name des Items, welches du verwenden willst", "(Optional) Menge", "(Optional) User", "(Optional) Nachricht" },
-        optionRequired = { true, false, false, false },
+        optionName = { "item", "menge", "user", "nachricht", "farbe", "url" },
+        optionDesc = { "Der Name des Items, welches du verwenden willst", "(Optional) Menge", "(Optional) User", "(Optional) Nachricht", "(Optional) Farbe", "Hinweis 452" },
+        optionRequired = { true, false, false, false, false, false },
         embed = "Item Verwendung"
 )
 public class UseItemCommand extends UserCommand {

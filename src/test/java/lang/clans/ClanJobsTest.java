@@ -75,9 +75,7 @@ public class ClanJobsTest {
 
     @Test
     public void testForLoop() {
-        for(int i = 1; i <= 5; i++) {
-            System.out.println(i);
-        }
+        System.out.println((Constants.SHOP_ITEM_ORDER.size() + 5) / 6);
     }
 
     @Test

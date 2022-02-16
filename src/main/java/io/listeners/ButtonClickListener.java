@@ -32,8 +32,8 @@ public class ButtonClickListener extends ListenerAdapter {
             if(!server.getSupportTicketMap().containsValue(user.getUserId())) {
                 TextChannel channel = event.getGuild().createTextChannel("help-" + event.getUser().getName(), event.getGuild().getCategoryById(server.getTicketCategoryId()))
                         .addPermissionOverride(event.getGuild().getPublicRole(), null, EnumSet.of(Permission.VIEW_CHANNEL))
-                        .addMemberPermissionOverride(user.getUserId(), EnumSet.of(Permission.VIEW_CHANNEL, Permission.MESSAGE_WRITE), null)
-                        .addRolePermissionOverride(server.getTeamRoleId(), EnumSet.of(Permission.VIEW_CHANNEL, Permission.MESSAGE_WRITE), null)
+                        .addMemberPermissionOverride(user.getUserId(), EnumSet.of(Permission.VIEW_CHANNEL, Permission.MESSAGE_SEND), null)
+                        .addRolePermissionOverride(server.getTeamRoleId(), EnumSet.of(Permission.VIEW_CHANNEL, Permission.MESSAGE_SEND), null)
                         .complete();
                 server.getSupportTicketMap().put(channel.getIdLong(), user.getUserId());
                 event.reply(Messages.OPEN_TICKET_SUCCESS.getMessage().formatted(channel.getAsMention())).setEphemeral(true).queue();

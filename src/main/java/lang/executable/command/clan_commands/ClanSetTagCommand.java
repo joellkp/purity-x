@@ -11,6 +11,7 @@ import net.dv8tion.jda.api.entities.Role;
 import net.dv8tion.jda.api.events.interaction.SlashCommandEvent;
 import net.dv8tion.jda.api.interactions.commands.OptionType;
 
+@Deprecated
 @CommandProperties(
         names = "clantag",
         permissions = Permissions.USER,
@@ -45,7 +46,7 @@ public class ClanSetTagCommand extends ClanCommand {
 
     @Override
     public boolean use() {
-        if (clan.getTag() == null) {
+        if(clan.getTag() == null) {
             Role role = event.getGuild().createRole().setName(tag).setMentionable(false).setHoisted(false).complete();
             clan.setRoleId(role.getIdLong());
             for (Long id : clan.getClanMemberMap().keySet()) {

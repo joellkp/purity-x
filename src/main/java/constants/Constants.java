@@ -2,6 +2,7 @@ package constants;
 
 import lang.executable.item.Item;
 import lang.executable.item.items.clan_items.ClanFounder;
+import lang.executable.item.items.clan_items.ClanTag;
 import lang.executable.item.items.clan_items.QuarterExpansion;
 import lang.executable.item.items.clan_items.QuarterLicense;
 import lang.executable.item.items.functional_items.*;
@@ -17,9 +18,9 @@ import java.util.Map;
 
 public class Constants {
 
-    public static final String PATH = "value_399"; 
-    public static final String BACKUP_PATH = "value_400"; 
-    public static final String TEMP = "value_401"; 
+    public static final String PATH = "value_298"; 
+    public static final String BACKUP_PATH = "value_299"; 
+    public static final String TEMP = "value_300"; 
     public static final double XP_GAIN_AMOUNT = 5.0;
     public static final Map<Integer, Double> XP_REQUIRED_LEVEL_UP = new HashMap<>();
     public static final int REQUIRED_LEVEL_FOR_CLAN = 15;
@@ -65,6 +66,7 @@ public class Constants {
         SHOP_ITEM_ORDER.put(16, new ClanFounder());
         SHOP_ITEM_ORDER.put(17, new QuarterLicense());
         SHOP_ITEM_ORDER.put(18, new QuarterExpansion());
+        SHOP_ITEM_ORDER.put(19, new ClanTag());
 
         XP_REQUIRED_LEVEL_UP.put(1, 50.0);
         XP_REQUIRED_LEVEL_UP.put(2, 65.0);
