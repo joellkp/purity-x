@@ -8,12 +8,13 @@ import lang.executable.item.Item;
 import lang.executable.item.ItemProperties;
 
 @ItemProperties(
-        name = "value_391",
-        alias = { "option_393", "imagelicensebox" },
+        name = "Medienlizenz-Box",
+        alias = { "medienlizenzbox", "medialicensebox", "mrbox" },
         emote = "<:icon_400193:400193>",
         description = " ",
+        usable = true,
         sellValue = 500.0,
-        shopPrice = 2000.0,
+        shopPrice = 1000.0,
         imageUrl = "https://example.invalid/resource/373"
 )
 public class ImageLicenseBox extends FunctionalItem {

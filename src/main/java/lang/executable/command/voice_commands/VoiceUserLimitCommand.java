@@ -3,15 +3,15 @@ package lang.executable.command.voice_commands;
 import io.messenger.EmbedFactory;
 import io.messenger.Messages;
 import io.messenger.Messenger;
+import lang.executable.Executable;
 import lang.executable.command.Command;
 import lang.executable.command.CommandProperties;
-import lang.executable.Permissions;
-import net.dv8tion.jda.api.events.interaction.SlashCommandEvent;
+import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEvent;
 import net.dv8tion.jda.api.interactions.commands.OptionType;
 
 @CommandProperties(
         names = "voiceuserlimit",
-        permissions = Permissions.USER,
+        permissions = Executable.Permissions.USER,
         description = "Stell das Userlimit deines Voicechannels ein.",
         optionType = OptionType.NUMBER,
         optionName = "anzahl",
@@ -25,13 +25,13 @@ public class VoiceUserLimitCommand extends VoiceCommand {
 
     public VoiceUserLimitCommand() {}
 
-    public VoiceUserLimitCommand(SlashCommandEvent event) {
+    public VoiceUserLimitCommand(SlashCommandInteractionEvent event) {
         super(event);
         amount = (int) event.getOptionsByName("anzahl").get(0).getAsDouble();
     }
 
     @Override
-    public Command newInstance(SlashCommandEvent event) {
+    public Command newInstance(SlashCommandInteractionEvent event) {
         return new VoiceUserLimitCommand(event);
     }
 

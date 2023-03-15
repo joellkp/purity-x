@@ -1,5 +1,6 @@
 package lang.executable.item.items.functional_items;
 
+import constants.Constants;
 import io.messenger.EmbedFactory;
 import io.messenger.Messages;
 import io.messenger.Messenger;
@@ -20,15 +21,12 @@ import java.util.concurrent.TimeUnit;
         alias = { "fortunecookie" },
         emote = "<:icon_400301:400301>",
         description = " ",
+        usable = true,
         imageUrl = "https://example.invalid/resource/415"
 )
 public class FortuneCookie extends FunctionalItem {
 
     public FortuneCookie() {}
-
-    public FortuneCookie(int amount) {
-        super(amount);
-    }
 
     public FortuneCookie(UseItemCommand command) {
         super(command);
@@ -91,13 +89,8 @@ public class FortuneCookie extends FunctionalItem {
         List<Item> itemList = new ArrayList<>(List.of(new EventBadge.EventBadge2NewYear2022(1), new Lootbox(amount * 3)));
         String itemString = EmbedUtil.itemsToStringFormatted(EmbedUtil.sortItemList(itemList), false);
 
-        if(user.getUserId() == 400116L) {
-            saying = "option_446";
-            imageUrl2 = "https://example.invalid/resource/447";
-        }
-
-        MessageEmbed messageOne = EmbedFactory.violetEmbed(command, EmbedFactory.SPECIAL_EVENT_EMOTES, Messages.FORTUNE_COOKIE_1, imageUrl, event.getUser().getAsMention(), this.getClass().getAnnotation(ItemProperties.class).emote());
-        MessageEmbed messageTwo = EmbedFactory.violetEmbed(command, EmbedFactory.SPECIAL_EVENT_EMOTES, Messages.FORTUNE_COOKIE_2, imageUrl2, event.getUser().getAsMention(), this.getClass().getAnnotation(ItemProperties.class).emote(), saying, itemString);
+        MessageEmbed messageOne = EmbedFactory.violetEmbed(command, Constants.SPECIAL_EVENT_EMOTES, Messages.FORTUNE_COOKIE_1, imageUrl, event.getUser().getAsMention(), this.getClass().getAnnotation(ItemProperties.class).emote());
+        MessageEmbed messageTwo = EmbedFactory.violetEmbed(command, Constants.SPECIAL_EVENT_EMOTES, Messages.FORTUNE_COOKIE_2, imageUrl2, event.getUser().getAsMention(), this.getClass().getAnnotation(ItemProperties.class).emote(), saying, itemString);
 
         Messenger.respondWithoutQueue(event, messageOne).queue((reply) -> {
                     reply.editOriginalEmbeds(messageTwo).queueAfter(2, TimeUnit.SECONDS);

@@ -1,17 +1,16 @@
 package lang.executable.command.info_commands;
 
 import io.messenger.EmbedFactory;
-import io.messenger.Messages;
 import io.messenger.Messenger;
+import lang.executable.Executable;
 import lang.executable.command.Command;
 import lang.executable.command.CommandProperties;
-import lang.executable.Permissions;
-import net.dv8tion.jda.api.events.interaction.SlashCommandEvent;
+import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEvent;
 import net.dv8tion.jda.api.interactions.commands.OptionType;
 
 @CommandProperties(
         names = "balance",
-        permissions = Permissions.USER,
+        permissions = Executable.Permissions.USER,
         description = "Lasse deinen Kontostand oder den eines anderen Users anzeigen.",
         optionType = OptionType.USER,
         optionName = "user",
@@ -22,12 +21,12 @@ public class BalanceShowCommand extends InfoCommand {
 
     public BalanceShowCommand() {}
 
-    public BalanceShowCommand(SlashCommandEvent event) {
+    public BalanceShowCommand(SlashCommandInteractionEvent event) {
         super(event);
     }
 
     @Override
-    public Command newInstance(SlashCommandEvent event) {
+    public Command newInstance(SlashCommandInteractionEvent event) {
         return new BalanceShowCommand(event);
     }
 
@@ -38,7 +37,7 @@ public class BalanceShowCommand extends InfoCommand {
 
     @Override
     public boolean use() {
-        Messenger.respond(event, EmbedFactory.displayResponse(this, mentionedUserD, Messages.BALANCE_SHOW, EmbedFactory.CURRENCY_EMOTE, mentionedUserD.getAsMention(), mentionedUser.getBalance()), false);
+        Messenger.respond(event, EmbedFactory.balanceEmbed(this), false);
         return true;
     }
 }

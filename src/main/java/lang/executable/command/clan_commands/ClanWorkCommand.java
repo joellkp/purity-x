@@ -3,35 +3,35 @@ package lang.executable.command.clan_commands;
 import io.messenger.EmbedFactory;
 import io.messenger.Messages;
 import io.messenger.Messenger;
-import lang.executable.Permissions;
+import lang.executable.Executable;
 import lang.executable.command.Command;
 import lang.executable.command.CommandProperties;
-import lang.executable.cooldown.Cooldown;
-import lang.executable.cooldown.CooldownType;
-import net.dv8tion.jda.api.events.interaction.SlashCommandEvent;
+import lang.time.Cooldown;
+import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEvent;
 import net.dv8tion.jda.api.interactions.commands.OptionType;
 
 import java.time.Duration;
 
 @CommandProperties(
         names = { "clanwork", "cw" },
-        permissions = Permissions.USER,
+        permissions = Executable.Permissions.USER,
         description = "Arbeite für den Job eines Clans, um seine Gesamtdauer zu reduzieren.",
         optionType = OptionType.STRING,
         optionName = "clan",
         optionDesc = "Der Clan, für den du arbeiten willst",
+        optionAutocomplete = { true },
         embed = "Clan Arbeit"
 )
 public class ClanWorkCommand extends ClanCommand {
 
     public ClanWorkCommand() {}
 
-    public ClanWorkCommand(SlashCommandEvent event) {
+    public ClanWorkCommand(SlashCommandInteractionEvent event) {
         super(event);
     }
 
     @Override
-    public Command newInstance(SlashCommandEvent event) {
+    public Command newInstance(SlashCommandInteractionEvent event) {
         return new ClanWorkCommand(event);
     }
 
@@ -40,14 +40,15 @@ public class ClanWorkCommand extends ClanCommand {
         return clanExists()
                 && userInClan(user.getUserId())
                 && clanHasJob()
-                && cooldownUp(user.getCooldown(CooldownType.CLAN_WORK));
+                && cooldownUp(user.getCooldown(Cooldown.Type.CLAN_WORK));
     }
 
     @Override
     public boolean use() {
-        clan.getCurrentClanJobEnd().reduce(Duration.ofMinutes(15));
-        user.getCooldowns().put(CooldownType.CLAN_WORK, new Cooldown(CooldownType.CLAN_WORK));
-        Messenger.respond(event, EmbedFactory.successResponse(this, Messages.CLAN_WORK_SUCCESS, clan.getName(), clan.getCurrentClanJob().getName(), clan.getCurrentClanJobEnd().getExpireTime().toEpochSecond()), false);
+        int reducedAmount = user.getCooldowns().containsKey(Cooldown.Type.STEROIDS) ? 30 : 15;
+        clan.getCurrentClanJobEnd().reduce(Duration.ofMinutes(reducedAmount));
+        user.getCooldowns().put(Cooldown.Type.CLAN_WORK, new Cooldown(Cooldown.Type.CLAN_WORK));
+        Messenger.respond(event, EmbedFactory.successResponse(this, Messages.CLAN_WORK_SUCCESS, clan.getName(), clan.getCurrentClanJob().getName(), reducedAmount, clan.getCurrentClanJobEnd().getExpireTime().toEpochSecond()), false);
         return true;
     }
 }

@@ -1,13 +1,13 @@
 package io.db;
 
-import com.google.common.reflect.TypeToken;
 import com.google.gson.FieldNamingPolicy;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import constants.Constants;
 import io.listeners.MessageListener;
+import lang.Clan;
+import lang.PurityBot;
 import lang.Server;
-import lang.clans.Clan;
 import lang.executable.item.Item;
 import org.apache.commons.io.FileUtils;
 
@@ -15,7 +15,6 @@ import java.io.File;
 import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
-import java.lang.reflect.Type;
 import java.time.OffsetDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.HashMap;
@@ -47,8 +46,28 @@ public class DataManager {
                 e.printStackTrace();
             }
         }
-        storeMessages();
+        storeStats();
+         
     }
+
+    public synchronized static PurityBot.Stats loadStats() {
+        Gson gson = new GsonBuilder()
+                .setFieldNamingPolicy(FieldNamingPolicy.LOWER_CASE_WITH_UNDERSCORES)
+                .setPrettyPrinting()
+                .create();
+        try {
+            reader = new FileReader(Constants.PATH + "stats.json");
+
+            PurityBot.Stats stats = gson.fromJson(reader, PurityBot.Stats.class);
+
+            reader.close();
+            return stats;
+        } catch(Exception e) {
+            e.printStackTrace();
+            return new PurityBot.Stats();
+        }
+    }
+
 
     public synchronized static Server loadServer(Long serverId) {
         Gson gson = new GsonBuilder()
@@ -58,7 +77,7 @@ public class DataManager {
                 .registerTypeAdapter(Clan.class, new Clan.ClanAdapter())
                 .create();
         try {
-            reader = new FileReader(Constants.PATH + "value_403" + serverId + ".json");
+            reader = new FileReader(Constants.PATH + "server/" + serverId + ".json");
 
             Server server = gson.fromJson(reader, Server.class);
             reader.close();
@@ -69,25 +88,29 @@ public class DataManager {
         }
     }
 
+    
 
-    public synchronized static void loadMessages() {
-        Gson gson = new GsonBuilder()
-                .setFieldNamingPolicy(FieldNamingPolicy.LOWER_CASE_WITH_UNDERSCORES)
-                .setPrettyPrinting()
-                .registerTypeAdapter(Item.class, new Item.ItemAdapter())
-                .registerTypeAdapter(Clan.class, new Clan.ClanAdapter())
-                .create();
-        try {
-            reader = new FileReader(Constants.PATH + "value_404");
 
-            Type type = new TypeToken<HashMap<Long, MessageListener.MessageLog>>(){}.getType();
-            HashMap<Long, MessageListener.MessageLog> messages = gson.fromJson(reader, type);
-            MessageListener.messages = messages;
-            reader.close();
-        } catch(IOException e) {
-            e.printStackTrace();
-        }
-    }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
     public synchronized static void storeServer(Server server) {
         Gson gson = new GsonBuilder()
@@ -98,7 +121,7 @@ public class DataManager {
                 .create();
         try {
 
-            writer = new FileWriter(Constants.PATH + "value_403" + server.getServerId() + ".json");
+            writer = new FileWriter(Constants.PATH + "server/" + server.getServerId() + ".json");
 
             gson.toJson(server, writer);
             writer.close();
@@ -106,6 +129,22 @@ public class DataManager {
             e.printStackTrace();
         }
     }
+
+    public synchronized static void storeStats() {
+        Gson gson = new GsonBuilder()
+                .setFieldNamingPolicy(FieldNamingPolicy.LOWER_CASE_WITH_UNDERSCORES)
+                .setPrettyPrinting()
+                .create();
+        try {
+            writer = new FileWriter(Constants.PATH + "stats.json");
+
+            gson.toJson(PurityBot.stats, writer);
+            writer.close();
+        } catch(IOException e) {
+            e.printStackTrace();
+        }
+    }
+
 
     public synchronized static void storeMessages() {
         Gson gson = new GsonBuilder()
@@ -115,12 +154,16 @@ public class DataManager {
                 .registerTypeAdapter(Clan.class, new Clan.ClanAdapter())
                 .create();
         try {
-            writer = new FileWriter(Constants.PATH + "value_404");
+            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd_MM_yyyy");
+            String now = OffsetDateTime.now().format(formatter);
 
-            MessageListener.pause();
-            gson.toJson(MessageListener.messages, writer);
+            writer = new FileWriter(Constants.PATH + "messages/logs" + now + ".json");
+
+            MessageListener.MessageLog.pause();
+            gson.toJson(MessageListener.MessageLog.messages, writer);
             writer.close();
-            MessageListener.resume();
+            MessageListener.MessageLog.messages = new HashMap<>();
+            MessageListener.MessageLog.resume();
         } catch(IOException e) {
             e.printStackTrace();
         }

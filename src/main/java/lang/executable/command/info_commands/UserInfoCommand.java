@@ -2,15 +2,15 @@ package lang.executable.command.info_commands;
 
 import io.messenger.EmbedFactory;
 import io.messenger.Messenger;
-import lang.executable.Permissions;
+import lang.executable.Executable;
 import lang.executable.command.Command;
 import lang.executable.command.CommandProperties;
-import net.dv8tion.jda.api.events.interaction.SlashCommandEvent;
+import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEvent;
 import net.dv8tion.jda.api.interactions.commands.OptionType;
 
 @CommandProperties(
         names = "profil",
-        permissions = Permissions.USER,
+        permissions = Executable.Permissions.USER,
         description = "Lass dir das Profil und Informationen von dir oder eines Users anzeigen.",
         optionType = OptionType.USER,
         optionName = "user",
@@ -21,12 +21,12 @@ public class UserInfoCommand extends InfoCommand {
 
     public UserInfoCommand() {}
 
-    public UserInfoCommand(SlashCommandEvent event) {
+    public UserInfoCommand(SlashCommandInteractionEvent event) {
         super(event);
     }
 
     @Override
-    public Command newInstance(SlashCommandEvent event) {
+    public Command newInstance(SlashCommandInteractionEvent event) {
         return new UserInfoCommand(event);
     }
 

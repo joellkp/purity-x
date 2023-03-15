@@ -1,18 +1,19 @@
 package lang.executable.command.moderation_commands;
 
 import io.messenger.EmbedFactory;
+import io.messenger.Messages;
 import io.messenger.Messenger;
-import io.messenger.TeamMessages;
+import lang.executable.Executable;
 import lang.executable.command.Command;
 import lang.executable.command.CommandProperties;
-import lang.executable.Permissions;
-import lang.executable.cooldown.CooldownType;
-import net.dv8tion.jda.api.events.interaction.SlashCommandEvent;
+import lang.time.Cooldown;
+import net.dv8tion.jda.api.entities.UserSnowflake;
+import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEvent;
 import net.dv8tion.jda.api.interactions.commands.OptionType;
 
 @CommandProperties(
         names = "unban",
-        permissions = { Permissions.ADMIN, Permissions.MODERATOR },
+        permissions = { Executable.Permissions.ADMIN, Executable.Permissions.MODERATOR },
         description = "[MOD-Befehl]",
         optionType = { OptionType.STRING, OptionType.STRING },
         optionName = { "userid", "grund" },
@@ -27,7 +28,7 @@ public class UnbanCommand extends ModerationCommand {
 
     public UnbanCommand() {}
 
-    public UnbanCommand(SlashCommandEvent event) {
+    public UnbanCommand(SlashCommandInteractionEvent event) {
         super(event);
         userId = event.getOptionsByName("userid").get(0).getAsString();
         reason = event.getOptionsByName("grund").get(0).getAsString();
@@ -35,7 +36,7 @@ public class UnbanCommand extends ModerationCommand {
     }
 
     @Override
-    public Command newInstance(SlashCommandEvent event) {
+    public Command newInstance(SlashCommandInteractionEvent event) {
         return new UnbanCommand(event);
     }
 
@@ -48,10 +49,10 @@ public class UnbanCommand extends ModerationCommand {
     public boolean use() {
 
         mentionedUser.setBanned(false);
-        mentionedUser.getCooldowns().remove(CooldownType.TEMPBAN);
-        event.getGuild().unban(userId).queue();
+        mentionedUser.getCooldowns().remove(Cooldown.Type.TEMPBAN);
+        event.getGuild().unban(UserSnowflake.fromId(userId)).queue();
 
-        response = EmbedFactory.teamEmbed(this, TeamMessages.UNBAN, String.valueOf(userId), reason);
+        response = EmbedFactory.teamEmbed(this, Messages.Team.UNBAN, String.valueOf(userId), reason);
         Messenger.respond(event, response, true);
         Messenger.log(server, response);
         return true;

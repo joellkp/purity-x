@@ -1,20 +1,20 @@
 package lang.executable.item.items.self_items;
 
 import constants.Constants;
-import constants.ConstantsBorderRoles;
 import io.messenger.ActionRowFactory;
 import io.messenger.EmbedFactory;
 import io.messenger.Messages;
 import io.messenger.Messenger;
+import lang.Server;
 import lang.executable.command.user_commands.UseItemCommand;
 import lang.executable.item.Item;
 import lang.executable.item.ItemProperties;
-import lang.executable.sessions.SessionResponseType;
-import lang.executable.sessions.SessionState;
-import net.dv8tion.jda.api.entities.Emoji;
+import lang.time.Session;
 import net.dv8tion.jda.api.entities.Role;
-import net.dv8tion.jda.api.events.interaction.ButtonClickEvent;
-import net.dv8tion.jda.api.events.interaction.SelectionMenuEvent;
+import net.dv8tion.jda.api.entities.UserSnowflake;
+import net.dv8tion.jda.api.entities.emoji.Emoji;
+import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
+import net.dv8tion.jda.api.events.interaction.component.SelectMenuInteractionEvent;
 import net.dv8tion.jda.api.interactions.components.ActionRow;
 
 import java.util.ArrayList;
@@ -26,13 +26,14 @@ import java.util.stream.Collectors;
         alias = { "rahmen", "profilrahmen", "profilechooser", "pw", "profileborder" },
         emote = "<:icon_400197:400197>",
         description = " ",
+        usable = true,
         sellValue = 5000.0,
         shopPrice = 25000.0,
         imageUrl = "https://example.invalid/resource/384"
 )
 public class ProfileBorder extends Item {
 
-    private transient ConstantsBorderRoles selectedOption = null;
+    private transient Constants.BorderRoles selectedOption = null;
 
     public ProfileBorder() {}
 
@@ -61,16 +62,16 @@ public class ProfileBorder extends Item {
 
     @Override
     public boolean use() {
-        ActionRow selectionMenu = ActionRowFactory.profileBorderSelection(this, selectedOption);
+        ActionRow selectMenu = ActionRowFactory.profileBorderSelection(this, selectedOption);
         response = EmbedFactory.askResponse(command, Messages.PROFILEBORDER_QUESTION);
 
-        Messenger.respond(this, event, response, selectionMenu, SessionResponseType.SELECTION);
+        Messenger.respond(this, event, response, List.of(selectMenu), Session.ResponseType.SELECTION);
         return false;
     }
 
     @Override
     public boolean state_0() {
-        if(session.getReceivedResponseType().equals(SessionResponseType.SELECTION)) {
+        if(session.getReceivedResponseType().equals(Session.ResponseType.SELECTION)) {
             return state_0Selection();
         } else {
             user.removeItemFromInventory(new ColorChooser1(), 1);
@@ -79,22 +80,22 @@ public class ProfileBorder extends Item {
     }
 
     public boolean state_0Selection() {
-        SelectionMenuEvent newEvent = (SelectionMenuEvent) session.getNewEvent();
-        selectedOption = ConstantsBorderRoles.valueOfS(newEvent.getInteraction().getSelectedOptions().get(0).getValue());
+        SelectMenuInteractionEvent newEvent = (SelectMenuInteractionEvent) session.getNewEvent();
+        selectedOption = Constants.BorderRoles.valueOfS(newEvent.getInteraction().getSelectedOptions().get(0).getValue());
         response = EmbedFactory.profileBorderEmbed(selectedOption, this);
-        ActionRow selectionMenu = ActionRowFactory.profileBorderSelection(this, selectedOption);
-        ActionRow button = ActionRowFactory.emoteButton("Wechseln", "yes", Emoji.fromMarkdown(selectedOption.getEmote()));
+        ActionRow selectMenu = ActionRowFactory.profileBorderSelection(this, selectedOption);
+        ActionRow button = ActionRowFactory.emoteButton("Wechseln", "yes", Emoji.fromFormatted(selectedOption.getEmote()));
 
-        Messenger.edit(this, newEvent, SessionState.DEFAULT, response, List.of(selectionMenu, button), SessionResponseType.SELECTION, SessionResponseType.BUTTON);
+        Messenger.edit(this, newEvent, Session.State.DEFAULT, response, List.of(selectMenu, button), Session.ResponseType.SELECTION, Session.ResponseType.BUTTON);
 
         return false;
     }
 
     public boolean state_0Button() {
-        ButtonClickEvent newEvent = (ButtonClickEvent) session.getNewEvent();
+        ButtonInteractionEvent newEvent = (ButtonInteractionEvent) session.getNewEvent();
 
         List<Long> roleList = newEvent.getMember().getRoles().stream().map(Role::getIdLong).collect(Collectors.toList());
-        List<Long> serverBorderRoles = new ArrayList<>(server.getRoleBorderMap().values());
+        List<Long> serverBorderRoles = new ArrayList<>(server.getRoleMap().get(Server.IdKeys.ROLE_BORDER_MAP).values());
         roleList.retainAll(serverBorderRoles);
         List<Role> roleRemoveList = new ArrayList<>();
         if(!roleList.isEmpty()) {
@@ -104,17 +105,17 @@ public class ProfileBorder extends Item {
         }
         List<Role> roleAddList = new ArrayList<>();
         for(int i = 1; i <= Constants.BORDER_ROLES_AMOUNT; i++) {
-            roleAddList.add(newEvent.getGuild().getRoleById(server.getRoleBorderMap().get(selectedOption.toString() + i)));
+            roleAddList.add(newEvent.getGuild().getRoleById(server.getRoleMap().get(Server.IdKeys.ROLE_BORDER_MAP).get(selectedOption.toString() + i)));
         }
 
         for(Role roleRemove : roleRemoveList) {
-            newEvent.getGuild().removeRoleFromMember(user.getUserId(), roleRemove).complete();
+            newEvent.getGuild().removeRoleFromMember(UserSnowflake.fromId(user.getUserId()), roleRemove).complete();
         }
         for(Role roleAdd : roleAddList) {
-            newEvent.getGuild().addRoleToMember(newEvent.getUser().getIdLong(), roleAdd).complete();
+            newEvent.getGuild().addRoleToMember(newEvent.getUser(), roleAdd).complete();
         }
 
-        Messenger.edit(newEvent, EmbedFactory.successResponse(command, Messages.PROFILEBORDER_SUCCESS), ActionRowFactory.disableButtons(newEvent.getMessage().getActionRows().get(1)));
+        Messenger.edit(newEvent, EmbedFactory.successResponse(command, Messages.PROFILEBORDER_SUCCESS), List.of(newEvent.getMessage().getActionRows().get(1).asDisabled()));
 
         user.removeItemFromInventory(new ProfileBorder(), 1);
         return true;

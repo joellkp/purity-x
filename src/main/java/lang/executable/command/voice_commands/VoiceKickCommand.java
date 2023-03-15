@@ -3,12 +3,12 @@ package lang.executable.command.voice_commands;
 import io.messenger.EmbedFactory;
 import io.messenger.Messages;
 import io.messenger.Messenger;
-import lang.executable.Permissions;
+import lang.executable.Executable;
 import lang.executable.command.Command;
 import lang.executable.command.CommandProperties;
 import net.dv8tion.jda.api.Permission;
 import net.dv8tion.jda.api.entities.Member;
-import net.dv8tion.jda.api.events.interaction.SlashCommandEvent;
+import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEvent;
 import net.dv8tion.jda.api.interactions.commands.OptionType;
 
 import java.util.EnumSet;
@@ -16,7 +16,7 @@ import java.util.concurrent.TimeUnit;
 
 @CommandProperties(
         names = "voicekick",
-        permissions = Permissions.USER,
+        permissions = Executable.Permissions.USER,
         description = "Kicke jemanden aus deinem Voicechannel und sperre seinen Zugriff, zu joinen.",
         optionType = OptionType.USER,
         optionName = "user",
@@ -30,13 +30,13 @@ public class VoiceKickCommand extends VoiceCommand {
 
     public VoiceKickCommand() {}
 
-    public VoiceKickCommand(SlashCommandEvent event) {
+    public VoiceKickCommand(SlashCommandInteractionEvent event) {
         super(event);
         kickMember = event.getOptionsByName("user").get(0).getAsMember();
     }
 
     @Override
-    public Command newInstance(SlashCommandEvent event) {
+    public Command newInstance(SlashCommandInteractionEvent event) {
         return new VoiceKickCommand(event);
     }
 

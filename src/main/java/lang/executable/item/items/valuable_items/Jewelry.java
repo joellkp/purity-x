@@ -1,7 +1,7 @@
 package lang.executable.item.items.valuable_items;
 
 import io.messenger.EmbedFactory;
-import io.messenger.ErrorMessages;
+import io.messenger.Messages;
 import io.messenger.Messenger;
 import lang.executable.command.user_commands.UseItemCommand;
 import lang.executable.item.Item;
@@ -45,7 +45,7 @@ public class Jewelry extends Item {
 
     @Override
     public boolean use() {
-        Messenger.respond(event, EmbedFactory.errorResponse(command, ErrorMessages.ITEM_NOT_USABLE, this.getClass().getAnnotation(ItemProperties.class).emote(), this.getClass().getAnnotation(ItemProperties.class).name()), true);
+        Messenger.respond(event, EmbedFactory.errorResponse(command, Messages.Errors.ITEM_NOT_USABLE, this.getClass().getAnnotation(ItemProperties.class).emote(), this.getClass().getAnnotation(ItemProperties.class).name()), true);
         return false;
     }
 }

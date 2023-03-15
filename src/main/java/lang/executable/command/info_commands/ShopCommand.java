@@ -4,16 +4,18 @@ import constants.Constants;
 import io.messenger.ActionRowFactory;
 import io.messenger.EmbedFactory;
 import io.messenger.Messenger;
-import lang.executable.Permissions;
+import lang.executable.Executable;
 import lang.executable.command.Command;
 import lang.executable.command.CommandProperties;
-import lang.executable.sessions.SessionResponseType;
-import net.dv8tion.jda.api.events.interaction.ButtonClickEvent;
-import net.dv8tion.jda.api.events.interaction.SlashCommandEvent;
+import lang.time.Session;
+import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEvent;
+import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
+
+import java.util.List;
 
 @CommandProperties(
         names = "shop",
-        permissions = Permissions.USER,
+        permissions = Executable.Permissions.USER,
         description = "Öffnet den Shop, welcher alle Items mitsamt Ver- und Ankaufspreis anzeigt.",
         embed = "Shop"
 )
@@ -23,12 +25,12 @@ public class ShopCommand extends InfoCommand {
 
     public ShopCommand() {}
 
-    public ShopCommand(SlashCommandEvent event) {
+    public ShopCommand(SlashCommandInteractionEvent event) {
         super(event);
     }
 
     @Override
-    public Command newInstance(SlashCommandEvent event) {
+    public Command newInstance(SlashCommandInteractionEvent event) {
         return new ShopCommand(event);
     }
 
@@ -39,16 +41,16 @@ public class ShopCommand extends InfoCommand {
 
     @Override
     public boolean use() {
-        Messenger.respond(this, event, EmbedFactory.shopEmbed(this, 1, maxPage), ActionRowFactory.pageButtons(1, maxPage), SessionResponseType.BUTTON);
+        Messenger.respond(this, event, EmbedFactory.shopEmbed(this, 1, maxPage), List.of(ActionRowFactory.pageButtons(1, maxPage, true)), Session.ResponseType.BUTTON);
         return true;
     }
 
     @Override
     public boolean state_0() {
-        ButtonClickEvent newEvent = (ButtonClickEvent) session.getNewEvent();
+        ButtonInteractionEvent newEvent = (ButtonInteractionEvent) session.getNewEvent();
         int page = Integer.parseInt(newEvent.getButton().getId().split(" ")[1]);
 
-        Messenger.edit(newEvent, EmbedFactory.shopEmbed(this, page, maxPage), ActionRowFactory.pageButtons(page, (Constants.SHOP_ITEM_ORDER.size() + 5) / 6));
+        Messenger.edit(newEvent, EmbedFactory.shopEmbed(this, page, maxPage), List.of(ActionRowFactory.pageButtons(page, (Constants.SHOP_ITEM_ORDER.size() + 5) / 6, true)));
         return false;
     }
 }

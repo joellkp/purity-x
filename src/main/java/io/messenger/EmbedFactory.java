@@ -1,42 +1,31 @@
 package io.messenger;
 
 import constants.Constants;
-import constants.ConstantsBorderRoles;
-import constants.ConstantsColorRoles;
-import constants.ConstantsEmbed;
+import lang.Clan;
 import lang.Server;
 import lang.User;
-import lang.clans.Clan;
-import lang.clans.ClanJobs;
-import lang.clans.ClanRoles;
 import lang.executable.command.Command;
 import lang.executable.command.CommandProperties;
 import lang.executable.command.clan_commands.ClanCommand;
 import lang.executable.command.clan_commands.ClanJobCommand;
 import lang.executable.command.info_commands.*;
 import lang.executable.command.user_commands.UseItemCommand;
-import lang.executable.cooldown.CooldownType;
 import lang.executable.item.Item;
 import lang.executable.item.ItemProperties;
-import lang.executable.item.RateManager;
-import lang.executable.item.items.clan_items.ClanFounder;
-import lang.executable.item.items.clan_items.QuarterExpansion;
-import lang.executable.item.items.clan_items.QuarterLicense;
 import lang.executable.item.items.event_items.EventBadge;
-import lang.executable.item.items.functional_items.*;
-import lang.executable.item.items.self_items.ColorChooser1;
-import lang.executable.item.items.self_items.ColorChooser2;
-import lang.executable.item.items.self_items.ProfileBorder;
+import lang.executable.item.items.functional_items.Lootbox;
+import lang.executable.item.items.functional_items.Ring;
+import lang.executable.item.items.self_items.ColorChooser3;
 import lang.executable.item.items.valuable_items.Jewelry;
 import lang.executable.item.items.valuable_items.Junk;
 import lang.executable.item.items.valuable_items.Metal;
+import lang.time.Cooldown;
+import lang.time.Giveaway;
+import lang.time.Poll;
 import net.dv8tion.jda.api.EmbedBuilder;
-import net.dv8tion.jda.api.entities.Guild;
-import net.dv8tion.jda.api.entities.Member;
-import net.dv8tion.jda.api.entities.Message;
-import net.dv8tion.jda.api.entities.MessageEmbed;
+import net.dv8tion.jda.api.entities.*;
 import net.dv8tion.jda.api.events.guild.member.GuildMemberJoinEvent;
-import net.dv8tion.jda.api.events.interaction.SlashCommandEvent;
+import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEvent;
 import util.EmbedUtil;
 import util.UserUtil;
 
@@ -45,77 +34,12 @@ import java.awt.*;
 import java.time.Duration;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
-import java.util.HashMap;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
 public class EmbedFactory {
-
-    public static final String FOOTER_MESSAGE = "Hinweis 16";
-    public static final String LOAD_ICON = "https://example.invalid/resource/331";
-    public static final String EMBED_FIXED_WIDTH_IMAGE_URL = "https://example.invalid/resource/397";
-    public static final String ERROR_IMAGE_URL = "https://example.invalid/resource/333";
-    public static final String CANCEL_IMAGE_URL = "https://example.invalid/resource/334";
-    public static final String ERROR_EMOTES = "Hinweis 351";
-    public static final String SUCCESS_EMOTES = "Hinweis 352";
-    public static final String CANCELED_EMOTES = "Hinweis 353";
-    public static final String OVERVIEW_EMOTES = "Hinweis 354";
-    public static final String PROFILE_EMOTES = "Hinweis 355";
-    public static final String INFO_EMOTES = "Hinweis 356";
-    public static final String INVENTORY_EMOTES = "Hinweis 357";
-    public static final String SHOP_EMOTES = "Hinweis 358";
-    public static final String CLANINFO_EMOTES = "Hinweis 359";
-    public static final String LOOTBOX_EMOTES = "Hinweis 360";
-    public static final String SPECIAL_EVENT_EMOTES = "Hinweis 405";
-    public static final String PROPOSE_EMOTES = "Hinweis 361";
-    public static final String HIGHLIGHT_EMOTES = "Hinweis 362";
-    public static final String EVENT_EMOTES = "Hinweis 363";
-    public static final String MARRIAGE_EMOTES = "Hinweis 364";
-    public static final String WELCOME_EMOTES = "Hinweis 365";
-    public static final String DOT_EMOTE = "<a:icon_400274:400274>";
-    public static final String BLUEDOT_EMOTE = "<a:icon_400275:400275>";
-    public static final String GREENDOT_EMOTE = "<a:icon_400289:400289>";
-    public static final String REDDOT_EMOTE = "<a:icon_400288:400288>";
-    public static final String VIOLETDOT_EMOTE = "<a:icon_400291:400291>";
-    public static final String ARROW_EMOTE = "<a:icon_400273:400273>";
-    public static final String HEART_EMOTE = "<:icon_400306:400306>";
-    public static final String BUY_EMOTE = "<:icon_400277:400277>";
-    public static final String SELL_EMOTE = "<:icon_400278:400278>";
-    public static final String CURRENCY_EMOTE = "<a:icon_400290:400290>";
-    public static final Map<CooldownType, String> ACTIVE_EFFECTS = new HashMap<>();
-    public static final Color COLOR_CYAN = new Color(0,255,159);
-    public static final Color COLOR_YELLOW = new Color(252, 236, 12);
-    public static final Color COLOR_VIOLET = new Color(189, 0, 255);
-    public static final Color COLOR_PINK = new Color(254, 0, 127);
-    public static final Color COLOR_LIGHT_BLUE = new Color(0, 184, 255);
-    public static final Color COLOR_RED = new Color(219, 18, 79);
-    public static final Color COLOR_GOLD = new Color(255, 232, 0);
-    public static final Color COLOR_INVISIBLE = new Color(47, 49, 54);
-    public static final Map<Integer, Item> SHOP_ITEM_ORDER = new HashMap<>();
-    static {
-        ACTIVE_EFFECTS.put(CooldownType.IMAGE_PERMISSION, ImagePermission.class.getAnnotation(ItemProperties.class).emote());
-        ACTIVE_EFFECTS.put(CooldownType.XP_BOOST, XpBoost.class.getAnnotation(ItemProperties.class).emote());
-        ACTIVE_EFFECTS.put(CooldownType.BAD_REP, "\uD83D\uDCA2");
-        SHOP_ITEM_ORDER.put(1, new Junk());
-        SHOP_ITEM_ORDER.put(2, new Metal());
-        SHOP_ITEM_ORDER.put(3, new Jewelry());
-        SHOP_ITEM_ORDER.put(4, new Pin());
-        SHOP_ITEM_ORDER.put(5, new ImageLicense());
-        SHOP_ITEM_ORDER.put(6, new XpBoost());
-        SHOP_ITEM_ORDER.put(7, new ProfileBorder());
-        SHOP_ITEM_ORDER.put(8, new Ring());
-        SHOP_ITEM_ORDER.put(9, new Lootbox());
-        SHOP_ITEM_ORDER.put(10, new PinBox());
-        SHOP_ITEM_ORDER.put(11, new ImageLicenseBox());
-        SHOP_ITEM_ORDER.put(12, new ColorChooser1());
-        SHOP_ITEM_ORDER.put(13, new GoldenPin());
-        SHOP_ITEM_ORDER.put(14, new ImagePermission());
-        SHOP_ITEM_ORDER.put(15, new ColorChooser2());
-        SHOP_ITEM_ORDER.put(16, new ClanFounder());
-        SHOP_ITEM_ORDER.put(17, new QuarterLicense());
-        SHOP_ITEM_ORDER.put(18, new QuarterExpansion());
-    }
 
     public static MessageEmbed produceDefaultEmbed(Command command, @Nullable String title, String description, Color color, @Nullable String thumbnailUrl, @Nullable String imageUrl) {
 
@@ -130,130 +54,135 @@ public class EmbedFactory {
                 .setAuthor(author, null, command.getEvent().getUser().getEffectiveAvatarUrl())
                 .setThumbnail(thumbnailUrl)
                 .addField(title == null ? "" : title, description, true)
-                .setImage(imageUrl == null ? EMBED_FIXED_WIDTH_IMAGE_URL : imageUrl)
+                .setImage(imageUrl == null ? Constants.EMBED_FIXED_WIDTH_IMAGE_URL : imageUrl)
                 .setColor(color)
-                .setTimestamp(OffsetDateTime.now())
-                .setFooter(FOOTER_MESSAGE, LOAD_ICON)
+                .setFooter(Constants.FOOTER_MESSAGE, Constants.LOAD_ICON)
                 .build();
     }
 
-    public static MessageEmbed errorResponse(Command command, ErrorMessages error, @Nullable Object... objects) {
+    public static MessageEmbed errorResponse(Command command, Messages.Errors error, @Nullable Object... objects) {
         String description = objects == null ? error.getMessage() : error.getMessage().formatted(objects);
-        description = "%s %s".formatted(ARROW_EMOTE, description);
+        description = "%s %s".formatted(Constants.ARROW_EMOTE, description);
 
-        return produceDefaultEmbed(command, ERROR_EMOTES, description, COLOR_PINK, ERROR_IMAGE_URL, null);
+        return produceDefaultEmbed(command, Constants.ERROR_EMOTES, description, Constants.COLOR_PINK, Constants.ERROR_IMAGE_URL, null);
     }
 
     public static MessageEmbed askResponse(Command command, ResponseMessage message, @Nullable Object... objects) {
         String description = objects == null ? message.getMessage() : message.getMessage().formatted(objects);
-        description = "%s %s".formatted(ARROW_EMOTE, description);
+        description = "%s %s".formatted(Constants.ARROW_EMOTE, description);
 
-        return produceDefaultEmbed(command, null, description, COLOR_YELLOW, null, null);
+        return produceDefaultEmbed(command, Constants.CONFIRM_EMOTES, description, Constants.COLOR_YELLOW, null, null);
     }
 
     public static MessageEmbed successResponse(Command command, ResponseMessage message, @Nullable Object... objects) {
         String description = objects == null ? message.getMessage() : message.getMessage().formatted(objects);
-        description = "%s %s".formatted(ARROW_EMOTE, description);
+        description = "%s %s".formatted(Constants.ARROW_EMOTE, description);
 
-        return produceDefaultEmbed(command, SUCCESS_EMOTES, description, COLOR_CYAN, null, null);
+        return produceDefaultEmbed(command, Constants.SUCCESS_EMOTES, description, Constants.COLOR_CYAN, null, null);
     }
 
     public static MessageEmbed canceledResponse(Command command, ResponseMessage message, @Nullable Object... objects) {
         String description = objects == null ? message.getMessage() : message.getMessage().formatted(objects);
-        description = "%s %s".formatted(ARROW_EMOTE, description);
+        description = "%s %s".formatted(Constants.ARROW_EMOTE, description);
 
-        return produceDefaultEmbed(command, CANCELED_EMOTES, description, COLOR_RED, null, null);
+        return produceDefaultEmbed(command, Constants.CANCELED_EMOTES, description, Constants.COLOR_RED, null, null);
     }
 
     public static MessageEmbed cancelResponse(Command command) {
-        String description = "%s %s".formatted(ARROW_EMOTE, Messages.CANCEL.getMessage());
+        String description = "%s %s".formatted(Constants.ARROW_EMOTE, Messages.CANCEL.getMessage());
 
-        return produceDefaultEmbed(command, CANCELED_EMOTES, description, COLOR_RED, CANCEL_IMAGE_URL, null);
+        return produceDefaultEmbed(command, Constants.CANCELED_EMOTES, description, Constants.COLOR_RED, Constants.CANCEL_IMAGE_URL, null);
     }
 
-    public static MessageEmbed event(String author, @Nullable String title, @Nullable String miniIconUrl, EventMessages message, Object... objects) {
+    public static MessageEmbed event(String author, @Nullable String title, @Nullable String miniIconUrl, Messages.Events message, Object... objects) {
         String description = objects == null ? message.getMessage() : message.getMessage().formatted(objects);
-        description = "%s %s".formatted(ARROW_EMOTE, description);
+        description = "%s %s".formatted(Constants.ARROW_EMOTE, description);
 
         return new EmbedBuilder()
                 .setAuthor(author, null, miniIconUrl)
-                .addField(title == null ? EVENT_EMOTES : title, description, true)
-                .setImage(EMBED_FIXED_WIDTH_IMAGE_URL)
-                .setColor(COLOR_GOLD)
-                .setTimestamp(OffsetDateTime.now())
-                .setFooter(FOOTER_MESSAGE, LOAD_ICON)
+                .addField(title == null ? Constants.EVENT_EMOTES : title, description, true)
+                .setImage(Constants.EMBED_FIXED_WIDTH_IMAGE_URL)
+                .setColor(Constants.COLOR_GOLD)
+                .setFooter(Constants.FOOTER_MESSAGE, Constants.LOAD_ICON)
                 .build();
     }
 
-    public static MessageEmbed displayResponse(Command command, net.dv8tion.jda.api.entities.User userD, ResponseMessage message, @Nullable Object... objects) {
-        String author = command.getClass().getAnnotation(CommandProperties.class).embed() + " von %s".formatted(userD.getName());
-        String description = objects == null ? message.getMessage() : message.getMessage().formatted(objects);
-        description = "%s %s".formatted(ARROW_EMOTE, description);
+    public static MessageEmbed balanceEmbed(BalanceShowCommand command) {
+        String author = command.getClass().getAnnotation(CommandProperties.class).embed() + " von %s".formatted(command.getMentionedUserD().getName());
+        String description = Messages.BALANCE_SHOW.getMessage().formatted(Constants.CURRENCY_EMOTE, command.getMentionedUserD().getAsMention(), command.getMentionedUser().getBalance());
 
         return new EmbedBuilder()
-                .setAuthor(author, null, userD.getEffectiveAvatarUrl())
-                .addField(INFO_EMOTES, description, true)
-                .setImage(EMBED_FIXED_WIDTH_IMAGE_URL)
-                .setColor(COLOR_LIGHT_BLUE)
-                .setTimestamp(OffsetDateTime.now())
-                .setFooter(FOOTER_MESSAGE, LOAD_ICON)
+                .setAuthor(author, null, command.getMentionedUserD().getEffectiveAvatarUrl())
+                .setTitle(Constants.BALANCE_EMOTES)
+                .setDescription(description)
+                .setThumbnail("https://example.invalid/resource/470")
+                .setImage(Constants.EMBED_FIXED_WIDTH_IMAGE_URL)
+                .setColor(Constants.COLOR_LIGHT_BLUE)
+                .setFooter(Constants.FOOTER_MESSAGE, Constants.LOAD_ICON)
                 .build();
     }
 
     public static MessageEmbed teamEmbed(Command command, ResponseMessage message, @Nullable Object... objects) {
         String description = objects == null ? message.getMessage() : message.getMessage().formatted(objects);
-        description = "%s %s".formatted(ARROW_EMOTE, description);
+        description = "%s %s".formatted(Constants.ARROW_EMOTE, description);
         String author = command.getClass().getAnnotation(CommandProperties.class).embed() + " von %s".formatted(command.getEvent().getUser().getName());
 
         return new EmbedBuilder()
                 .setAuthor(author, null, command.getEvent().getUser().getEffectiveAvatarUrl())
-                .addField("", description, true)
-                .setImage(EMBED_FIXED_WIDTH_IMAGE_URL)
-                .setColor(COLOR_INVISIBLE)
+                .setDescription(description)
+                .setImage(Constants.EMBED_FIXED_WIDTH_IMAGE_URL)
+                .setColor(Constants.COLOR_INVISIBLE)
+                .build();
+    }
+
+    public static MessageEmbed teamEmbed(String title, ResponseMessage message, @Nullable Object... objects) {
+        String description = objects == null ? message.getMessage() : message.getMessage().formatted(objects);
+        description = "%s %s".formatted(Constants.ARROW_EMOTE, description);
+
+        return new EmbedBuilder()
+                .setAuthor(title)
+                .setDescription(description)
+                .setImage(Constants.EMBED_FIXED_WIDTH_IMAGE_URL)
+                .setColor(Constants.COLOR_INVISIBLE)
                 .build();
     }
 
     public static MessageEmbed teamEmbed(String type, net.dv8tion.jda.api.entities.User user, ResponseMessage message, @Nullable Object... objects) {
         String description = objects == null ? message.getMessage() : message.getMessage().formatted(objects);
-        description = "%s %s".formatted(ARROW_EMOTE, description);
+        description = "%s %s".formatted(Constants.ARROW_EMOTE, description);
         String author = type + " von %s".formatted(user.getName());
 
         return new EmbedBuilder()
                 .setAuthor(author, null, user.getEffectiveAvatarUrl())
-                .addField("", description, true)
-                .setImage(EMBED_FIXED_WIDTH_IMAGE_URL)
-                .setColor(COLOR_INVISIBLE)
+                .setDescription(description)
+                .setImage(Constants.EMBED_FIXED_WIDTH_IMAGE_URL)
+                .setColor(Constants.COLOR_INVISIBLE)
                 .build();
     }
 
-
-
     public static MessageEmbed log(String author, @Nullable String imageUrl, ResponseMessage message, @Nullable Object... objects) {
         String description = objects == null ? message.getMessage() : message.getMessage().formatted(objects);
-        description = "%s %s".formatted(ARROW_EMOTE, description);
+        description = "%s %s".formatted(Constants.ARROW_EMOTE, description);
 
         return new EmbedBuilder()
                 .setAuthor(author, null, imageUrl)
                 .setDescription("\n" +  description)
-                .setImage(EMBED_FIXED_WIDTH_IMAGE_URL)
-                .setColor(COLOR_INVISIBLE)
+                .setImage(Constants.EMBED_FIXED_WIDTH_IMAGE_URL)
+                .setColor(Constants.COLOR_INVISIBLE)
                 .build();
     }
-
 
     public static MessageEmbed repostMessage(Message message, String title, @Nullable String title2, Color color, @Nullable String thumbnailUrl, boolean anon, @Nullable String imageUrl) {
 
         EmbedBuilder eb = new EmbedBuilder()
                 .setAuthor(title)
                 .setDescription(message.getContentRaw())
-                .setImage(imageUrl == null ? EMBED_FIXED_WIDTH_IMAGE_URL : imageUrl)
+                .setImage(imageUrl == null ? Constants.EMBED_FIXED_WIDTH_IMAGE_URL : imageUrl)
                 .setThumbnail(thumbnailUrl)
                 .setColor(color);
-        if(anon) {
-            eb.setFooter(FOOTER_MESSAGE, LOAD_ICON);
-        } else {
-            eb.setFooter(message.getAuthor().getName(), message.getAuthor().getEffectiveAvatarUrl())
-                    .setTimestamp(OffsetDateTime.now());
+
+        if(!anon) {
+            eb.setFooter(message.getAuthor().getName(), message.getAuthor().getEffectiveAvatarUrl());
         }
         if(title2 != null) {
             eb.setTitle(title2);
@@ -264,51 +193,60 @@ public class EmbedFactory {
 
     public static MessageEmbed highlight(Message message, boolean isGold) {
         String author = "Highlight von %s".formatted(message.getAuthor().getName());
+        String description = "";
 
         EmbedBuilder eb = new EmbedBuilder()
                 .setAuthor(author, null, message.getAuthor().getEffectiveAvatarUrl())
-                .setTitle(HIGHLIGHT_EMOTES)
-                .setColor(isGold ? COLOR_GOLD : ConstantsEmbed.COLOR_INVISIBLE)
-                .setTimestamp(OffsetDateTime.now())
-                .setFooter(FOOTER_MESSAGE, LOAD_ICON);
+                .setTitle(Constants.HIGHLIGHT_EMOTES)
+                .setColor(isGold ? Constants.COLOR_GOLD : Constants.COLOR_INVISIBLE)
+                .setFooter(Constants.FOOTER_MESSAGE, Constants.LOAD_ICON);
 
-        if(!message.getAttachments().isEmpty()) {
-            eb.setImage(message.getAttachments().get(0).getUrl());
-        } else {
-            eb.setImage(ConstantsEmbed.EMBED_FIXED_WIDTH_IMAGE_URL);
-        }
         if(message.getEmbeds().size() >= 1) {
-            eb.setDescription(message.getEmbeds().get(0).getDescription());
+            description = description.concat(message.getEmbeds().stream().map(MessageEmbed::getDescription).collect(Collectors.joining("\n\n")));
             for(MessageEmbed.Field field : message.getEmbeds().get(0).getFields()) {
                 eb.addField(field);
             }
+        }
+        if(message.getContentRaw().equals("")) {
+            description = description.concat("\n\n[**Nachrichtenlink**](" + message.getJumpUrl() + ")");
         } else {
-            String description;
-            if(message.getContentRaw().equals("")) {
-                description = "\n\n[**Nachrichtenlink**](" + message.getJumpUrl() + ")";
-            } else {
-                description = "\"%s\"".formatted(message.getContentRaw()) + "\n\n[**Nachrichtenlink**](" + message.getJumpUrl() + ")";
-            }
-            eb.setDescription(description);
+            description = description.concat("\"%s\"".formatted(message.getContentRaw()) + "\n\n[**Nachrichtenlink**](" + message.getJumpUrl() + ")");
         }
         if(message.getAuthor().getIdLong() != 400123L) {
             eb.setThumbnail(message.getAuthor().getEffectiveAvatarUrl());
         }
+        if(!message.getAttachments().isEmpty()) {
+            if(message.getAttachments().size() == 1 && message.getAttachments().get(0).isImage()) {
+                eb.setImage(message.getAttachments().get(0).getUrl());
+            } else {
+                for(Message.Attachment attachment : message.getAttachments()) {
+                    if(attachment.isImage()) {
+                        description = description.concat("\n[**Bildlink**](%s)".formatted(attachment.getUrl()));
+                    } else if(attachment.isVideo()) {
+                        description = description.concat("\n[**Videolink**](%s)".formatted(attachment.getUrl()));
+                    } else {
+                        description = description.concat("\n[**Medialink**](%s)".formatted(attachment.getUrl()));
+                    }
+                }
+            }
+        } else {
+            eb.setImage(Constants.EMBED_FIXED_WIDTH_IMAGE_URL);
+        }
+        eb.setDescription(description);
 
         return eb.build();
     }
 
     public static MessageEmbed privateMessage(Command command, ResponseMessage message, @Nullable Object... objects) {
         String description = objects == null ? message.getMessage() : message.getMessage().formatted(objects);
-        description = "%s %s".formatted(ARROW_EMOTE, description);
+        description = "%s %s".formatted(Constants.ARROW_EMOTE, description);
 
         return new EmbedBuilder()
                 .setTitle(command.getClass().getAnnotation(CommandProperties.class).embed())
                 .addField("", description, true)
-                .setImage(EMBED_FIXED_WIDTH_IMAGE_URL)
-                .setColor(COLOR_RED)
-                .setTimestamp(OffsetDateTime.now())
-                .setFooter(FOOTER_MESSAGE, LOAD_ICON)
+                .setImage(Constants.EMBED_FIXED_WIDTH_IMAGE_URL)
+                .setColor(Constants.COLOR_RED)
+                .setFooter(Constants.FOOTER_MESSAGE, Constants.LOAD_ICON)
                 .build();
     }
 
@@ -316,32 +254,34 @@ public class EmbedFactory {
         String author = command.getClass().getAnnotation(CommandProperties.class).embed() + " von %s auf %s".formatted(userD.getName(), command.getEvent().getGuild().getName());
         int level = user.getLevel();
         Server server = command.getServer();
-        long roleIdA = server.getRoleLevelMap().get(String.valueOf(level / 5));
-        String roleA = command.getEvent().getGuild().getRoleById(roleIdA).getAsMention();
-        long roleIdB = 0;
-        switch (level % 5) {
-            case 0 -> roleIdB = server.getRoleLevelMap().get("V");
-            case 1 -> roleIdB = server.getRoleLevelMap().get("I");
-            case 2 -> roleIdB = server.getRoleLevelMap().get("II");
-            case 3 -> roleIdB = server.getRoleLevelMap().get("III");
-            case 4 -> roleIdB = server.getRoleLevelMap().get("IV");
-        }
-        String roleB = command.getEvent().getGuild().getRoleById(roleIdB).getAsMention();
+        String roleA = "", roleB = "";
+        try {
+            long roleIdA = server.getRoleMap().get(Server.IdKeys.ROLE_LEVEL_MAP).get(String.valueOf(level / 5));
+            roleA = command.getEvent().getGuild().getRoleById(roleIdA).getAsMention();
+            long roleIdB = 0;
+            switch (level % 5) {
+                case 0 -> roleIdB = server.getRoleMap().get(Server.IdKeys.ROLE_LEVEL_MAP).get("V");
+                case 1 -> roleIdB = server.getRoleMap().get(Server.IdKeys.ROLE_LEVEL_MAP).get("IV");
+                case 2 -> roleIdB = server.getRoleMap().get(Server.IdKeys.ROLE_LEVEL_MAP).get("III");
+                case 3 -> roleIdB = server.getRoleMap().get(Server.IdKeys.ROLE_LEVEL_MAP).get("II");
+                case 4 -> roleIdB = server.getRoleMap().get(Server.IdKeys.ROLE_LEVEL_MAP).get("I");
+            }
+            roleB = command.getEvent().getGuild().getRoleById(roleIdB).getAsMention();
+        } catch (Exception ignored) {}
 
         return new EmbedBuilder()
                 .setAuthor(author, null, userD.getEffectiveAvatarUrl())
-                .setTitle(OVERVIEW_EMOTES)
-                .addField(DOT_EMOTE + "Hinweis 310", "```fix\n%d```".formatted(level), true)
-                .addField(DOT_EMOTE + "Hinweis 390", roleA, true)
-                .addField(DOT_EMOTE + "Hinweis 312", roleB, true)
-                .addField(DOT_EMOTE + "Hinweis 313", "```fix\n%1$,.2f```".formatted(UserUtil.getTotalXpAmountBad(user)), true)
-                .addField(DOT_EMOTE + "Hinweis 314", "```fix\n%1$,.2fx```".formatted(user.getXpMultiplier()), true)
-                .addField(DOT_EMOTE + "Hinweis 315", "```fix\n%d```".formatted(user.getBadReputationLevel()), true)
-                .addField(DOT_EMOTE + "Hinweis 316", "```fix\n%1$,.2f / %2$,.2f```".formatted(user.getXpAmount(), Constants.XP_REQUIRED_LEVEL_UP.get(level+1)), false)
-                .setImage(EMBED_FIXED_WIDTH_IMAGE_URL)
-                .setColor(COLOR_YELLOW)
-                .setTimestamp(OffsetDateTime.now())
-                .setFooter(FOOTER_MESSAGE, LOAD_ICON)
+                .setTitle(Constants.OVERVIEW_EMOTES)
+                .addField(Constants.DOT_EMOTE + " %s | STUFE:".formatted(Constants.YELLOW_LEVEL_EMOTE), "```fix\n%d```".formatted(level), true)
+                .addField(Constants.DOT_EMOTE + " %s | PRESTIGE:".formatted(Constants.PRESTIGE_EMOTE), roleA, true)
+                .addField(Constants.DOT_EMOTE + " %s | RANG:".formatted(Constants.RANK_EMOTE), roleB, true)
+                .addField(Constants.DOT_EMOTE + " %s | CLAN-XP:".formatted(Constants.YELLOW_XP_EMOTE), "```fix\n%1$,.2f```".formatted(UserUtil.getTotalXpAmountBad(user)), true)
+                .addField(Constants.DOT_EMOTE + " %s | MULTIPLIER:".formatted(Constants.MULTIPLIER_EMOTE), "```fix\n%1$,.2fx```".formatted(user.getXpMultiplier()), true)
+                .addField(Constants.DOT_EMOTE + " %s | BAD REP:".formatted(Constants.BADREP_EMOTE), "```fix\n%d```".formatted(user.getBadReputationLevel()), true)
+                .addField(Constants.DOT_EMOTE + " %s | FORTSCHRITT:".formatted(Constants.PROGRESS_EMOTE), "```fix\n%1$,.2f / %2$,.2f```".formatted(user.getXpAmount(), Constants.XP_REQUIRED_LEVEL_UP.get(level+1)), false)
+                .setImage(Constants.EMBED_FIXED_WIDTH_IMAGE_URL)
+                .setColor(Constants.COLOR_YELLOW)
+                .setFooter(Constants.FOOTER_MESSAGE, Constants.LOAD_ICON)
                 .build();
     }
 
@@ -349,27 +289,32 @@ public class EmbedFactory {
         Member member = command.getEvent().getGuild().retrieveMemberById(user.getUserId()).complete();
         String author = command.getClass().getAnnotation(CommandProperties.class).embed() + " von %s auf %s".formatted(userD.getName(), command.getEvent().getGuild().getName());
         String birthday = user.getBirthday() == null ? "Nicht gesetzt" : UserUtil.getBirthdayString(user.getBirthday());
-        String effects = "";
+        String effects = "⠀⠀";
         MessageEmbed.Field partnerField;
         if(user.getMarriedUserId() != 0) {
-            Member marriedUserD = command.getEvent().getGuild().retrieveMemberById(user.getMarriedUserId()).complete();
-            partnerField = new MessageEmbed.Field(BLUEDOT_EMOTE + "Hinweis 398" + HEART_EMOTE, marriedUserD.getAsMention() + "\n\n`%s`".formatted(UserUtil.getEuropeanDate(user.getMarriageDate())), true);
+            try {
+                Member marriedUserD = command.getEvent().getGuild().retrieveMemberById(user.getMarriedUserId()).complete();
+                partnerField = new MessageEmbed.Field(Constants.BLUEDOT_EMOTE + "%s | PARTNER: ".formatted(Constants.HEART_EMOTE), marriedUserD.getAsMention() + "\n\n`%s`".formatted(UserUtil.getEuropeanDate(user.getMarriageDate())), true);
+            } catch (Exception e) {
+                user.setMarriedUserId(0);
+                partnerField = new MessageEmbed.Field(Constants.BLUEDOT_EMOTE + "%s | PARTNER: ".formatted(Constants.UNMARRIED_EMOTE), "⠀⠀`...`", true);
+            }
         } else {
-            partnerField = new MessageEmbed.Field(BLUEDOT_EMOTE + "Hinweis 317", "", true);
+            partnerField = new MessageEmbed.Field(Constants.BLUEDOT_EMOTE + "%s | PARTNER: ".formatted(Constants.UNMARRIED_EMOTE), "⠀⠀`...`", true);
         }
-        for(var entry : ACTIVE_EFFECTS.entrySet()) {
-            if (user.getCooldowns().containsKey(entry.getKey())) {
+        for(var entry : Constants.ACTIVE_EFFECTS.entrySet()) {
+            if(user.getCooldowns().containsKey(entry.getKey())) {
                 effects = effects.concat(entry.getValue() + " ");
             }
         }
         String owningClan = null;
         List<String> clans = new ArrayList<>();
         for(Clan clan : user.getClans()) {
-            String cl = "%s %s".formatted(clan.getName(), clan.getTag() == null ? "" : " (`%s`)".formatted(clan.getTag()));
+            String cl = "***%s***%s".formatted(clan.getName(), clan.getTag() == null ? "" : " (`%s`)".formatted(clan.getTag()));
             if(clan.getOwnerId() == user.getUserId() && user.getClans().size() >= 2) {
-                owningClan = "Hinweis 318".concat(cl + ", ");
+                owningClan = "%s ".formatted(Constants.CROWN_EMOTE).concat(cl + ", ");
             } else if(clan.getOwnerId() == user.getUserId()) {
-                owningClan = "Hinweis 318".concat(cl);
+                owningClan = "%s ".formatted(Constants.CROWN_EMOTE).concat(cl);
             } else {
                 clans.add(cl);
             }
@@ -386,64 +331,67 @@ public class EmbedFactory {
 
         EmbedBuilder eb = new EmbedBuilder()
                 .setAuthor(author, null, userD.getEffectiveAvatarUrl())
-                .setTitle(PROFILE_EMOTES)
+                .setTitle(Constants.PROFILE_EMOTES)
                 .setThumbnail(userD.getAvatarUrl())
-                .addField(BLUEDOT_EMOTE + "Hinweis 310", "```%d```".formatted(user.getLevel()), true)
-                .addField(BLUEDOT_EMOTE + "%s".formatted(CURRENCY_EMOTE), "```%1$,.2f```".formatted(user.getBalance()), true)
-                .addField(BLUEDOT_EMOTE + "Hinweis 319", effects, true)
-                .addField(BLUEDOT_EMOTE + "Hinweis 320", "```Gesamt: %1$,d\nHeute: %2$,d```".formatted(user.getMessageCount(), user.getDailyMessageCount()), true)
-                .addField(BLUEDOT_EMOTE + "Hinweis 321", "```Gesamt: %1$,d\nHeute: %2$,d```".formatted(user.getVoiceMinutesCount(), user.getDailyVoiceMinutesCount()), true)
+                .addField(Constants.BLUEDOT_EMOTE + " %s | STUFE:".formatted(Constants.LEVEL_EMOTE), "```%d```".formatted(user.getLevel()), true)
+                .addField(Constants.BLUEDOT_EMOTE + " %s | CURRENCY:".formatted(Constants.CURRENCY_EMOTE), "```%1$,.2f```".formatted(user.getBalance()), true)
+                .addField(Constants.BLUEDOT_EMOTE + " %s | EFFEKTE:".formatted(Constants.EFFECTS_EMOTE), effects, true)
+                .addField(Constants.BLUEDOT_EMOTE + " %s | MSGs:".formatted(Constants.MESSAGES_EMOTE), "```Gesamt: %1$,d\nHeute: %2$,d```".formatted(user.getMessageCount(), user.getDailyMessageCount()), true)
+                .addField(Constants.BLUEDOT_EMOTE + " %s | VC-MIN:".formatted(Constants.VOICE_EMOTE), "```Gesamt: %1$,d\nHeute: %2$,d```".formatted(user.getVoiceMinutesCount(), user.getDailyVoiceMinutesCount()), true)
                 .addField(partnerField)
-                .addField(BLUEDOT_EMOTE + "Hinweis 322", "`%1$s`".formatted(UserUtil.getEuropeanDateTime(member.getTimeJoined())), true)
-                .addField(BLUEDOT_EMOTE + "Hinweis 323", "`%1$s`".formatted(UserUtil.getEuropeanDateTime(member.getTimeCreated())), true)
-                .addField(BLUEDOT_EMOTE + "Hinweis 324", "`%s`".formatted(birthday), true)
-                .addField(BLUEDOT_EMOTE + "Hinweis 406", "```%d```".formatted(user.getRedeemCount()), true)
-                .addField(BLUEDOT_EMOTE + "Hinweis 325", clanString, true)
-                .setColor(COLOR_LIGHT_BLUE)
-                .setTimestamp(OffsetDateTime.now())
-                .setFooter(FOOTER_MESSAGE, LOAD_ICON);
+                .addField(Constants.BLUEDOT_EMOTE + " %s | BEITRITT:".formatted(Constants.DATE_EMOTE), "`%1$s`".formatted(UserUtil.getEuropeanDateTime(member.getTimeJoined())), true)
+                .addField(Constants.BLUEDOT_EMOTE + " %s | ERSTELLT:".formatted(Constants.DATE_EMOTE), "`%1$s`".formatted(UserUtil.getEuropeanDateTime(member.getTimeCreated())), true)
+                .addField(Constants.BLUEDOT_EMOTE + " %s | B-DAY:".formatted(Constants.CAKE_EMOTE), "`%s`".formatted(birthday), true)
+                .addField(Constants.BLUEDOT_EMOTE + " %s | WERBE-ZAHL:".formatted(Constants.REDEEM_EMOTE), "```%d```".formatted(user.getRedeemCount()), true)
+                .addField(Constants.BLUEDOT_EMOTE + " %s | CLAN:".formatted(Constants.CLAN_EMOTE), clanString, true)
+                .setColor(Constants.COLOR_LIGHT_BLUE)
+                .setFooter(Constants.FOOTER_MESSAGE, Constants.LOAD_ICON);
 
         if(!badgeList.isEmpty()) {
-            eb.addField(BLUEDOT_EMOTE + "Hinweis 407", EmbedUtil.itemsToStringLineWithoutAmount(EmbedUtil.sortItemList(badgeList)), false);
+            eb.addField(Constants.BLUEDOT_EMOTE + " %s | BADGES:".formatted(Constants.BADGES_EMOTE), EmbedUtil.itemsToStringLineWithoutAmount(EmbedUtil.sortItemList(badgeList)), false);
         }
 
         return eb.build();
     }
 
     public static MessageEmbed clanInfo(ClanCommand command, Clan clan) {
-        SlashCommandEvent event = command.getEvent();
+        SlashCommandInteractionEvent event = command.getEvent();
         String author = "Clanübersicht von Clan %s".formatted(clan.getName());
 
         EmbedBuilder eb = new EmbedBuilder()
                 .setAuthor(author, null, event.getUser().getEffectiveAvatarUrl())
-                .setTitle(CLANINFO_EMOTES)
-                .addField(DOT_EMOTE + "Hinweis 337", "%s %s".formatted(clan.getName(), clan.getTag() == null ? "" : "(`%s`)".formatted(clan.getTag())), true)
-                .setTimestamp(OffsetDateTime.now())
-                .setColor(clan.getRoleId() == 0 ? COLOR_YELLOW : command.getEvent().getGuild().getRoleById(clan.getRoleId()).getColor())
-                .setFooter(FOOTER_MESSAGE, LOAD_ICON);
+                .setTitle(Constants.CLANINFO_EMOTES)
+                .addField(Constants.DOT_EMOTE + " %s | NAME:".formatted(Constants.CLANNAME_EMOTE), "***%s*** %s".formatted(clan.getName(), clan.getTag() == null ? "" : "(`%s`)".formatted(clan.getTag())), true)
+                .setColor(clan.getRoleId() == 0 ? Constants.COLOR_YELLOW : command.getEvent().getGuild().getRoleById(clan.getRoleId()).getColor())
+                .setFooter(Constants.FOOTER_MESSAGE, Constants.LOAD_ICON);
 
-        String roleString = "[Nicht gesetzt]";
+        String roleString = "`Nicht gesetzt`";
         if(clan.getRoleId() != 0) {
-            roleString = event.getGuild().getRoleById(clan.getRoleId()).getAsMention();
+            Role role = event.getGuild().getRoleById(clan.getRoleId());
+            roleString = "%s".formatted(role.getAsMention());
+            if(role.getIcon() != null) {
+                eb.setThumbnail(role.getIcon().getIconUrl());
+            }
         }
 
-        eb.addField(DOT_EMOTE + "Hinweis 338", roleString, true)
-                .addField(DOT_EMOTE + "Hinweis 339", "`%d / %d`".formatted(clan.getClanMemberMap().size(), clan.getUserLimit()), true)
-                .addField(DOT_EMOTE + "Hinweis 340", "%s".formatted(clan.getCurrentClanJob().getName()), true)
-                .addField(DOT_EMOTE + "Hinweis 341", "`%1$,.2f`".formatted(clan.getClanXpAmount()), true)
-                .addField(DOT_EMOTE + "Hinweis 323", "`%1$s`".formatted(UserUtil.getEuropeanDateTime(clan.getCreationDate())), true);
+        eb.addField(Constants.DOT_EMOTE + " %s | TAG:".formatted(Constants.CLANTAG_EMOTE), roleString, true)
+                .addField(Constants.DOT_EMOTE + " %s | PLÄTZE:".formatted(Constants.MEMBERCOUNT_EMOTE), "`%d / %d`".formatted(clan.getClanMemberMap().size(), clan.getUserLimit()), true)
+                .addField(Constants.DOT_EMOTE + " %s | JOB:".formatted(Constants.CLANJOB_EMOTE), "`%s`".formatted(clan.getCurrentClanJob().getName()), true)
+                .addField(Constants.DOT_EMOTE + " %s | ANSEHEN:".formatted(Constants.YELLOW_XP_EMOTE), "`%1$,.2f`".formatted(clan.getClanXpAmount()), true)
+                .addField(Constants.DOT_EMOTE + " %s | ERSTELLT:".formatted(Constants.YELLOW_DATE_EMOTE), "`%1$s`".formatted(UserUtil.getEuropeanDateTime(clan.getCreationDate())), true);
 
         if(clan.getTextMessageChannelId() != 0) {
             String channelString = event.getGuild().getTextChannelById(clan.getTextMessageChannelId()).getAsMention();
-            eb.addField(DOT_EMOTE + "Hinweis 342", channelString, false);
+            eb.addField(Constants.DOT_EMOTE + " %s | CHANNEL:".formatted(Constants.CLANCHANNEL_EMOTE), channelString, false);
         }
 
+
         String bossString = event.getGuild().retrieveMemberById(clan.getOwnerId()).complete().getAsMention();
-        String modString = clan.getClanMemberMap().keySet().stream().filter(x -> clan.getClanMemberMap().get(x) == ClanRoles.MOD).map(x -> event.getGuild().retrieveMemberById(x).complete().getAsMention()).collect(Collectors.joining(", "));
-        String suppString = clan.getClanMemberMap().keySet().stream().filter(x -> clan.getClanMemberMap().get(x) == ClanRoles.SUPP).map(x -> event.getGuild().retrieveMemberById(x).complete().getAsMention()).collect(Collectors.joining(", "));
-        String userString = clan.getClanMemberMap().keySet().stream().filter(x -> clan.getClanMemberMap().get(x) == ClanRoles.USER).map(x -> event.getGuild().retrieveMemberById(x).complete().getAsMention()).collect(Collectors.joining(", "));
-        String memberString = "%s %s %s %s".formatted(bossString, modString, suppString, userString);
-        return eb.addField(DOT_EMOTE + "Hinweis 343", memberString, false).build();
+        String modString = clan.getClanMemberMap().keySet().stream().filter(x -> clan.getClanMemberMap().get(x) == Clan.ClanRoles.MOD).map(x -> event.getGuild().retrieveMemberById(x).complete().getAsMention()).collect(Collectors.joining(", "));
+        String suppString = clan.getClanMemberMap().keySet().stream().filter(x -> clan.getClanMemberMap().get(x) == Clan.ClanRoles.SUPP).map(x -> event.getGuild().retrieveMemberById(x).complete().getAsMention()).collect(Collectors.joining(", "));
+        String userString = clan.getClanMemberMap().keySet().stream().filter(x -> clan.getClanMemberMap().get(x) == Clan.ClanRoles.USER).map(x -> event.getGuild().retrieveMemberById(x).complete().getAsMention()).collect(Collectors.joining(", "));
+        String memberString = "`BOSS`: %s %s\n`FÜHRUNGSRIEGE`: %s\n`VETERAN`: %s\n`MITGLIED`: %s".formatted(bossString, Constants.CROWN_EMOTE, modString, suppString, userString);
+        return eb.addField(Constants.DOT_EMOTE + " %s | MITGLIEDER:".formatted(Constants.YELLOW_MEMBER_EMOTE), memberString, false).build();
     }
 
     public static MessageEmbed inventoryShow(InventoryShowCommand command, User user, net.dv8tion.jda.api.entities.User userD) {
@@ -452,51 +400,51 @@ public class EmbedFactory {
 
         EmbedBuilder eb = new EmbedBuilder()
                 .setAuthor(author, null, userD.getEffectiveAvatarUrl())
-                .setTitle(INVENTORY_EMOTES)
-                .setColor(COLOR_LIGHT_BLUE)
-                .setTimestamp(OffsetDateTime.now())
-                .setFooter(FOOTER_MESSAGE, LOAD_ICON);
+                .setTitle(Constants.INVENTORY_EMOTES)
+                .setColor(Constants.COLOR_LIGHT_BLUE)
+                .setFooter(Constants.FOOTER_MESSAGE, Constants.LOAD_ICON);
 
-        description = description.concat(EmbedUtil.itemsToStringFormatted(EmbedUtil.sortItemList(user.getInventory()), true));
+        if(!user.getInventory().isEmpty()) {
+            description = description.concat(EmbedUtil.itemsToStringFormatted(EmbedUtil.sortItemList(user.getInventory()), true));
+        } else {
+            description = " ";
+        }
 
         return eb.setDescription(description).build();
     }
 
     public static MessageEmbed cooldownsShow(CooldownsShowCommand command, User user, net.dv8tion.jda.api.entities.User userD) {
         String author = command.getClass().getAnnotation(CommandProperties.class).embed() + " von %s".formatted(userD.getName());
-        String description = "%s".formatted(userD.getAsMention());
 
         EmbedBuilder eb = new EmbedBuilder()
                 .setAuthor(author, null, userD.getEffectiveAvatarUrl())
-                .addField(INFO_EMOTES, description, false)
-                .setImage(EMBED_FIXED_WIDTH_IMAGE_URL)
-                .setColor(COLOR_LIGHT_BLUE)
-                .setTimestamp(OffsetDateTime.now())
-                .setFooter(FOOTER_MESSAGE, LOAD_ICON);
+                .setTitle(Constants.INFO_EMOTES)
+                .setImage(Constants.EMBED_FIXED_WIDTH_IMAGE_URL)
+                .setColor(Constants.COLOR_LIGHT_BLUE)
+                .setFooter(Constants.FOOTER_MESSAGE, Constants.LOAD_ICON);
 
         String cooldowns = "";
         OffsetDateTime now = OffsetDateTime.now();
-        for(CooldownType type : List.of(CooldownType.CHECK_IN, CooldownType.CLAN_WORK, CooldownType.XP_BOOST, CooldownType.IMAGE_PERMISSION, CooldownType.BAD_REP, CooldownType.BUY_VALUABLES)) {
+        for(Cooldown.Type type : List.of(Cooldown.Type.CHECK_IN, Cooldown.Type.CLAN_WORK, Cooldown.Type.XP_BOOST, Cooldown.Type.STEROIDS, Cooldown.Type.IMAGE_PERMISSION, Cooldown.Type.BAD_REP, Cooldown.Type.BUY_VALUABLES)) {
             if(user.getCooldowns().containsKey(type)) {
-                if(user.getCooldown(type).expired()) {
-                    cooldowns = cooldowns.concat("\n" + GREENDOT_EMOTE + "%s".formatted(type.getName()));
+                if(user.getCooldown(type).isExpired()) {
+                    cooldowns = cooldowns.concat("\n" + Constants.BLUEDOT_EMOTE + " `%s-Cooldown`: **Verfügbar**".formatted(type.getName()));
                 } else {
-                    cooldowns = cooldowns.concat("\n" + REDDOT_EMOTE + " `%s-Cooldown`: <t:%d:%s>".formatted(type.getName(), user.getCooldown(type).getExpireTime().toEpochSecond(), (user.getCooldown(type).getExpireTime().isAfter(now.plusDays(1).minusHours(now.getHour()).minusMinutes(now.getMinute())) ? "f" : "R")));
+                    cooldowns = cooldowns.concat("\n" + Constants.REDDOT_EMOTE + " `%s-Cooldown`: <t:%d:%s>".formatted(type.getName(), user.getCooldown(type).getExpireTime().toEpochSecond(), (user.getCooldown(type).getExpireTime().isAfter(now.plusDays(1).minusHours(now.getHour()).minusMinutes(now.getMinute())) ? "f" : "R")));
                 }
             }
         }
         for(Clan clan : user.getClans()) {
-            if(clan.getOwnerId() == user.getUserId() || clan.getClanMemberMap().get(user.getUserId()).equals(ClanRoles.MOD)) {
-                if(clan.getClanJobSelectCooldown() == null ||  clan.getClanJobSelectCooldown().expired()) {
-                    cooldowns = cooldowns.concat("\n" + GREENDOT_EMOTE + "%s %s".formatted(CooldownType.CLAN_JOB_SELECT.getName(), clan.getName()));
+            if(clan.getOwnerId() == user.getUserId() || clan.getClanMemberMap().get(user.getUserId()).equals(Clan.ClanRoles.MOD)) {
+                if(clan.getClanJobSelectCooldown() == null ||  clan.getClanJobSelectCooldown().isExpired()) {
+                    cooldowns = cooldowns.concat("\n" + Constants.BLUEDOT_EMOTE + " `%s-Cooldown von Clan %s`: **Verfügbar**".formatted(Cooldown.Type.CLAN_JOB_SELECT.getName(), clan.getName()));
                 } else {
-                    cooldowns = cooldowns.concat("\n" + REDDOT_EMOTE + " `%s-Cooldown von Clan %s`: <t:%d:%s>".formatted(clan.getClanJobSelectCooldown().getCooldownType().getName(), clan.getName(), clan.getClanJobSelectCooldown().getExpireTime().toEpochSecond(), (clan.getClanJobSelectCooldown().getExpireTime().isAfter(now.plusDays(1).minusHours(now.getHour()).minusMinutes(now.getMinute())) ? "f" : "R")));
+                    cooldowns = cooldowns.concat("\n" + Constants.REDDOT_EMOTE + " `%s-Cooldown von Clan %s`: <t:%d:%s>".formatted(clan.getClanJobSelectCooldown().getCooldownType().getName(), clan.getName(), clan.getClanJobSelectCooldown().getExpireTime().toEpochSecond(), (clan.getClanJobSelectCooldown().getExpireTime().isAfter(now.plusDays(1).minusHours(now.getHour()).minusMinutes(now.getMinute())) ? "f" : "R")));
                 }
             }
         }
 
-
-        return eb.addField(ARROW_EMOTE + "Hinweis 366", cooldowns, false).build();
+        return eb.addField("", cooldowns, false).build();
     }
 
     public static MessageEmbed shopEmbed(ShopCommand command, int page, int maxPage) {
@@ -504,18 +452,17 @@ public class EmbedFactory {
 
         EmbedBuilder eb = new EmbedBuilder()
                 .setAuthor(author, null, command.getEvent().getUser().getEffectiveAvatarUrl())
-                .setTitle(SHOP_EMOTES)
-                .setImage(EMBED_FIXED_WIDTH_IMAGE_URL)
-                .setColor(COLOR_LIGHT_BLUE)
-                .setTimestamp(OffsetDateTime.now())
-                .setFooter(FOOTER_MESSAGE + " • Seite %d/%d".formatted(page, maxPage), LOAD_ICON);
+                .setTitle(Constants.SHOP_EMOTES)
+                .setImage(Constants.EMBED_FIXED_WIDTH_IMAGE_URL)
+                .setColor(Constants.COLOR_LIGHT_BLUE)
+                .setFooter(Constants.FOOTER_MESSAGE + " • Seite %d/%d".formatted(page, maxPage), Constants.LOAD_ICON);
 
-        RateManager rateManager = command.getServer().getRateManager();
+        Server.RateManager rateManager = command.getServer().getRateManager();
 
         for(int i = 1; i < 7 && i + 6 * (page - 1) <= Constants.SHOP_ITEM_ORDER.size(); i++) {
             Item item = Constants.SHOP_ITEM_ORDER.get(i + 6 * (page - 1));
             String name = "%s `%s`".formatted(item.getClass().getAnnotation(ItemProperties.class).emote(), item.getClass().getAnnotation(ItemProperties.class).name());
-            String label = BUY_EMOTE + "%1$,.2f" + SELL_EMOTE + "%2$,.2f";
+            String label = Constants.BUY_EMOTE + " Preis:\n```%1$,.2f```\n" + Constants.SELL_EMOTE + " Ankauf:\n```%2$,.2f```";
             switch(item.getClass().getSimpleName()) {
                 case "Junk" -> label = label.formatted(rateManager.getJunkRate() * 1.6, rateManager.getJunkRate());
                 case "Metal" -> label = label.formatted(rateManager.getMetalRate() * 1.35, rateManager.getMetalRate());
@@ -528,105 +475,161 @@ public class EmbedFactory {
         return eb.build();
     }
 
-    public static MessageEmbed rateShow(RateShowCommand command, Server server) {
+    public static MessageEmbed rateShow(RateShowCommand command) {
+        Server server = command.getServer();
         String author = command.getClass().getAnnotation(CommandProperties.class).embed() + " auf %s".formatted(command.getEvent().getGuild().getName());
 
         return new EmbedBuilder()
                 .setAuthor(author, null, command.getEvent().getUser().getEffectiveAvatarUrl())
-                .setTitle(INFO_EMOTES)
-                .addField("%1$s %2$s:".formatted(Junk.class.getAnnotation(ItemProperties.class).emote(), Junk.class.getAnnotation(ItemProperties.class).name()), "(`%1$d`)\n```%2$,.2f```".formatted(server.getTotalJunkAmount(), server.getRateManager().getJunkRate()), true)
-                .addField("%1$s %2$s:".formatted(Metal.class.getAnnotation(ItemProperties.class).emote(), Metal.class.getAnnotation(ItemProperties.class).name()), "(`%1$d`)\n```%2$,.2f```".formatted(server.getTotalMetalAmount(), server.getRateManager().getMetalRate()), true)
-                .addField("%1$s %2$s:".formatted(Jewelry.class.getAnnotation(ItemProperties.class).emote(), Jewelry.class.getAnnotation(ItemProperties.class).name()), "(`%1$d`)\n```%2$,.2f```".formatted(server.getTotalJewelryAmount(), server.getRateManager().getJewelryRate()), true)
-                .setColor(COLOR_LIGHT_BLUE)
-                .setTimestamp(OffsetDateTime.now())
-                .setFooter(FOOTER_MESSAGE, LOAD_ICON)
+                .setTitle(Constants.RATES_EMOTES)
+                .addField("%1$s %2$s:".formatted(Junk.class.getAnnotation(ItemProperties.class).emote(), Junk.class.getAnnotation(ItemProperties.class).name()), "(`%1$d`)\n```%2$,.2f```".formatted(server.getRateManager().getTotalJunkAmount(), server.getRateManager().getJunkRate()), true)
+                .addField("%1$s %2$s:".formatted(Metal.class.getAnnotation(ItemProperties.class).emote(), Metal.class.getAnnotation(ItemProperties.class).name()), "(`%1$d`)\n```%2$,.2f```".formatted(server.getRateManager().getTotalMetalAmount(), server.getRateManager().getMetalRate()), true)
+                .addField("%1$s %2$s:".formatted(Jewelry.class.getAnnotation(ItemProperties.class).emote(), Jewelry.class.getAnnotation(ItemProperties.class).name()), "(`%1$d`)\n```%2$,.2f```".formatted(server.getRateManager().getTotalJewelryAmount(), server.getRateManager().getJewelryRate()), true)
+                .setColor(Constants.COLOR_LIGHT_BLUE)
+                .setFooter(Constants.FOOTER_MESSAGE, Constants.LOAD_ICON)
                 .build();
     }
 
-    public static MessageEmbed clanJobEmbed(ClanJobCommand command, @Nullable ClanJobs selectedOption) {
+    public static MessageEmbed clanJobEmbed(ClanJobCommand command, @Nullable Clan.ClanJobs selectedOption) {
         Clan clan = command.getClan();
         String author = command.getClass().getAnnotation(CommandProperties.class).embed() + " von %s vom Clan %s".formatted(command.getEvent().getUser().getName(), clan.getName());
 
         EmbedBuilder eb = new EmbedBuilder()
                 .setAuthor(author, null, command.getEvent().getUser().getEffectiveAvatarUrl())
-                .setImage(EMBED_FIXED_WIDTH_IMAGE_URL)
-                .setColor(COLOR_YELLOW)
-                .setTimestamp(OffsetDateTime.now())
-                .setFooter(FOOTER_MESSAGE, LOAD_ICON);
+                .setImage(Constants.EMBED_FIXED_WIDTH_IMAGE_URL)
+                .setColor(selectedOption == null ? Constants.COLOR_YELLOW : selectedOption.getColor())
+                .setFooter(Constants.FOOTER_MESSAGE, Constants.LOAD_ICON);
 
         if(selectedOption != null) {
-            eb.setTitle(OVERVIEW_EMOTES)
-                .setThumbnail(command.getEvent().getJDA().getEmoteById(clan.getCurrentClanJob() == selectedOption ? 400202L : selectedOption.getEmoteId()).getImageUrl())
-                .addField(DOT_EMOTE + " " + selectedOption.getName(), selectedOption.getDescription(), true);
+            eb.setTitle(Constants.OVERVIEW_EMOTES)
+                .setThumbnail(command.getEvent().getJDA().getEmojiById(clan.getCurrentClanJob() == selectedOption ? 400202L : selectedOption.getEmoteId()).getImageUrl())
+                .addField(Constants.DOT_EMOTE + " " + selectedOption.getName(), selectedOption.getDescription(), true);
 
-                if(selectedOption != ClanJobs.DEFAULT) {
+                if(selectedOption != Clan.ClanJobs.DEFAULT) {
                     if(selectedOption == clan.getCurrentClanJob()) {
-                        eb.addField(DOT_EMOTE + " Vorraussichtlich beendet:", "<t:%d:F>".formatted(clan.getCurrentClanJobEnd().getExpireTime().toEpochSecond()), false);
+                        eb.addField(Constants.DOT_EMOTE + " Vorraussichtlich beendet:", "<t:%d:F>".formatted(clan.getCurrentClanJobEnd().getExpireTime().toEpochSecond()), false);
                     } else {
                         Duration duration = Duration.ofMinutes(selectedOption.getDuration());
-                        eb.addField(DOT_EMOTE + " Arbeitsdauer:", "%d Tage, %d Stunden, %d Minuten".formatted(duration.toDaysPart(), duration.toHoursPart(), duration.toMinutesPart()), false);
+                        eb.addField(Constants.DOT_EMOTE + " Arbeitsdauer:", "%d Tage, %d Stunden, %d Minuten".formatted(duration.toDaysPart(), duration.toHoursPart(), duration.toMinutesPart()), false);
                     }
 
-                    eb.addField(DOT_EMOTE + " Belohnung pro Mitglied:", "`%1$d` %2$s Credits, `%3$d` %4$s %5$s, `%6$d` %7$s %8$s, `%9$d` %10$s %11$s".formatted(selectedOption.getMoneyAmount(),
-                            CURRENCY_EMOTE,
+                    eb.addField(Constants.DOT_EMOTE + " Belohnung pro Mitglied:", "`%1$d` %2$s Credits, `%3$d` %4$s %5$s, `%6$d` %7$s %8$s, `%9$d` %10$s %11$s".formatted(selectedOption.getMoneyAmount(),
+                            Constants.CURRENCY_EMOTE,
                             selectedOption.getJunkAmount(), Junk.class.getAnnotation(ItemProperties.class).emote(), Junk.class.getAnnotation(ItemProperties.class).name(),
                             selectedOption.getMetalAmount(), Metal.class.getAnnotation(ItemProperties.class).emote(), Metal.class.getAnnotation(ItemProperties.class).name(),
                             selectedOption.getJewelryAmount(), Jewelry.class.getAnnotation(ItemProperties.class).emote(), Jewelry.class.getAnnotation(ItemProperties.class).name()), false);
                 }
 
         } else {
-            eb.addField(OVERVIEW_EMOTES, ARROW_EMOTE + " Aktuell wird kein Job von %s gearbeitet. Wähl unten einen aus, um Informationen über ihn zu erhalten.".formatted(clan.getName()), false);
+            eb.addField(Constants.OVERVIEW_EMOTES, Constants.ARROW_EMOTE + " Aktuell wird kein Job von %s gearbeitet. Wähl unten einen aus, um Informationen über ihn zu erhalten.".formatted(clan.getName()), false);
         }
 
         return eb.build();
 
     }
 
-    public static MessageEmbed colorChooseEmbed(ConstantsColorRoles colorRole, Item item) {
+    public static MessageEmbed colorChooseEmbed(Constants.ColorRoles colorRole, Item item) {
         String author = item.getCommand().getClass().getAnnotation(CommandProperties.class).embed() + " von %s".formatted(item.getCommand().getEvent().getUser().getName());
-        String roleMention = item.getEvent().getGuild().getRoleById(item.getServer().getRoleColorMap().get(colorRole.toString())).getAsMention();
+        String roleMention = item.getEvent().getGuild().getRoleById(item.getServer().getRoleMap().get(Server.IdKeys.ROLE_COLOR_MAP).get(colorRole.toString())).getAsMention();
 
         EmbedBuilder eb = new EmbedBuilder()
                 .setAuthor(author, null, item.getCommand().getEvent().getUser().getEffectiveAvatarUrl())
-                .setImage(EMBED_FIXED_WIDTH_IMAGE_URL)
-                .setThumbnail(item.getEvent().getJDA().getEmoteById(colorRole.getEmoteId()).getImageUrl())
+                .setImage(Constants.EMBED_FIXED_WIDTH_IMAGE_URL)
+                .setThumbnail(item.getEvent().getJDA().getEmojiById(colorRole.getEmoteId()).getImageUrl())
                 .setColor(colorRole.getColor())
-                .setTimestamp(OffsetDateTime.now())
-                .setFooter(FOOTER_MESSAGE, LOAD_ICON);
+                .setFooter(Constants.FOOTER_MESSAGE, Constants.LOAD_ICON);
 
-        eb.addField("", ARROW_EMOTE + " Namen in ausgewählter Farbe färben?", false)
-                .addField(ARROW_EMOTE + " Ausgewählte Farbe:", "%s %s".formatted(colorRole.getEmote(), roleMention), false);
+        eb.addField("", Constants.ARROW_EMOTE + " Namen in ausgewählter Farbe färben?", false)
+                .addField(Constants.ARROW_EMOTE + " Ausgewählte Farbe:", "%s %s".formatted(colorRole.getEmote(), roleMention), false);
 
         return eb.build();
     }
 
-    public static MessageEmbed profileBorderEmbed(ConstantsBorderRoles borderRole, Item item) {
+    public static MessageEmbed colorChoose3Question(UseItemCommand command, ColorChooser3 cc3) {
+
+        String author = "Farbwähler 3 Verwendung von %s".formatted(command.getEvent().getUser().getName());
+
+        String description;
+
+        if(cc3.getRole() == null) {
+            description = " Möchtest du die in der Vorschau dargestellte Rolle erstellen?";
+        } else {
+            description = " Möchtest du deine Rolle " + cc3.getRole().getAsMention() + " in die in der Vorschau dargestellten Rolle bearbeiten?";
+        }
+
+        EmbedBuilder eb = new EmbedBuilder()
+                .setAuthor(author, null, cc3.getCommand().getEvent().getUser().getEffectiveAvatarUrl())
+                .setImage(Constants.EMBED_FIXED_WIDTH_IMAGE_URL)
+                .addField(Constants.CONFIRM_EMOTES, Constants.ARROW_EMOTE + description, true)
+                .setThumbnail(cc3.getClass().getAnnotation(ItemProperties.class).imageUrl())
+                .setColor(Constants.COLOR_YELLOW)
+                .setFooter(Constants.FOOTER_MESSAGE, Constants.LOAD_ICON);
+
+        if(!cc3.getInputErrorList().isEmpty()) {
+            eb.addField("\nGefundene Fehler während der Eingabe:", cc3.getInputErrorList().stream().map(Messages.Errors::getMessage).collect(Collectors.joining("")), false);
+        }
+
+        return eb.build();
+
+    }
+
+    public static MessageEmbed colorChoose3Preview(ColorChooser3 cc3) {
+
+        final String inputAccepted = "%s".formatted(Constants.YES_EMOTE_NAME);
+        final String inputDenied = "%s".formatted(Constants.NO_EMOTE_NAME);
+        final String inputEmpty = " ⠀**[** ◼️ **]**";
+        String author = "Farbwähler 3 Rollen Vorschau";
+
+        EmbedBuilder eb = new EmbedBuilder()
+                .setAuthor(author, null, cc3.getCommand().getEvent().getUser().getEffectiveAvatarUrl())
+                .setTitle(Constants.PREVIEW_EMOTES)
+                .setImage(Constants.EMBED_FIXED_WIDTH_IMAGE_URL)
+                .setColor(cc3.getColor() == null ? Color.BLACK : cc3.getColor())
+                .setFooter(Constants.FOOTER_MESSAGE, Constants.LOAD_ICON);
+
+        String[] preview = new String[3];
+
+        if(cc3.getRole() == null) {
+            preview[0] = cc3.getName() == null ? cc3.getNameOption() != null && cc3.getNameOption().equals("invalid") ? inputDenied + "\n ⠀`default`" : inputAccepted + "\n ⠀`default`" : inputAccepted + "\n ⠀`%s`".formatted(cc3.getName());
+            preview[1] = cc3.getColor() == null ? cc3.getHexOption() != null && cc3.getHexOption().equals("invalid") ?  inputDenied + "\n ⠀`#000001`" : inputAccepted + "\n ⠀`#000001`" : inputAccepted + "\n ⠀`%s`".formatted(cc3.getHexOption());
+            preview[2] = cc3.getIcon() == null ? cc3.getEmoteOption() != null && cc3.getEmoteOption().equals("invalid") ? inputDenied + "\n  ⠀`x`" : cc3.getEmoteOption() == null ? inputEmpty + "\n ⠀ ⠀`x`" : inputAccepted + "\n ⠀ ⠀%s".formatted(cc3.getEmoteOption()) : inputAccepted + "\n ⠀ %s".formatted(EmbedUtil.tempEmoteEmbed(cc3.getEmoji().asCustom(), "preview").getFormatted());
+        } else {
+            preview[0] = cc3.getName() == null ? cc3.getNameOption() != null && cc3.getNameOption().equals("invalid") ? inputDenied + "\n ⠀`%s`".formatted(cc3.getRole().getName()) : inputEmpty + "\n ⠀`%s`".formatted(cc3.getRole().getName()) : inputAccepted + "\n ⠀`%s`".formatted(cc3.getName());
+            preview[1] = cc3.getColor() == null ? cc3.getHexOption() != null && cc3.getHexOption().equals("invalid") ? inputDenied + String.format("\n ⠀`#%06x`", 0xFFFFFF & cc3.getRole().getColor().getRGB()) : inputEmpty + String.format("\n ⠀`#%06x`", 0xFFFFFF & cc3.getRole().getColor().getRGB()) : inputAccepted + "\n ⠀`%s`".formatted(cc3.getHexOption());
+            preview[2] = cc3.getIcon() == null ? cc3.getEmoteOption() != null && cc3.getEmoteOption().equals("invalid") ? inputDenied + (cc3.getRole().getIcon() == null ? "\n ⠀ ⠀`x`" : "\n ⠀%s".formatted(cc3.getRole().getIcon().getEmoji())) : cc3.getEmoteOption() == null ? inputEmpty + (cc3.getRole().getIcon() == null ? "\n ⠀ ⠀`x`" : "\n ⠀%s".formatted(cc3.getRole().getIcon().getEmoji())) : inputAccepted + "\n  ⠀⠀%s".formatted(cc3.getEmoteOption()) : inputAccepted + "\n ⠀ %s".formatted(EmbedUtil.tempEmoteEmbed(cc3.getEmoji().asCustom(), "preview").getFormatted());
+        }
+
+        eb.addField("Rollenname", preview[0], true).addField("Farbcode", preview[1], true).addField("Zeichen", preview[2], true);
+
+        return eb.build();
+    }
+
+    public static MessageEmbed profileBorderEmbed(Constants.BorderRoles borderRole, Item item) {
         String author = item.getCommand().getClass().getAnnotation(CommandProperties.class).embed() + " von %s".formatted(item.getCommand().getEvent().getUser().getName());
 
         EmbedBuilder eb = new EmbedBuilder()
                 .setAuthor(author, null, item.getCommand().getEvent().getUser().getEffectiveAvatarUrl())
-                .setImage(EMBED_FIXED_WIDTH_IMAGE_URL)
-                .setColor(COLOR_YELLOW)
-                .setTimestamp(OffsetDateTime.now())
+                .setImage(Constants.EMBED_FIXED_WIDTH_IMAGE_URL)
+                .setColor(Constants.COLOR_YELLOW)
                 .setThumbnail(item.getClass().getAnnotation(ItemProperties.class).imageUrl())
-                .setFooter(FOOTER_MESSAGE, LOAD_ICON);
+                .setFooter(Constants.FOOTER_MESSAGE, Constants.LOAD_ICON);
 
-        Map<String, Long> roleBorderMap = item.getServer().getRoleBorderMap();
+        Map<String, Long> roleBorderMap = item.getServer().getRoleMap().get(Server.IdKeys.ROLE_BORDER_MAP);
         Guild guild = item.getEvent().getGuild();
 
-        eb.addField("", DOT_EMOTE + " Ausgewählten Profilrahmen nehmen?", false)
-                .addField(DOT_EMOTE + " Obere Rolle:", guild.getRoleById(roleBorderMap.get(borderRole.toString() + "1")).getName(), false)
-                .addField(DOT_EMOTE + " Mittlere Rolle:", guild.getRoleById(roleBorderMap.get(borderRole.toString() + "2")).getName(), false)
-                .addField(DOT_EMOTE + " Untere Rolle:", guild.getRoleById(roleBorderMap.get(borderRole.toString() + "4")).getName(), false);
+        eb.addField("", Constants.DOT_EMOTE + " Ausgewählten Profilrahmen nehmen?", false)
+                .addField(Constants.DOT_EMOTE + " Obere Rolle:", guild.getRoleById(roleBorderMap.get(borderRole.toString() + "1")).getName(), false)
+                .addField(Constants.DOT_EMOTE + " Mittlere Rolle:", guild.getRoleById(roleBorderMap.get(borderRole.toString() + "2")).getName(), false)
+                .addField(Constants.DOT_EMOTE + " Untere Rolle:", guild.getRoleById(roleBorderMap.get(borderRole.toString() + "4")).getName(), false);
 
         return eb.build();
     }
 
     public static MessageEmbed violetEmbed(Command command, @Nullable String title, ResponseMessage message, String thumbnailUrl, @Nullable Object... objects) {
         String description = objects == null ? message.getMessage() : message.getMessage().formatted(objects);
-        description = "%s %s".formatted(ARROW_EMOTE, description);
+        description = "%s %s".formatted(Constants.ARROW_EMOTE, description);
 
-        return produceDefaultEmbed(command, title, description, COLOR_VIOLET, thumbnailUrl, null);
+        return produceDefaultEmbed(command, title, description, Constants.COLOR_VIOLET, thumbnailUrl, null);
     }
 
     public static MessageEmbed propose(Ring ring, boolean after) {
@@ -634,18 +637,17 @@ public class EmbedFactory {
 
         EmbedBuilder eb = new EmbedBuilder()
                 .setAuthor(author, null, ring.getCommand().getEvent().getUser().getEffectiveAvatarUrl())
-                .setTitle(PROPOSE_EMOTES)
-                .setImage(EMBED_FIXED_WIDTH_IMAGE_URL)
-                .setColor(COLOR_VIOLET)
-                .setTimestamp(OffsetDateTime.now())
-                .setFooter(FOOTER_MESSAGE, LOAD_ICON);
+                .setTitle(Constants.PROPOSE_EMOTES)
+                .setImage(Constants.EMBED_FIXED_WIDTH_IMAGE_URL)
+                .setColor(Constants.COLOR_VIOLET)
+                .setFooter(Constants.FOOTER_MESSAGE, Constants.LOAD_ICON);
 
         String description = "%s macht dir einen Heiratsantrag! Nimmst du ihn an?".formatted(ring.getEvent().getUser().getAsMention());
 
         if(after) {
             description = "Der Heiratsantrag wurde abgelehnt...";
         } else {
-            eb.addField(ARROW_EMOTE + " Antragsnachricht:", "\"*%s*\"".formatted(ring.getProposeMessage()), false)
+            eb.addField(Constants.ARROW_EMOTE + " Antragsnachricht:", "\"*%s*\"".formatted(ring.getProposeMessage()), false)
                     .setThumbnail(ring.getClass().getAnnotation(ItemProperties.class).imageUrl());
         }
 
@@ -658,42 +660,200 @@ public class EmbedFactory {
 
         EmbedBuilder eb = new EmbedBuilder()
                 .setAuthor(author, null, ring.getCommand().getEvent().getUser().getEffectiveAvatarUrl())
-                .setTitle(MARRIAGE_EMOTES)
-                .setImage(EMBED_FIXED_WIDTH_IMAGE_URL)
+                .setTitle(Constants.MARRIAGE_EMOTES)
+                .setImage(Constants.EMBED_FIXED_WIDTH_IMAGE_URL)
                 .setDescription(description)
-                .addField(DOT_EMOTE + " Antragssteller:", ring.getCommand().getEvent().getUser().getAsMention(), true)
-                .addField(DOT_EMOTE + " Hochzeitsdatum:", "<t:%d:F>".formatted(marriageDate.toEpochSecond()), true)
-                .addField(DOT_EMOTE + " Ehepartner:", ring.getProposedUserD().getAsMention(), true)
-                .addField(ARROW_EMOTE + " Antragsnachricht:", "\"*%s*\"".formatted(ring.getProposeMessage()), false)
-                .setColor(COLOR_GOLD)
-                .setTimestamp(OffsetDateTime.now())
-                .setFooter(FOOTER_MESSAGE, LOAD_ICON);
+                .addField(Constants.DOT_EMOTE + " Antragssteller:", ring.getCommand().getEvent().getUser().getAsMention(), true)
+                .addField(Constants.DOT_EMOTE + " Hochzeitsdatum:", "<t:%d:F>".formatted(marriageDate.toEpochSecond()), true)
+                .addField(Constants.DOT_EMOTE + " Ehepartner:", ring.getProposedUserD().getAsMention(), true)
+                .addField(Constants.ARROW_EMOTE + " Antragsnachricht:", "\"*%s*\"".formatted(ring.getProposeMessage()), false)
+                .setColor(Constants.COLOR_GOLD)
+                .setFooter(Constants.FOOTER_MESSAGE, Constants.LOAD_ICON);
 
         return eb.build();
     }
 
     public static MessageEmbed welcome(GuildMemberJoinEvent event, Server server, boolean isReturn) {
         String author = "Serverbeitritt von %s".formatted(event.getUser().getName());
-        String description = "%s %s %d %s %d %d %s %s %s %s %s"
-                .formatted(event.getGuild().getName(), event.getUser().getAsMention(), event.getGuild().getMembers().size(), VIOLETDOT_EMOTE, server.getRulesChannelId(), server.getInfoChannelId(), VIOLETDOT_EMOTE, "<#400281>", VIOLETDOT_EMOTE, VIOLETDOT_EMOTE, Lootbox.class.getAnnotation(ItemProperties.class).emote());
+        String description = ("%s %s %s".formatted(Constants.EMPTY_EMOTE, event.getGuild().getName(), event.getUser().getAsMention()) +
+                "Hinweis 471" +
+                "Hinweis 472" +
+                "%s %d %d".formatted(Constants.VIOLETDOT_EMOTE, server.getId(Server.IdKeys.RULES_CHANNEL), server.getId(Server.IdKeys.INFO_CHANNEL)) +
+                "%s %d".formatted(Constants.VIOLETDOT_EMOTE, 400281L) +
+                "%s %d".formatted(Constants.VIOLETDOT_EMOTE, server.getId(Server.IdKeys.MAIN_CHANNEL)) +
+                "%s %s %d".formatted(Constants.VIOLETDOT_EMOTE, Lootbox.class.getAnnotation(ItemProperties.class).emote(), 400280L) +
+                "%d".formatted(event.getGuild().getMembers().size()));
         if(isReturn) {
-            description = "%s %d %d"
-                    .formatted(event.getUser().getAsMention(), server.getRulesChannelId(), server.getInfoChannelId());
+            description = "%s %d"
+                    .formatted(event.getUser().getAsMention(), server.getId(Server.IdKeys.FEEDBACK_CHANNEL));
         }
 
         return new EmbedBuilder()
                 .setAuthor(author, null, event.getUser().getEffectiveAvatarUrl())
                 .setThumbnail(event.getUser().getEffectiveAvatarUrl())
-                .setImage(EMBED_FIXED_WIDTH_IMAGE_URL)
-                .setTitle(WELCOME_EMOTES)
-                .setColor(COLOR_VIOLET)
+                .setImage("https://example.invalid/resource/473")
+                .setTitle(Constants.WELCOME_EMOTES)
+                .setColor(Constants.COLOR_VIOLET)
                 .setDescription(description)
-                .setTimestamp(OffsetDateTime.now())
-                .setFooter(FOOTER_MESSAGE, LOAD_ICON)
                 .build();
     }
 
+    public static MessageEmbed giveawayEmbed(Giveaway giveaway) {
 
+        int entryAmount = giveaway.getParticipants().isEmpty() ? 0 : (int) giveaway.getParticipants().values().stream().mapToDouble(Double::doubleValue).sum();
 
+        EmbedBuilder eb = new EmbedBuilder()
+                .setDescription(Constants.ARROW_EMOTE + " " + giveaway.getDescription() + " " + Constants.ARROW2_EMOTE)
+                .setFooter(Constants.FOOTER_MESSAGE, Constants.LOAD_ICON);
 
+        if(!giveaway.isActive()) {
+            String winners = giveaway.getWinnerIds().stream().map("<@%d>"::formatted).collect(Collectors.joining(", "));
+            eb
+                .setTitle(Constants.GIVEAWAY_EMOTES_G)
+                .setColor(Constants.COLOR_CYAN)
+                .setThumbnail("https://example.invalid/resource/474")
+                .addField(Constants.GREENDOT_EMOTE + " Entries:", "`%d`".formatted(entryAmount), true)
+                .addField(Constants.GREENDOT_EMOTE + " Mindeststufe:", "`%d`".formatted(giveaway.getRequiredLevel()), true)
+                .addField(Constants.GREENDOT_EMOTE + " Gewinner:", "%s".formatted(winners), false)
+                .addField(Constants.GREENDOT_EMOTE + " Auflösung:", "<t:%d:F>".formatted(giveaway.getCooldown().getExpireTime().toEpochSecond()), false)
+                .addField(Constants.GREENDOT_EMOTE + " Bonus Entries:", "・`WERBEZÄHLER` ・`USER PLUS` ・`WHITELISTED`\n・`EINMALIG GEBOOSTET`・`AKTUELLE BOOSTER`", false);
+        } else {
+            eb
+                .setTitle(Constants.GIVEAWAY_EMOTES_V)
+                .setColor(Constants.COLOR_VIOLET)
+                .setThumbnail("https://example.invalid/resource/474")
+                .addField(Constants.VIOLETDOT_EMOTE + " Entries:", "`%d`".formatted(entryAmount), true)
+                .addField(Constants.VIOLETDOT_EMOTE + " Mindeststufe:", "`%d`".formatted(giveaway.getRequiredLevel()), true)
+                .addField(Constants.VIOLETDOT_EMOTE + " Anzahl an Gewinner:", "`%d`".formatted(giveaway.getWinnerAmount()), false)
+                .addField(Constants.VIOLETDOT_EMOTE + " Auflösung:", "<t:%d:F>".formatted(giveaway.getCooldown().getExpireTime().toEpochSecond()), false)
+                .addField(Constants.VIOLETDOT_EMOTE + " Bonus Entries:", "・`WERBEZÄHLER` ・`USER PLUS` ・`WHITELISTED`\n・`EINMALIG GEBOOSTET`・`AKTUELLE BOOSTER`", false);
+        }
+        return eb.build();
+    }
+
+    public static MessageEmbed pollEmbed(Poll poll) {
+
+        EmbedBuilder eb = new EmbedBuilder()
+            .setDescription(poll.getDescription() + (poll.getVotes() > 1 ? "\n(***%d** Antworten möglich*)".formatted(poll.getVotes()) : ""))
+            .setColor(Constants.COLOR_CYAN)
+            .setThumbnail(poll.getVotes() == 1 ? "https://example.invalid/resource/475" : "https://example.invalid/resource/476")  
+            .setImage(Constants.EMBED_FIXED_WIDTH_IMAGE_URL)
+            .setFooter(Constants.FOOTER_MESSAGE, Constants.LOAD_ICON);
+
+        int totalVotes = poll.getParticipantsMap().isEmpty() ? 0 : poll.getParticipantsMap().values().stream().mapToInt(List::size).sum();
+        int i = 0;
+        List<Integer> winner = new ArrayList<>();
+        String votes = " ⠀";
+        String choice = "";
+
+        if(!poll.isActive()) {
+            for(int k : poll.getVoteCount().keySet()) {
+                if(poll.getVoteCount().values().stream().mapToInt(v -> v).max().orElseThrow() == poll.getVoteCount().get(k)) {
+                    winner.add(i);
+                }
+                i++;
+            }
+            i = 0;
+        }
+
+        for(String ch : poll.getChoices().keySet()) {
+            String bar = " ";
+            double p;
+            double per = p = totalVotes == 0.0 ? 0.0 : (double) poll.getVoteCount().get(i) / (double) totalVotes * 100.0;
+            for(int j = 1; j <= 10; j++) {
+                if(per >= 10) {
+                    bar = bar.concat(Constants.POLL_FULL_EMOTE);
+                    per -= 10.0;
+                } else if(per >= 5.0) {
+                    bar = bar.concat(Constants.POLL_HALF_EMOTE);
+                    per -= 5.0;
+                } else {
+                    bar = bar.concat(Constants.POLL_EMPTY_EMOTE);
+                }
+            }
+            String emote = poll.getChoices().get(ch);
+            String ch2 = (winner.contains(i) ? Constants.ARROW_EMOTE + "%s ・ **%s**" : "%s ・ *%s*").formatted(emote, ch);
+            ch2 = ch2.concat("\n %s\n".formatted(bar));
+            choice = choice.concat(ch2);
+            votes = votes.concat("\n**%d** (*%.1f*%%)\n".formatted(poll.getVoteCount().get(i), p));
+            i++;
+        }
+
+        eb
+            .setTitle(Constants.POLL_EMOTES)
+            .addField(Constants.GREENDOT_EMOTE + " Stimmen insgesamt:", "%d (*von **%d** Person%s*)"
+                    .formatted(totalVotes, poll.getParticipantsMap().keySet().size(), poll.getParticipantsMap().keySet().size() != 1 ? "en" : ""), false)
+            .addField(Constants.GREENDOT_EMOTE + " Antworten:", choice,  true)
+            .addField(Constants.GREENDOT_EMOTE + " Stimmen:", votes,  true)
+            .addField(Constants.GREENDOT_EMOTE + " Abstimmungsende:", "<t:%d:F>"
+                    .formatted(poll.getCooldown().getExpireTime().toEpochSecond()), false);
+
+        return eb.build();
+    }
+
+    public static MessageEmbed topicEmbed(String topic, @Nullable Member member) {
+
+        EmbedBuilder eb = new EmbedBuilder()
+                .setTitle(Constants.TOPIC_EMOTES)
+                .setDescription("**Neues Chat-Topic**%s\n\n".formatted(member == null ? " (anonym)" : " (von %s)"
+                        .formatted(member.getAsMention())) + Constants.ARROW_EMOTE + "%s".formatted(topic))
+                .setColor(Constants.COLOR_YELLOW)
+                .setImage(Constants.EMBED_FIXED_WIDTH_IMAGE_URL)
+                .setThumbnail("https://example.invalid/resource/370");
+
+        return eb.build();
+    }
+
+    public static MessageEmbed leaderboardEmbed(LeaderboardCommand command) {
+
+        int maxPage = 1;
+
+        String[] info = new String[]{"", "", "", ""};
+        if(command.getSelectedOption() == LeaderboardCommand.Options.CLAN) {
+            info[0] = "Clan";
+            info[1] = "%s Gesamtansehen".formatted(Constants.XP_EMOTE);
+            List<Clan> clans = command.getServer().getClans().values().stream()
+                    .sorted(Comparator.comparingDouble(Clan::getClanXpAmount).reversed()).collect(Collectors.toList());
+            if(clans.size() >= 1) { maxPage = (int) Math.ceil(clans.size() / 6.0); }
+            for(int i = (command.getPage() - 1) * 6; i <= 6 * (command.getPage() - 1) + 5; i++) {
+                int j = command.getSortOption() == LeaderboardCommand.Options.HIGHEST ? i : clans.size() - i - 1;
+                if(clans.size() >= j + 1 && j >= 0) {
+                    Clan c = clans.get(j);
+                    info[2] = info[2].concat("%s**%d.** %s `%s`\n> %s <@%d>\n".formatted(j >= 3 ? "" : j == 0 ? Constants.RANKGOLD_EMOTE + " " : j == 1 ? Constants.RANKSILVER_EMOTE + " " : Constants.RANKBRONZE_EMOTE + " ", j + 1, c.getName(), c.getTag() == null ? "-" : c.getTag(), Constants.CROWN_EMOTE, c.getOwnerId()));
+                    info[3] = info[3].concat("`%,.2f`\n\n".formatted(c.getClanXpAmount()));
+                } else if(j >= 0) {
+                    break;
+                }
+            }
+        } else {
+            info[0] = "User (%s)".formatted(Constants.LEVEL_EMOTE);
+            info[1] = command.getSelectedOption() == LeaderboardCommand.Options.XP ? "%s Ansehen".formatted(Constants.XP_EMOTE) : "%s Credits".formatted(Constants.CURRENCY_EMOTE);
+            List<User> users = command.getServer().getUsers().values().stream()
+                    .filter(x -> !x.isBanned())
+                    .sorted(Comparator.comparingDouble(command.getSelectedOption() == LeaderboardCommand.Options.XP ? UserUtil::getTotalXpAmount : User::getBalance).reversed())
+                    .collect(Collectors.toList());
+            if(users.size() >= 1) { maxPage = (int) Math.ceil(users.size() / 6.0); }
+            for(int i = (command.getPage() - 1) * 6; i <= 6 * (command.getPage() - 1) + 5; i++) {
+                int j = command.getSortOption() == LeaderboardCommand.Options.HIGHEST ? i : users.size() - i - 1;
+                if(users.size() >= j + 1 && j >= 0) {
+                    User u = users.get(j);
+                    info[2] = info[2].concat("%s**%d.** <@%d> (**%d**)\n>%s\n".formatted(j >= 3 ? "" : j == 0 ? Constants.RANKGOLD_EMOTE + " " : j == 1 ? Constants.RANKSILVER_EMOTE + " " : Constants.RANKBRONZE_EMOTE + " ", j + 1, u.getUserId(), u.getLevel(), command.getSelectedOption() == LeaderboardCommand.Options.XP ? " %s `%d` | %s `%d`".formatted(Constants.MESSAGES_EMOTE, u.getMessageCount(), Constants.VOICE_EMOTE, u.getVoiceMinutesCount()) : " ⠀"));
+                    info[3] = info[3].concat("`%,.2f`\n\n".formatted(command.getSelectedOption() == LeaderboardCommand.Options.XP ? UserUtil.getTotalXpAmount(u) : u.getBalance()));
+                } else if(j >= 0) {
+                    break;
+                }
+            }
+        }
+        EmbedBuilder eb = new EmbedBuilder()
+                .setDescription("Die Bestenliste von **%s** *%s*.".formatted(command.getSelectedOption().toString(), command.getSortOption().toString()))
+                .addField(info[0], info[2], true)
+                .addField(info[1], info[3], true)
+                .setThumbnail("https://example.invalid/resource/477")
+                .setTitle(Constants.RANKING_EMOTES)
+                .setImage(Constants.EMBED_FIXED_WIDTH_IMAGE_URL)
+                .setColor(Constants.COLOR_LIGHT_BLUE)
+                .setFooter(Constants.FOOTER_MESSAGE + " • Seite %d/%d".formatted(command.getPage(), maxPage), Constants.LOAD_ICON);
+
+        return eb.build();
+    }
 }

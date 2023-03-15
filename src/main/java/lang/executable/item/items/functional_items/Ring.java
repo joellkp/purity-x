@@ -1,19 +1,25 @@
 package lang.executable.item.items.functional_items;
 
-import io.messenger.*;
+import constants.Constants;
+import io.messenger.ActionRowFactory;
+import io.messenger.EmbedFactory;
+import io.messenger.Messages;
+import io.messenger.Messenger;
 import lang.executable.command.user_commands.UseItemCommand;
 import lang.executable.item.Item;
 import lang.executable.item.ItemProperties;
-import lang.executable.sessions.SessionResponseType;
+import lang.time.Session;
 import net.dv8tion.jda.api.entities.User;
-import net.dv8tion.jda.api.events.interaction.ButtonClickEvent;
+import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
 
 import java.time.OffsetDateTime;
+import java.util.List;
 
 @ItemProperties(
         name = "Ring",
         emote = "<:icon_400201:400201>",
         description = " ",
+        usable = true,
         sellValue = 5000.0,
         shopPrice = 10000.0,
         imageUrl = "https://example.invalid/resource/379"
@@ -67,13 +73,13 @@ public class Ring extends Item {
     @Override
     public boolean use() {
         response = EmbedFactory.propose(this, false);
-        Messenger.respond(this, event, response, proposedUserD, false, ActionRowFactory.acceptButtons("Annehmen", "Ablehnen"), SessionResponseType.BUTTON);
+        Messenger.respond(this, event, response, proposedUserD, false, List.of(ActionRowFactory.acceptButtons("Annehmen", "Ablehnen")), Session.ResponseType.BUTTON);
         return true;
     }
 
     @Override
     public boolean state_0() {
-        ButtonClickEvent newEvent = (ButtonClickEvent) session.getNewEvent();
+        ButtonInteractionEvent newEvent = (ButtonInteractionEvent) session.getNewEvent();
         if(newEvent.getButton().getId().startsWith("yes")) {
             if(isEligible()) {
                 OffsetDateTime marriageDate = OffsetDateTime.now();
@@ -83,13 +89,13 @@ public class Ring extends Item {
                 proposedUser.setMarriageDate(marriageDate);
                 response = EmbedFactory.marriage(this, marriageDate);
 
-                Messenger.postEvent(false, null, server, EmbedFactory.event("Hochzeit", EmbedFactory.MARRIAGE_EMOTES, null, EventMessages.MARRIAGE, event.getUser().getAsMention(), proposedUserD.getAsMention(), newEvent.getMessage().getJumpUrl()));
+                Messenger.postEvent(false, null, server, EmbedFactory.event("Hochzeit", Constants.MARRIAGE_EMOTES, null, Messages.Events.MARRIAGE, event.getUser().getAsMention(), proposedUserD.getAsMention(), newEvent.getMessage().getJumpUrl()));
             }
         } else {
             response = EmbedFactory.propose(this, true);
         }
 
-        Messenger.edit(newEvent, response, ActionRowFactory.disableButtons(((ButtonClickEvent) session.getNewEvent()).getMessage().getActionRows().get(0)));
+        Messenger.edit(newEvent, response, List.of(((ButtonInteractionEvent) session.getNewEvent()).getMessage().getActionRows().get(0).asDisabled()));
         return true;
     }
 
@@ -97,7 +103,7 @@ public class Ring extends Item {
         if(proposedUserD != null && proposeMessage != null) {
             return true;
         }
-        response = EmbedFactory.errorResponse(command, ErrorMessages.RING_WRONG_USAGE);
+        response = EmbedFactory.errorResponse(command, Messages.Errors.RING_WRONG_USAGE);
         return false;
     }
 
@@ -105,7 +111,7 @@ public class Ring extends Item {
         if(user.getMarriedUserId() == 0) {
             return true;
         }
-        response = EmbedFactory.errorResponse(command, ErrorMessages.ALREADY_MARRIED, userD.getAsMention());
+        response = EmbedFactory.errorResponse(command, Messages.Errors.ALREADY_MARRIED, userD.getAsMention());
         return false;
     }
 
@@ -113,7 +119,7 @@ public class Ring extends Item {
         if(proposeMessage.length() <= 1000) {
             return true;
         }
-        response = EmbedFactory.errorResponse(command, ErrorMessages.MESSAGE_TOO_LONG, 1000);
+        response = EmbedFactory.errorResponse(command, Messages.Errors.MESSAGE_TOO_LONG, 1000);
         return false;
     }
 

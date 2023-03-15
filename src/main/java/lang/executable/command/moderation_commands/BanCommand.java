@@ -1,13 +1,14 @@
 package lang.executable.command.moderation_commands;
 
-import io.messenger.*;
+import io.messenger.EmbedFactory;
+import io.messenger.Messages;
+import io.messenger.Messenger;
+import lang.executable.Executable;
 import lang.executable.command.Command;
 import lang.executable.command.CommandProperties;
-import lang.executable.Permissions;
-import lang.executable.cooldown.Cooldown;
-import lang.executable.cooldown.CooldownType;
+import lang.time.Cooldown;
 import net.dv8tion.jda.api.entities.User;
-import net.dv8tion.jda.api.events.interaction.SlashCommandEvent;
+import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEvent;
 import net.dv8tion.jda.api.interactions.commands.OptionType;
 
 import java.time.Duration;
@@ -16,12 +17,13 @@ import java.util.concurrent.TimeUnit;
 
 @CommandProperties(
         names = "ban",
-        permissions = { Permissions.ADMIN, Permissions.MODERATOR },
+        permissions = { Executable.Permissions.ADMIN, Executable.Permissions.MODERATOR },
         description = "[MOD-Befehl]",
-        optionType = { OptionType.USER, OptionType.STRING, OptionType.INTEGER, OptionType.INTEGER },
+        optionType = { OptionType.USER, OptionType.STRING, OptionType.NUMBER, OptionType.NUMBER },
         optionName = { "user", "grund", "deletiondays", "dauer" },
         optionDesc = { "User", "Grund", "DeletionDays (max. 7)", "Dauer (in h)" },
         optionRequired = { true, true, false, false },
+        optionRange = { "", "", "1,", "1," },
         embed = "Bann"
 )
 public class BanCommand extends ModerationCommand {
@@ -33,7 +35,7 @@ public class BanCommand extends ModerationCommand {
 
     public BanCommand() {}
 
-    public BanCommand(SlashCommandEvent event) {
+    public BanCommand(SlashCommandInteractionEvent event) {
         super(event);
         banUser = event.getOptionsByName("user").get(0).getAsUser();
         reason = event.getOptionsByName("grund").get(0).getAsString();
@@ -42,7 +44,7 @@ public class BanCommand extends ModerationCommand {
     }
 
     @Override
-    public Command newInstance(SlashCommandEvent event) {
+    public Command newInstance(SlashCommandInteractionEvent event) {
         return new BanCommand(event);
     }
 
@@ -67,9 +69,9 @@ public class BanCommand extends ModerationCommand {
         mentionedUser.setBanned(true);
 
         if(duration != null) {
-            mentionedUser.getCooldowns().put(CooldownType.TEMPBAN, new Cooldown(CooldownType.TEMPBAN, duration));
+            mentionedUser.getCooldowns().put(Cooldown.Type.TEMPBAN, new Cooldown(Cooldown.Type.TEMPBAN, duration));
         }
-        response = EmbedFactory.teamEmbed(this, TeamMessages.BAN, banUser.getAsMention(), expireDate, event.getUser().getAsMention());
+        response = EmbedFactory.teamEmbed(this, Messages.Team.BAN, banUser.getAsMention(), expireDate, event.getUser().getAsMention());
         Messenger.respond(event, response, true);
         Messenger.log(server, response);
         return true;

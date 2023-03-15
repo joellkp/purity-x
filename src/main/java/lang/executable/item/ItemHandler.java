@@ -3,10 +3,7 @@ package lang.executable.item;
 import io.messenger.Messenger;
 import lang.User;
 import lang.executable.command.user_commands.UseItemCommand;
-import lang.executable.item.items.clan_items.ClanFounder;
-import lang.executable.item.items.clan_items.ClanTag;
-import lang.executable.item.items.clan_items.QuarterExpansion;
-import lang.executable.item.items.clan_items.QuarterLicense;
+import lang.executable.item.items.clan_items.*;
 import lang.executable.item.items.event_items.EventBadge;
 import lang.executable.item.items.functional_items.*;
 import lang.executable.item.items.self_items.ColorChooser1;
@@ -52,9 +49,14 @@ public class ItemHandler {
         itemList.add(new ChristmasGift());
         itemList.add(new EventBadge.EventBadge1Christmas2021());
         itemList.add(new EventBadge.EventBadge2NewYear2022());
+        itemList.add(new EventBadge.EventBadge2Halloween2022());
+        itemList.add(new EventBadge.EventBadge4Anniv1());
         itemList.add(new FortuneCookie());
-         
+        itemList.add(new ClanBanner());
         itemList.add(new ClanTag());
+        itemList.add(new Steroids());
+        itemList.add(new Pumpkin());
+        itemList.add(new AnniversaryOrb());
     }
 
     public static void updateItemList() {

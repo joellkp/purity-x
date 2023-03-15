@@ -1,22 +1,24 @@
 package lang.executable.command;
 
 import io.messenger.EmbedFactory;
-import io.messenger.ErrorMessages;
+import io.messenger.Messages;
 import io.messenger.Messenger;
 import lang.PurityBot;
 import lang.Server;
-import lang.executable.Permissions;
+import lang.User;
+import lang.executable.Executable;
 import lang.executable.command.admin_commands.*;
 import lang.executable.command.clan_commands.*;
 import lang.executable.command.info_commands.*;
 import lang.executable.command.moderation_commands.*;
 import lang.executable.command.user_commands.*;
 import lang.executable.command.voice_commands.*;
-import net.dv8tion.jda.api.events.interaction.SlashCommandEvent;
+import net.dv8tion.jda.api.events.interaction.command.CommandAutoCompleteInteractionEvent;
+import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEvent;
 import net.dv8tion.jda.api.interactions.commands.OptionType;
-import net.dv8tion.jda.api.interactions.commands.build.CommandData;
 import net.dv8tion.jda.api.interactions.commands.build.OptionData;
 import net.dv8tion.jda.api.requests.restaction.CommandListUpdateAction;
+import net.dv8tion.jda.internal.interactions.CommandDataImpl;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -80,6 +82,16 @@ public class CommandHandler {
         commandList.add(new ClanWorkCommand());
         commandList.add(new ClanInfoCommand());
         commandList.add(new RedeemCommand());
+        commandList.add(new IdCommand());
+        commandList.add(new IdShowCommand());
+        commandList.add(new GiveawayCommand());
+        commandList.add(new PollCommand());
+        commandList.add(new PingCommand());
+        commandList.add(new ClanDisplayCommand());
+        commandList.add(new ChatTopicCommand());
+        commandList.add(new LeaderboardCommand());
+        commandList.add(new DeadchatCommand());
+        commandList.add(new SayCommand());
     }
 
     public static void updateCommandList() {
@@ -91,7 +103,7 @@ public class CommandHandler {
 
                 commandMap.put(name, commandFactory);
 
-                CommandData commandData = new CommandData(name, commandFactory.getClass().getAnnotation(CommandProperties.class).description());
+                CommandDataImpl commandData = new CommandDataImpl(name, commandFactory.getClass().getAnnotation(CommandProperties.class).description());
                 OptionType[] optionTypes = commandFactory.getClass().getAnnotation(CommandProperties.class).optionType();
 
                 if(optionTypes.length >= 1) {
@@ -99,9 +111,40 @@ public class CommandHandler {
                     String[] optionName = commandFactory.getClass().getAnnotation(CommandProperties.class).optionName();
                     String[] optionDesc = commandFactory.getClass().getAnnotation(CommandProperties.class).optionDesc();
                     boolean[] optionRequired = commandFactory.getClass().getAnnotation(CommandProperties.class).optionRequired();
+                    String[] optionRange = commandFactory.getClass().getAnnotation(CommandProperties.class).optionRange();
+                    String[] optionChoices = commandFactory.getClass().getAnnotation(CommandProperties.class).optionChoices();
+                    boolean[] optionAutocomplete = commandFactory.getClass().getAnnotation(CommandProperties.class).optionAutocomplete();
 
                     for(int i = 0; i < optionTypes.length; i++) {
-                        commandData.addOptions(new OptionData(optionTypes[i], optionName[i], optionDesc[i]).setRequired(optionRequired[i]));
+                        OptionData data = new OptionData(optionTypes[i], optionName[i], optionDesc[i]).setRequired(optionRequired[i]);
+                        if(!(optionRange.length == 1 && optionRange[0].equals("")) && !optionRange[i].isBlank() && !optionRange[i].isEmpty() && optionRange[i].contains(",")) {
+
+                            String[] range = optionRange[i].split(",");
+                            if(range.length == 2) {
+                                if(optionRange[i].startsWith(",")) { data.setMaxValue(Double.parseDouble(range[1])); }
+                                else { data.setRequiredRange(Double.parseDouble(range[0]), Double.parseDouble(range[1])); }
+                            } else {
+                                data.setMinValue(Double.parseDouble(range[0]));
+                            }
+                        }
+
+                        if(!(optionAutocomplete.length == 1 && !optionAutocomplete[0])) {
+                            data.setAutoComplete(optionAutocomplete[i]);
+                        }
+
+                        if(!(optionChoices.length == 1 && optionChoices[0].equals("")) && !optionChoices[i].isEmpty() && !optionChoices[i].isBlank() && optionChoices[i].contains(",")) {
+                            for(String choice : optionChoices[i].split(", ")) {
+                                if(choice.startsWith("D_")) {
+                                    data.addChoice(choice, Double.parseDouble(choice.split("_")[1]));
+                                } else if(choice.startsWith("L_")) {
+                                    data.addChoice(choice, Long.parseLong(choice.split("_")[1]));
+                                } else {
+                                    data.addChoice(choice, choice);
+                                }
+                            }
+                        }
+
+                        commandData.addOptions(data);
                     }
                 }
                 commandUpdater.addCommands(commandData);
@@ -110,32 +153,36 @@ public class CommandHandler {
         commandUpdater.queue();
     }
 
-    public synchronized void handleSlashCommand(SlashCommandEvent event) {
+    public static void handleAutocompleteInteraction(CommandAutoCompleteInteractionEvent event) {
+        Server server = Server.servers.get(event.getGuild().getIdLong());
+        User user = server.getUsers().get(event.getUser().getIdLong());
+
+        Command.AutoComplete command = (Command.AutoComplete) commandMap.get(event.getName());
+        command.autocomplete(event, user, server);
+    }
+
+    public static synchronized void handleSlashCommand(SlashCommandInteractionEvent event) {
         long serverId = event.getGuild().getIdLong();
         long userId = event.getUser().getIdLong();
         String commandName = event.getName();
 
-        if(permissionGranted(serverId, userId, commandName)) {
+        if(isPermissionGranted(serverId, userId, commandName)) {
             Command command = commandMap.get(commandName).newInstance(event);
             if(command.isEligible()) {
                 command.use();
-            } else {
-                Messenger.respond(command);
+                PurityBot.stats.addAmountUsedCommands(1);
             }
+            else { Messenger.respond(command); }
         } else {
-            Messenger.respond(event, EmbedFactory.errorResponse(commandMap.get(commandName).newInstance(event), ErrorMessages.INSUFFICIENT_PERMISSIONS), true);
+            Messenger.respond(event, EmbedFactory.errorResponse(commandMap.get(commandName).newInstance(event), Messages.Errors.INSUFFICIENT_PERMISSIONS), true);
         }
-
     }
 
-    public static boolean permissionGranted(long serverId, long userId, String commandName) {
-        List<Permissions> userPermissions = Server.servers.get(serverId).getUsers().get(userId).getPermissions();
-        List<Permissions> requiredPermissions = Arrays.asList(commandMap.get(commandName).getClass().getAnnotation(CommandProperties.class).permissions());
+    public static boolean isPermissionGranted(long serverId, long userId, String commandName) {
+        List<Executable.Permissions> userPermissions = Server.servers.get(serverId).getUsers().get(userId).getPermissions();
+        List<Executable.Permissions> requiredPermissions = Arrays.asList(commandMap.get(commandName).getClass().getAnnotation(CommandProperties.class).permissions());
 
-        if(userPermissions.contains(Permissions.OWNER)) {
-            return true;
-        } else {
-            return userPermissions.stream().anyMatch(requiredPermissions::contains);
-        }
+        if(userPermissions.contains(Executable.Permissions.OWNER)) { return true; }
+        else { return userPermissions.stream().anyMatch(requiredPermissions::contains); }
     }
 }

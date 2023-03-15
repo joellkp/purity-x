@@ -3,6 +3,9 @@ package util;
 import lang.User;
 import org.junit.jupiter.api.Test;
 
+import java.util.HashMap;
+import java.util.Map;
+
 public class UserUtilTest {
 
     @Test
@@ -18,7 +21,13 @@ public class UserUtilTest {
     @Test
     void mathModTest() {
 
-        System.out.println(20%5);
+        Map<String, Integer> map = new HashMap<>();
+        map.put("a", 1);
+        map.put("option_492", 2);
+
+        for(int i = 1; i <= map.size(); i++) {
+            System.out.println(i);
+        }
 
     }
 }

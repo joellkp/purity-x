@@ -9,9 +9,10 @@ import lang.executable.item.ItemProperties;
 
 @ItemProperties(
         name = "Pinbox",
-        alias = { "pbox" },
+        alias = { "pbox", "pin-box" },
         emote = "<:icon_400193:400193>",
         description = " ",
+        usable = true,
         sellValue = 100.0,
         shopPrice = 500.0,
         imageUrl = "https://example.invalid/resource/373"

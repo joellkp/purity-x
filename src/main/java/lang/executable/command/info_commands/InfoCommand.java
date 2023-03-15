@@ -2,7 +2,7 @@ package lang.executable.command.info_commands;
 
 import lang.User;
 import lang.executable.command.Command;
-import net.dv8tion.jda.api.events.interaction.SlashCommandEvent;
+import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEvent;
 
 public abstract class InfoCommand extends Command {
 
@@ -11,7 +11,7 @@ public abstract class InfoCommand extends Command {
 
     public InfoCommand() {}
 
-    public InfoCommand(SlashCommandEvent event) {
+    public InfoCommand(SlashCommandInteractionEvent event) {
         super(event);
         if(event.getOptionsByName("user").isEmpty()) {
             mentionedUserD = event.getUser();

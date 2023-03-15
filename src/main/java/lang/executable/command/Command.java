@@ -1,16 +1,15 @@
 package lang.executable.command;
 
 import io.messenger.EmbedFactory;
-import io.messenger.ErrorMessages;
+import io.messenger.Messages;
 import lang.Server;
 import lang.User;
 import lang.executable.Executable;
-import lang.executable.Permissions;
-import lang.executable.cooldown.Cooldown;
-import lang.executable.cooldown.CooldownType;
+import lang.time.Cooldown;
 import net.dv8tion.jda.api.entities.Member;
 import net.dv8tion.jda.api.entities.MessageEmbed;
-import net.dv8tion.jda.api.events.interaction.SlashCommandEvent;
+import net.dv8tion.jda.api.events.interaction.command.CommandAutoCompleteInteractionEvent;
+import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEvent;
 import net.dv8tion.jda.api.interactions.commands.OptionType;
 
 import java.util.List;
@@ -18,23 +17,26 @@ import java.util.List;
 
 @CommandProperties(
         names = { "name" },
-        permissions = { Permissions.USER },
+        permissions = { Executable.Permissions.USER },
         description = "Description",
         optionType = { OptionType.USER },
         optionName = { "optionname" }, // has to be lowercase
         optionDesc = { "Option Description" },
-        optionRequired = { false }
+        optionRequired = { false },
+        optionRange = { "min,max" },
+        optionChoices = { "a, b, c" },
+        optionAutocomplete = { false }
 )
 public abstract class Command extends Executable implements CommandFactory {
 
-    protected SlashCommandEvent event;
+    protected SlashCommandInteractionEvent event;
     protected MessageEmbed response;
     protected Server server;
     protected User user;
 
     public Command() {}
 
-    public Command(SlashCommandEvent event) {
+    public Command(SlashCommandInteractionEvent event) {
         super();
         this.event = event;
         this.server = Server.servers.get(event.getGuild().getIdLong());
@@ -45,81 +47,73 @@ public abstract class Command extends Executable implements CommandFactory {
         if(user.getUserId() != userId) {
             return true;
         }
-        response = EmbedFactory.errorResponse(this, ErrorMessages.SELF_TAG);
+        response = EmbedFactory.errorResponse(this, Messages.Errors.SELF_TAG);
         return false;
     }
 
     public boolean userIsNotSelf(List<Member> users) {
         for(Member member : users) {
-            if(!userIsNotSelf(member.getIdLong())) {
-                return false;
-            }
+            if(!userIsNotSelf(member.getIdLong())) { return false; }
         }
         return true;
     }
 
     public boolean userIsNotBot() {
         if(!event.getOptionsByName("user").isEmpty() && event.getOptionsByName("user").get(0).getAsUser().isBot()) {
-            response = EmbedFactory.errorResponse(this, ErrorMessages.USER_IS_BOT);
+            response = EmbedFactory.errorResponse(this, Messages.Errors.USER_IS_BOT);
             return false;
         }
         return true;
     }
 
     public boolean userIsLevel(int level) {
-        if(user.getLevel() >= level) {
-            return true;
-        }
-        response = EmbedFactory.errorResponse(this, ErrorMessages.USER_NOT_LEVEL, level);
+        if(user.getLevel() >= level) { return true; }
+        response = EmbedFactory.errorResponse(this, Messages.Errors.USER_NOT_LEVEL, level);
         return false;
     }
 
     public boolean amountIsBetween(int amount, int a, int b) {
-        if(amount >= a && amount <= b) {
-            return true;
-        }
-        response = EmbedFactory.errorResponse(this, ErrorMessages.AMOUNT_INCORRECT, a, b);
+        if(amount >= a && amount <= b) { return true; }
+        response = EmbedFactory.errorResponse(this, Messages.Errors.AMOUNT_INCORRECT, a, b);
         return false;
     }
 
     public boolean cooldownUp(Cooldown cooldown) {
-        if(cooldown.expired()) {
-            return true;
-        }
-        response = EmbedFactory.errorResponse(this, ErrorMessages.COOLDOWN_NOT_UP, cooldown.getCooldownType().getName(), cooldown.getExpireTime().toEpochSecond());
+        if(cooldown != null && cooldown.isExpired()) { return true; }
+        response = EmbedFactory.errorResponse(this, Messages.Errors.COOLDOWN_NOT_UP, cooldown.getCooldownType().getName(), cooldown.getExpireTime().toEpochSecond());
         return false;
     }
 
-    public boolean cooldownUp(CooldownType cooldownType) {
-        if(!user.getCooldowns().containsKey(cooldownType) || user.getCooldown(cooldownType).expired()) {
-            return true;
-        }
-        response = EmbedFactory.errorResponse(this, ErrorMessages.COOLDOWN_NOT_UP, cooldownType.getName(), user.getCooldown(cooldownType).getExpireTime().toEpochSecond());
+    public boolean cooldownUp(Cooldown.Type type) {
+        if(!user.getCooldowns().containsKey(type) || user.getCooldown(type).isExpired()) { return true; }
+        response = EmbedFactory.errorResponse(this, Messages.Errors.COOLDOWN_NOT_UP, type.getName(), user.getCooldown(type).getExpireTime().toEpochSecond());
         return false;
     }
 
     public boolean userIsNotTeam(Member member) {
-        if(!server.getTeamMemberIds().contains(member.getIdLong())) {
-            return true;
-        }
-        response = EmbedFactory.errorResponse(this, ErrorMessages.IS_TEAM_MEMBER, member.getAsMention());
+        if(!server.getIds(Server.IdKeys.TEAM_MEMBER).contains(member.getIdLong())) { return true; }
+        response = EmbedFactory.errorResponse(this, Messages.Errors.IS_TEAM_MEMBER, member.getAsMention());
         return false;
     }
 
     public boolean userIsNotTeam(List<Member> users) {
         for(Member member : users) {
-            if(!userIsNotTeam(member)) {
-                return false;
-            }
+            if(!userIsNotTeam(member)) { return false; }
         }
         return true;
     }
 
-    public SlashCommandEvent getEvent() {
+    public boolean isCorrectChannel(Server.IdKeys key) {
+        if(server.getIds(key).contains(event.getChannel().getIdLong())) { return true; }
+        response = EmbedFactory.errorResponse(this, Messages.Errors.WRONG_CHANNEL);
+        return false;
+    }
+
+    public SlashCommandInteractionEvent getEvent() {
         return event;
     }
 
-    public void setEvent(SlashCommandEvent event) {
+    public void setEvent(SlashCommandInteractionEvent event) {
         this.event = event;
     }
 
@@ -146,4 +140,12 @@ public abstract class Command extends Executable implements CommandFactory {
     public void setUser(User user) {
         this.user = user;
     }
+
+    public interface AutoComplete {
+
+        void autocomplete(CommandAutoCompleteInteractionEvent event, User user, Server server);
+
+    }
 }
+
+

@@ -11,6 +11,7 @@ public @interface ItemProperties {
     String emote();
     String imageUrl() default "";
     String description() default "";
+    boolean usable() default false;
     double sellValue() default 0.0;
     double shopPrice() default 0.0;
 

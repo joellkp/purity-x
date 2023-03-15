@@ -3,22 +3,23 @@ package lang.executable.command.admin_commands;
 import io.messenger.ActionRowFactory;
 import io.messenger.EmbedFactory;
 import io.messenger.Messenger;
-import lang.executable.Permissions;
+import lang.executable.Executable;
 import lang.executable.command.Command;
 import lang.executable.command.CommandProperties;
-import net.dv8tion.jda.api.entities.Emoji;
 import net.dv8tion.jda.api.entities.Message;
 import net.dv8tion.jda.api.entities.MessageChannel;
 import net.dv8tion.jda.api.entities.MessageEmbed;
-import net.dv8tion.jda.api.events.interaction.SlashCommandEvent;
+import net.dv8tion.jda.api.entities.emoji.Emoji;
+import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEvent;
 import net.dv8tion.jda.api.interactions.commands.OptionType;
 import net.dv8tion.jda.api.interactions.components.ActionRow;
 
 import java.awt.*;
+import java.util.List;
 
 @CommandProperties(
         names = "announce",
-        permissions = { Permissions.ADMIN },
+        permissions = { Executable.Permissions.ADMIN },
         description = "[ADMIN-Befehl]",
         optionType = { OptionType.STRING, OptionType.CHANNEL, OptionType.STRING, OptionType.STRING, OptionType.BOOLEAN, OptionType.STRING, OptionType.STRING, OptionType.STRING, OptionType.STRING, OptionType.STRING, OptionType.STRING },
         optionName = { "messageid", "channel", "title", "color", "anon", "ping", "thumbnail", "title2", "button", "emoteid", "image" },
@@ -41,10 +42,10 @@ public class AnnounceCommand extends AdminCommand {
 
     public AnnounceCommand() {}
 
-    public AnnounceCommand(SlashCommandEvent event) {
+    public AnnounceCommand(SlashCommandInteractionEvent event) {
         super(event);
         messageId = Long.parseLong(event.getOptionsByName("messageid").get(0).getAsString());
-        channel = event.getOptionsByName("channel").get(0).getAsMessageChannel();
+        channel = event.getOptionsByName("channel").get(0).getAsChannel().asGuildMessageChannel();
         title = event.getOptionsByName("title").get(0).getAsString();
         color = Color.decode(event.getOptionsByName("color").get(0).getAsString());
         anonMode = event.getOptionsByName("anon").get(0).getAsBoolean();
@@ -57,7 +58,7 @@ public class AnnounceCommand extends AdminCommand {
     }
 
     @Override
-    public Command newInstance(SlashCommandEvent event) {
+    public Command newInstance(SlashCommandInteractionEvent event) {
         return new AnnounceCommand(event);
     }
 
@@ -73,11 +74,11 @@ public class AnnounceCommand extends AdminCommand {
 
         ActionRow row = null;
         if(buttonName != null) {
-            Emoji emoji = Emoji.fromEmote(event.getJDA().getEmoteById(emoteid));
+            Emoji emoji = event.getJDA().getEmojiById(emoteid);
             row = ActionRowFactory.emoteButton(buttonName, buttonName.toLowerCase(), emoji);
         }
 
-        Messenger.repost(channel, embed, ping, message, row);
+        Messenger.repost(channel, embed, ping, message, row == null ? null : List.of(row));
         return true;
     }
 }

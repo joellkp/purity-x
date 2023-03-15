@@ -1,12 +1,9 @@
-package lang.executable.sessions;
+package lang.time;
 
 import lang.executable.Executable;
-import lang.executable.cooldown.Cooldown;
-import lang.executable.cooldown.CooldownType;
-import net.dv8tion.jda.api.entities.Message;
 import net.dv8tion.jda.api.events.Event;
-import net.dv8tion.jda.api.events.interaction.ButtonClickEvent;
-import net.dv8tion.jda.api.events.interaction.SelectionMenuEvent;
+import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
+import net.dv8tion.jda.api.events.interaction.component.SelectMenuInteractionEvent;
 import net.dv8tion.jda.api.events.message.MessageReceivedEvent;
 import net.dv8tion.jda.api.interactions.InteractionHook;
 
@@ -21,19 +18,20 @@ public class Session {
 
     public static Map<Long, Session> activeSessionMap = new ConcurrentHashMap<>();
     public static Map<Long, Session> activeAnswerMap = new ConcurrentHashMap<>();
-    private Cooldown expireTime = new Cooldown(CooldownType.SESSION);
-    private SessionState state = SessionState.DEFAULT;
+
+    private Cooldown expireTime = new Cooldown(Cooldown.Type.SESSION);
+    private State state = State.DEFAULT;
     private long userId;
     private Executable executable;
-    private List<SessionResponseType> responseTypeList;
-    private SessionResponseType receivedResponseType;
+    private List<ResponseType> responseTypeList;
+    private ResponseType receivedResponseType;
     private InteractionHook hook;
     private long interactionId;
     private long channelId;
     private Event originalEvent;
     private Event newEvent;
 
-    public Session(Long userId, Event event, Executable executable, SessionResponseType responseType, SessionResponseType... responseTypes) {
+    public Session(Long userId, Event event, Executable executable, ResponseType responseType, ResponseType... responseTypes) {
         this.originalEvent = event;
         this.userId = userId;
         this.executable = executable;
@@ -45,7 +43,7 @@ public class Session {
         activeSessionMap.put(userId, this);
     }
 
-    public Session(Long userId, Event event, Executable executable, @Nullable Long interactionId, @Nullable Long channelId, SessionResponseType responseType, SessionResponseType... responseTypes) {
+    public Session(Long userId, Event event, Executable executable, @Nullable Long interactionId, @Nullable Long channelId, ResponseType responseType, ResponseType... responseTypes) {
         this.originalEvent = event;
         this.userId = userId;
         this.executable = executable;
@@ -59,7 +57,7 @@ public class Session {
         activeSessionMap.put(userId, this);
     }
 
-    public Session(Long userId, Event event, Executable executable, @Nullable Long interactionId, @Nullable Long channelId, boolean overwriteActiveSession, SessionResponseType responseType, SessionResponseType... responseTypes) {
+    public Session(Long userId, Event event, Executable executable, @Nullable Long interactionId, @Nullable Long channelId, boolean overwriteActiveSession, ResponseType responseType, ResponseType... responseTypes) {
         this.originalEvent = event;
         this.userId = userId;
         this.executable = executable;
@@ -78,7 +76,7 @@ public class Session {
         }
     }
 
-    public void handle(Event newEvent, SessionResponseType type, boolean isSession) {
+    public void handle(Event newEvent, ResponseType type, boolean isSession) {
         this.newEvent = newEvent;
         this.receivedResponseType = type;
         if(checkIfSessionResponse() && process()) {
@@ -94,7 +92,7 @@ public class Session {
         if(responseTypeList.contains(receivedResponseType)) {
             switch(receivedResponseType) {
                 case BUTTON -> {
-                    ButtonClickEvent event = ((ButtonClickEvent) newEvent);
+                    ButtonInteractionEvent event = ((ButtonInteractionEvent) newEvent);
                     if(event.getMessage().getInteraction() != null) {
                         return event.getMessage().getInteraction().getIdLong() == interactionId;
                     } else {
@@ -102,10 +100,10 @@ public class Session {
                     }
                 }
                 case MESSAGE -> {
-                    return ((MessageReceivedEvent) newEvent).getTextChannel().getIdLong() == channelId;
+                    return ((MessageReceivedEvent) newEvent).getChannel().getIdLong() == channelId;
                 }
                 case SELECTION -> {
-                    return ((SelectionMenuEvent) newEvent).getInteraction().getMessage().getInteraction().getIdLong() == interactionId;
+                    return ((SelectMenuInteractionEvent) newEvent).getInteraction().getMessage().getInteraction().getIdLong() == interactionId;
                 }
             }
         }
@@ -113,24 +111,23 @@ public class Session {
     }
 
     public boolean process() {
-
-        switch(state.toInt()) {
-            case 0 -> {
+        switch(state) {
+            case DEFAULT -> {
                 return executable.state_0();
             }
-            case 1 -> {
+            case STATE_1 -> {
                 return executable.state_1();
             }
-            case 2 -> {
+            case STATE_2 -> {
                 return executable.state_2();
             }
-            case 3 -> {
+            case STATE_3 -> {
                 return executable.state_3();
             }
-            case 4 -> {
+            case STATE_4 -> {
                 return executable.state_4();
             }
-            case 5 -> {
+            case STATE_5 -> {
                 return executable.state_5();
             }
         }
@@ -145,14 +142,14 @@ public class Session {
 
         for(Map<Long, Session> map : sessionMap) {
             for(var entry : map.entrySet()) {
-                if(entry.getValue().getExpireTime().expired()) {
+                if(entry.getValue().getExpireTime().isExpired()) {
                     map.remove(entry.getKey());
                 }
             }
         }
     }
 
-    public void update(SessionState state, @Nullable Long interactionId, @Nullable Long channelId, SessionResponseType responseType, SessionResponseType... responseTypes) {
+    public void update(State state, @Nullable Long interactionId, @Nullable Long channelId, ResponseType responseType, ResponseType... responseTypes) {
         this.state = state;
         this.interactionId = interactionId == null? this.interactionId : interactionId;
         this.channelId = channelId == null? this.channelId : channelId;
@@ -173,11 +170,11 @@ public class Session {
         this.expireTime = expireTime;
     }
 
-    public SessionState getState() {
+    public State getState() {
         return state;
     }
 
-    public void setState(SessionState state) {
+    public void setState(State state) {
         this.state = state;
     }
 
@@ -197,19 +194,19 @@ public class Session {
         this.executable = executable;
     }
 
-    public List<SessionResponseType> getResponseTypeList() {
+    public List<ResponseType> getResponseTypeList() {
         return responseTypeList;
     }
 
-    public void setResponseTypeList(List<SessionResponseType> responseTypeList) {
+    public void setResponseTypeList(List<ResponseType> responseTypeList) {
         this.responseTypeList = responseTypeList;
     }
 
-    public SessionResponseType getReceivedResponseType() {
+    public ResponseType getReceivedResponseType() {
         return receivedResponseType;
     }
 
-    public void setReceivedResponseType(SessionResponseType receivedResponseType) {
+    public void setReceivedResponseType(ResponseType receivedResponseType) {
         this.receivedResponseType = receivedResponseType;
     }
 
@@ -252,4 +249,27 @@ public class Session {
     public void setHook(InteractionHook hook) {
         this.hook = hook;
     }
+
+    public enum ResponseType {
+
+        BUTTON(ButtonInteractionEvent.class),
+        MESSAGE(MessageReceivedEvent.class),
+        SELECTION(SelectMenuInteractionEvent.class);
+
+        private final Class eventClass;
+
+        ResponseType(final Class eventClass) {
+            this.eventClass = eventClass;
+        }
+
+        public Class getEventClass() {
+            return eventClass;
+        }
+    }
+
+    public enum State {
+        DEFAULT, STATE_1, STATE_2, STATE_3, STATE_4, STATE_5,
+    }
 }
+
+

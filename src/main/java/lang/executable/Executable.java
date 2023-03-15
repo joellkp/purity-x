@@ -1,6 +1,6 @@
 package lang.executable;
 
-import lang.executable.sessions.Session;
+import lang.time.Session;
 import net.dv8tion.jda.api.EmbedBuilder;
 
 public abstract class Executable {
@@ -46,5 +46,9 @@ public abstract class Executable {
 
     public void setSession(Session session) {
         this.session = session;
+    }
+
+    public enum Permissions {
+        JAILED, USER, USERPLUS, ANALYST, CHATSUPPORTER, MODERATOR, TEAM, ADMIN, OWNER, BOOSTER, TESTER
     }
 }

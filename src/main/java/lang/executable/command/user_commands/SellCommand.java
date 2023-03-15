@@ -1,7 +1,11 @@
 package lang.executable.command.user_commands;
 
-import io.messenger.*;
-import lang.executable.Permissions;
+import constants.Constants;
+import io.messenger.ActionRowFactory;
+import io.messenger.EmbedFactory;
+import io.messenger.Messages;
+import io.messenger.Messenger;
+import lang.executable.Executable;
 import lang.executable.command.Command;
 import lang.executable.command.CommandProperties;
 import lang.executable.item.Item;
@@ -10,20 +14,24 @@ import lang.executable.item.ItemProperties;
 import lang.executable.item.items.valuable_items.Jewelry;
 import lang.executable.item.items.valuable_items.Junk;
 import lang.executable.item.items.valuable_items.Metal;
-import lang.executable.sessions.SessionResponseType;
+import lang.time.Session;
 import net.dv8tion.jda.api.entities.MessageEmbed;
-import net.dv8tion.jda.api.events.interaction.ButtonClickEvent;
-import net.dv8tion.jda.api.events.interaction.SlashCommandEvent;
+import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEvent;
+import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
 import net.dv8tion.jda.api.interactions.commands.OptionType;
+
+import java.util.List;
 
 @CommandProperties(
         names = "sell",
-        permissions = Permissions.USER,
+        permissions = Executable.Permissions.USER,
         description = "Verkaufe Items für Geld.",
         optionType = { OptionType.STRING, OptionType.NUMBER },
         optionName = { "item", "menge" },
         optionDesc = { "Das Item, welches verkauft werden soll", "(Optional) Die Menge, wie oft das Item verkauft werden soll" },
         optionRequired = { true, false },
+        optionRange = { "", "0," },
+        optionAutocomplete = { true, true },
         embed = "DropStation - Verkauf"
 )
 public class SellCommand extends UserCommand  {
@@ -35,14 +43,14 @@ public class SellCommand extends UserCommand  {
 
     public SellCommand() {}
 
-    public SellCommand(SlashCommandEvent event) {
+    public SellCommand(SlashCommandInteractionEvent event) {
         super(event);
         itemName = event.getOptionsByName("item").get(0).getAsString().toLowerCase();
         amount = event.getOptionsByName("menge").isEmpty() ? 1 : (int) event.getOptionsByName("menge").get(0).getAsDouble();
     }
 
     @Override
-    public Command newInstance(SlashCommandEvent event) {
+    public Command newInstance(SlashCommandInteractionEvent event) {
         return new SellCommand(event);
     }
 
@@ -68,31 +76,31 @@ public class SellCommand extends UserCommand  {
             case "Jewelry" -> money = server.getRateManager().getJewelryRate() * amount;
             default -> money = item.getClass().getAnnotation(ItemProperties.class).sellValue() * amount;
         }
-        MessageEmbed embed = EmbedFactory.askResponse(this, Messages.SELL_ITEM_QUESTION, item.getClass().getAnnotation(ItemProperties.class).emote(), item.getClass().getAnnotation(ItemProperties.class).name(), amount, money, EmbedFactory.CURRENCY_EMOTE);
-        Messenger.respond(this, event, embed, ActionRowFactory.acceptButtons("Verkaufen", null), SessionResponseType.BUTTON);
+        MessageEmbed embed = EmbedFactory.askResponse(this, Messages.SELL_ITEM_QUESTION, item.getClass().getAnnotation(ItemProperties.class).emote(), item.getClass().getAnnotation(ItemProperties.class).name(), amount, money, Constants.CURRENCY_EMOTE);
+        Messenger.respond(this, event, embed, List.of(ActionRowFactory.acceptButtons("Verkaufen", null)), Session.ResponseType.BUTTON);
         return true;
     }
 
     @Override
     public boolean state_0() {
-        ButtonClickEvent newEvent = (ButtonClickEvent) session.getNewEvent();
+        ButtonInteractionEvent newEvent = (ButtonInteractionEvent) session.getNewEvent();
 
         if(newEvent.getButton().getId().startsWith("y")) {
             if(!isEligible()) {
-                Messenger.edit(newEvent, response, ActionRowFactory.disableButtons(((ButtonClickEvent) session.getNewEvent()).getMessage().getActionRows().get(0)));
+                Messenger.edit(newEvent, response, List.of(((ButtonInteractionEvent) session.getNewEvent()).getMessage().getActionRows().get(0).asDisabled()));
                 return true;
             }
             item.sell(user, amount, money);
             if(item.getClass() == Junk.class || item.getClass() == Metal.class || item.getClass() == Jewelry.class) {
                 server.getRateManager().changeRate(item, amount, true);
             }
-            Messenger.edit((ButtonClickEvent) session.getNewEvent(),
-                    EmbedFactory.successResponse(this, Messages.SELL_ITEM_SUCCESS, item.getClass().getAnnotation(ItemProperties.class).emote(), item.getClass().getAnnotation(ItemProperties.class).name(), amount, money, EmbedFactory.CURRENCY_EMOTE, user.getBalance(), EmbedFactory.CURRENCY_EMOTE),
-                    ActionRowFactory.disableButtons(((ButtonClickEvent) session.getNewEvent()).getMessage().getActionRows().get(0)));
+            Messenger.edit((ButtonInteractionEvent) session.getNewEvent(),
+                    EmbedFactory.successResponse(this, Messages.SELL_ITEM_SUCCESS, item.getClass().getAnnotation(ItemProperties.class).emote(), item.getClass().getAnnotation(ItemProperties.class).name(), amount, money, Constants.CURRENCY_EMOTE, user.getBalance(), Constants.CURRENCY_EMOTE),
+                    List.of(((ButtonInteractionEvent) session.getNewEvent()).getMessage().getActionRows().get(0).asDisabled()));
         } else {
-            Messenger.edit((ButtonClickEvent) session.getNewEvent(),
+            Messenger.edit((ButtonInteractionEvent) session.getNewEvent(),
                     EmbedFactory.cancelResponse(this),
-                    ActionRowFactory.disableButtons(((ButtonClickEvent) session.getNewEvent()).getMessage().getActionRows().get(0)));
+                    List.of(((ButtonInteractionEvent) session.getNewEvent()).getMessage().getActionRows().get(0).asDisabled()));
         }
         return true;
     }
@@ -101,7 +109,7 @@ public class SellCommand extends UserCommand  {
         if(item.getClass().getAnnotation(ItemProperties.class).sellValue() > 0.0) {
             return true;
         }
-        response = EmbedFactory.errorResponse(this, ErrorMessages.ITEM_NOT_SELLABLE, item.getClass().getAnnotation(ItemProperties.class).emote(), item.getClass().getAnnotation(ItemProperties.class).name());
+        response = EmbedFactory.errorResponse(this, Messages.Errors.ITEM_NOT_SELLABLE, item.getClass().getAnnotation(ItemProperties.class).emote(), item.getClass().getAnnotation(ItemProperties.class).name());
         return false;
     }
 }

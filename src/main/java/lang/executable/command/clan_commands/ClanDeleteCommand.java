@@ -4,79 +4,65 @@ import io.messenger.ActionRowFactory;
 import io.messenger.EmbedFactory;
 import io.messenger.Messages;
 import io.messenger.Messenger;
-import lang.User;
-import lang.executable.Permissions;
+import lang.executable.Executable;
 import lang.executable.command.Command;
 import lang.executable.command.CommandProperties;
-import lang.executable.sessions.SessionResponseType;
+import lang.time.Session;
 import net.dv8tion.jda.api.entities.MessageEmbed;
-import net.dv8tion.jda.api.entities.TextChannel;
-import net.dv8tion.jda.api.events.interaction.ButtonClickEvent;
-import net.dv8tion.jda.api.events.interaction.SlashCommandEvent;
+import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEvent;
+import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
+import net.dv8tion.jda.api.interactions.commands.OptionType;
+
+import java.util.List;
 
 @CommandProperties(
         names = "clandelete",
-        permissions = Permissions.USER,
+        permissions = Executable.Permissions.USER,
         description = "Lösche deinen Clan mitsamt der Clanrolle, Tag und Channel.",
+        optionType = { OptionType.STRING },
+        optionName = { "clan" },
+        optionDesc = { "[ADMIN] Clan" },
+        optionRequired = { false },
         embed = "Clanlöschung"
 )
 public class ClanDeleteCommand extends ClanCommand{
 
     public ClanDeleteCommand() {}
 
-    public ClanDeleteCommand(SlashCommandEvent event) {
+    public ClanDeleteCommand(SlashCommandInteractionEvent event) {
         super(event);
     }
 
     @Override
-    public Command newInstance(SlashCommandEvent event) {
+    public Command newInstance(SlashCommandInteractionEvent event) {
         return new ClanDeleteCommand(event);
     }
 
     @Override
     public boolean isEligible() {
+        if(user.getPermissions().contains(Permissions.ADMIN)) { return true; }
+
         return userOwnsClan(user.getUserId());
     }
 
     @Override
     public boolean use() {
         MessageEmbed embed = EmbedFactory.askResponse(this, Messages.CLAN_DELETE_QUESTION, clan.getName());
-        Messenger.respond(this, event, embed, ActionRowFactory.acceptButtons("Abbrechen", "Löschen"), SessionResponseType.BUTTON);
-
+        Messenger.respond(this, event, embed, List.of(ActionRowFactory.acceptButtons("Abbrechen", "Löschen")), Session.ResponseType.BUTTON);
         return true;
     }
 
     @Override
     public boolean state_0() {
-        ButtonClickEvent newEvent = (ButtonClickEvent) session.getNewEvent();
-
+        ButtonInteractionEvent newEvent = (ButtonInteractionEvent) session.getNewEvent();
         if(newEvent.getButton().getId().startsWith("n")) {
-            for(Long userId : clan.getClanMemberMap().keySet()) {
-                User us = server.getUsers().get(userId);
-                us.getClans().remove(clan);
-            }
-            if(clan.getRoleId() != 0) {
-                newEvent.getGuild().getRoleById(clan.getRoleId()).delete().complete();
-            }
-            if(clan.getTextMessageChannelId() != 0) {
-                TextChannel channel = newEvent.getGuild().getTextChannelById(clan.getTextMessageChannelId());
-                server.getBotChannelIds().remove(channel.getIdLong());
-                channel.delete().complete();
-            }
-            server.getClanMap().remove(clan.getName());
-            server.getClanIdMap().remove(user.getUserId());
-            if(clan.getTag() != null) {
-                server.getClanTagMap().remove(clan.getTag());
-            }
-            Messenger.edit(newEvent,
-                    EmbedFactory.successResponse(this, Messages.CLAN_DELETE_SUCCESS, clan.getName()),
-                    ActionRowFactory.disableButtons(newEvent.getMessage().getActionRows().get(0)));
+            clan.delete(server);
+            Messenger.edit(newEvent, EmbedFactory.successResponse(this, Messages.CLAN_DELETE_SUCCESS, clan.getName()),
+                    List.of(newEvent.getMessage().getActionRows().get(0).asDisabled()));
         } else {
-            Messenger.edit(newEvent,
-                    EmbedFactory.cancelResponse(this),
-                    ActionRowFactory.disableButtons(newEvent.getMessage().getActionRows().get(0)));
+            Messenger.edit(newEvent, EmbedFactory.cancelResponse(this),
+                    List.of(newEvent.getMessage().getActionRows().get(0).asDisabled()));
         }
-
         return true;
     }
 }

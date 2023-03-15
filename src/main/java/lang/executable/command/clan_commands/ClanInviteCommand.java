@@ -1,28 +1,33 @@
 package lang.executable.command.clan_commands;
 
-import io.messenger.*;
+import io.messenger.ActionRowFactory;
+import io.messenger.EmbedFactory;
+import io.messenger.Messages;
+import io.messenger.Messenger;
+import lang.Clan;
 import lang.User;
-import lang.clans.ClanRoles;
-import lang.executable.Permissions;
+import lang.executable.Executable;
 import lang.executable.command.Command;
 import lang.executable.command.CommandProperties;
-import lang.executable.sessions.SessionResponseType;
+import lang.time.Session;
 import net.dv8tion.jda.api.Permission;
 import net.dv8tion.jda.api.entities.Role;
-import net.dv8tion.jda.api.events.interaction.ButtonClickEvent;
-import net.dv8tion.jda.api.events.interaction.SlashCommandEvent;
+import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEvent;
+import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
 import net.dv8tion.jda.api.interactions.commands.OptionType;
 
 import java.util.EnumSet;
+import java.util.List;
 
 @CommandProperties(
         names = "claninvite",
-        permissions = { Permissions.USER },
+        permissions = { Executable.Permissions.USER },
         description = "Lade jemanden in deinen Clan ein.",
         optionType = { OptionType.USER, OptionType.STRING },
         optionName = { "user", "clan" },
         optionDesc = { "Der User, der eingeladen werden soll", "(Optional) Der Clan, in den der User eingeladen werden soll. (Benötigt Clanrang MOD)" },
         optionRequired = { true, false },
+        optionAutocomplete = { false, true },
         embed = "Clan Einladung"
 )
 public class ClanInviteCommand extends ClanCommand {
@@ -32,7 +37,7 @@ public class ClanInviteCommand extends ClanCommand {
 
     public ClanInviteCommand() {}
 
-    public ClanInviteCommand(SlashCommandEvent event) {
+    public ClanInviteCommand(SlashCommandInteractionEvent event) {
         super(event);
         long id = event.getOptionsByName("user").get(0).getAsUser().getIdLong();
         mentionedUser = server.getUsers().get(id);
@@ -40,7 +45,7 @@ public class ClanInviteCommand extends ClanCommand {
     }
 
     @Override
-    public Command newInstance(SlashCommandEvent event) {
+    public Command newInstance(SlashCommandInteractionEvent event) {
         return new ClanInviteCommand(event);
     }
 
@@ -49,7 +54,7 @@ public class ClanInviteCommand extends ClanCommand {
         return clanExists()
                 && userIsNotBot()
                 && userInClan(user.getUserId())
-                && userHasRank(ClanRoles.SUPP, user.getUserId())
+                && userHasRank(Clan.ClanRoles.SUPP, user.getUserId())
                 && isNotAlreadyInClan()
                 && isNotInThreeClans()
                 && clanNotFull();
@@ -58,36 +63,36 @@ public class ClanInviteCommand extends ClanCommand {
     @Override
     public boolean use() {
         response = EmbedFactory.askResponse(this, Messages.CLAN_INVITE_QUESTION, event.getUser().getAsMention(), clan.getName());
-        Messenger.respond(this, event, response, mentionedUserD, false, ActionRowFactory.acceptButtons("Beitreten", "Ablehnen"), SessionResponseType.BUTTON);
+        Messenger.respond(this, event, response, mentionedUserD, false, List.of(ActionRowFactory.acceptButtons("Beitreten", "Ablehnen")), Session.ResponseType.BUTTON);
         return true;
     }
 
     @Override
     public synchronized boolean state_0() {
-        ButtonClickEvent newEvent = (ButtonClickEvent) session.getNewEvent();
+        ButtonInteractionEvent newEvent = (ButtonInteractionEvent) session.getNewEvent();
 
         if(newEvent.getButton().getId().startsWith("y")) {
             if(!isEligible()) {
-                Messenger.edit(newEvent, response, ActionRowFactory.disableButtons(((ButtonClickEvent) session.getNewEvent()).getMessage().getActionRows().get(0)));
+                Messenger.edit(newEvent, response, List.of(((ButtonInteractionEvent) session.getNewEvent()).getMessage().getActionRows().get(0).asDisabled()));
                 return true;
             }
             mentionedUser.getClans().add(clan);
-            clan.getClanMemberMap().put(mentionedUser.getUserId(), ClanRoles.USER);
+            clan.getClanMemberMap().put(mentionedUser.getUserId(), Clan.ClanRoles.USER);
             if(clan.getRoleId() != 0) {
                 Role role = newEvent.getGuild().getRoleById(clan.getRoleId());
-                newEvent.getGuild().addRoleToMember(mentionedUser.getUserId(), role).complete();
+                newEvent.getGuild().addRoleToMember(mentionedUserD, role).complete();
             }
             if(clan.getTextMessageChannelId() != 0) {
                 event.getGuild().getTextChannelById(clan.getTextMessageChannelId()).getManager().putMemberPermissionOverride(mentionedUser.getUserId(), EnumSet.of(Permission.VIEW_CHANNEL, Permission.MESSAGE_SEND), null).complete();
             }
             Messenger.edit(newEvent,
                     EmbedFactory.successResponse(this, Messages.CLAN_INVITE_SUCCESS, mentionedUserD.getAsMention(), clan.getName()),
-                    ActionRowFactory.disableButtons(newEvent.getMessage().getActionRows().get(0)));
+                    List.of(newEvent.getMessage().getActionRows().get(0).asDisabled()));
 
         } else {
             Messenger.edit(newEvent,
                     EmbedFactory.cancelResponse(this),
-                    ActionRowFactory.disableButtons(newEvent.getMessage().getActionRows().get(0)));
+                    List.of(newEvent.getMessage().getActionRows().get(0).asDisabled()));
         }
 
 
@@ -98,7 +103,7 @@ public class ClanInviteCommand extends ClanCommand {
         if(!mentionedUser.getClans().contains(clan)) {
             return true;
         }
-        response = EmbedFactory.errorResponse(this, ErrorMessages.USER_ALREADY_IN_CLAN, mentionedUserD.getAsMention(), clan.getName());
+        response = EmbedFactory.errorResponse(this, Messages.Errors.USER_ALREADY_IN_CLAN, mentionedUserD.getAsMention(), clan.getName());
         return false;
     }
 
@@ -106,7 +111,7 @@ public class ClanInviteCommand extends ClanCommand {
         if(mentionedUser.getClans().size() < 3) {
             return true;
         }
-        response = EmbedFactory.errorResponse(this, ErrorMessages.CLAN_LIMIT_REACHED, mentionedUserD.getAsMention());
+        response = EmbedFactory.errorResponse(this, Messages.Errors.CLAN_LIMIT_REACHED, mentionedUserD.getAsMention());
         return false;
     }
 
@@ -114,7 +119,7 @@ public class ClanInviteCommand extends ClanCommand {
         if(clan.getClanMemberMap().entrySet().size() < clan.getUserLimit()) {
             return true;
         }
-        response = EmbedFactory.errorResponse(this, ErrorMessages.CLAN_FULL, clan.getName());
+        response = EmbedFactory.errorResponse(this, Messages.Errors.CLAN_FULL, clan.getName());
         return false;
     }
 }

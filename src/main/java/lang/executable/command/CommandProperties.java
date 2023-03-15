@@ -1,6 +1,6 @@
 package lang.executable.command;
 
-import lang.executable.Permissions;
+import lang.executable.Executable;
 import net.dv8tion.jda.api.interactions.commands.OptionType;
 
 import java.lang.annotation.Retention;
@@ -10,7 +10,7 @@ import java.lang.annotation.RetentionPolicy;
 public @interface CommandProperties {
 
     String[] names();
-    Permissions[] permissions() default Permissions.USER;
+    Executable.Permissions[] permissions() default Executable.Permissions.USER;
     String description() default "Keine Beschreibung gesetzt";
     String help() default "Keine Hilfenachricht gesetzt";
     String embed() default "Benutzung";
@@ -18,5 +18,8 @@ public @interface CommandProperties {
     String[] optionName() default "";
     String[] optionDesc() default "";
     boolean[] optionRequired() default false;
+    String[] optionRange() default "";
+    String[] optionChoices() default "";
+    boolean[] optionAutocomplete() default false;
 
 }

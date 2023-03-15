@@ -5,17 +5,19 @@ import io.messenger.EmbedFactory;
 import io.messenger.Messages;
 import io.messenger.Messenger;
 import lang.User;
-import lang.executable.Permissions;
+import lang.executable.Executable;
 import lang.executable.command.Command;
 import lang.executable.command.CommandProperties;
-import lang.executable.sessions.SessionResponseType;
+import lang.time.Session;
 import net.dv8tion.jda.api.entities.MessageEmbed;
-import net.dv8tion.jda.api.events.interaction.ButtonClickEvent;
-import net.dv8tion.jda.api.events.interaction.SlashCommandEvent;
+import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEvent;
+import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
+
+import java.util.List;
 
 @CommandProperties(
         names = "divorce",
-        permissions = Permissions.USER,
+        permissions = Executable.Permissions.USER,
         description = "Beende deine aktuelle Ehe.",
         embed = "Scheidungsantrag"
 )
@@ -26,12 +28,12 @@ public class DivorceCommand extends UserCommand {
 
     public DivorceCommand() {}
 
-    public DivorceCommand(SlashCommandEvent event) {
+    public DivorceCommand(SlashCommandInteractionEvent event) {
         super(event);
     }
 
     @Override
-    public Command newInstance(SlashCommandEvent event) {
+    public Command newInstance(SlashCommandInteractionEvent event) {
         return new DivorceCommand(event);
     }
 
@@ -48,13 +50,13 @@ public class DivorceCommand extends UserCommand {
     @Override
     public boolean use() {
         MessageEmbed embed = EmbedFactory.askResponse(this, Messages.DIVORCE_QUESTION, marriedUserD.getAsMention(), user.getMarriageDate().toEpochSecond());
-        Messenger.respond(this, event, embed, ActionRowFactory.acceptButtons("Bestätigen", null), SessionResponseType.BUTTON);
+        Messenger.respond(this, event, embed, List.of(ActionRowFactory.acceptButtons("Bestätigen", null)), Session.ResponseType.BUTTON);
         return true;
     }
 
     @Override
     public boolean state_0() {
-        ButtonClickEvent newEvent = (ButtonClickEvent) session.getNewEvent();
+        ButtonInteractionEvent newEvent = (ButtonInteractionEvent) session.getNewEvent();
 
         if(newEvent.getButton().getId().startsWith("y")) {
             user.setMarriedUserId(0);
@@ -62,14 +64,14 @@ public class DivorceCommand extends UserCommand {
             marriedUser.setMarriedUserId(0);
             marriedUser.setMarriageDate(null);
 
-            Messenger.edit((ButtonClickEvent) session.getNewEvent(),
+            Messenger.edit((ButtonInteractionEvent) session.getNewEvent(),
                     EmbedFactory.successResponse(this, Messages.DIVORCE_SUCCESS),
-                    ActionRowFactory.disableButtons(((ButtonClickEvent) session.getNewEvent()).getMessage().getActionRows().get(0)));
+                    List.of(((ButtonInteractionEvent) session.getNewEvent()).getMessage().getActionRows().get(0).asDisabled()));
 
         } else {
-            Messenger.edit((ButtonClickEvent) session.getNewEvent(),
+            Messenger.edit((ButtonInteractionEvent) session.getNewEvent(),
                     EmbedFactory.cancelResponse(this),
-                    ActionRowFactory.disableButtons(((ButtonClickEvent) session.getNewEvent()).getMessage().getActionRows().get(0)));
+                    List.of(((ButtonInteractionEvent) session.getNewEvent()).getMessage().getActionRows().get(0).asDisabled()));
         }
         return true;
     }

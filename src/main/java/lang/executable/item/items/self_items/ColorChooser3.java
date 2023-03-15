@@ -1,17 +1,26 @@
 package lang.executable.item.items.self_items;
 
-import io.messenger.*;
+import io.messenger.ActionRowFactory;
+import io.messenger.EmbedFactory;
+import io.messenger.Messages;
+import io.messenger.Messenger;
+import lang.Server;
 import lang.executable.command.user_commands.UseItemCommand;
 import lang.executable.item.Item;
 import lang.executable.item.ItemProperties;
-import lang.executable.sessions.SessionResponseType;
-import lang.executable.sessions.SessionState;
+import lang.time.Session;
+import net.dv8tion.jda.api.entities.Icon;
 import net.dv8tion.jda.api.entities.Role;
-import net.dv8tion.jda.api.events.interaction.ButtonClickEvent;
-import net.dv8tion.jda.api.events.message.MessageReceivedEvent;
-import net.dv8tion.jda.api.interactions.components.ActionRow;
+import net.dv8tion.jda.api.entities.UserSnowflake;
+import net.dv8tion.jda.api.entities.emoji.CustomEmoji;
+import net.dv8tion.jda.api.entities.emoji.Emoji;
+import net.dv8tion.jda.api.entities.emoji.EmojiUnion;
+import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
+import net.dv8tion.jda.api.managers.RoleManager;
+import net.dv8tion.jda.api.requests.restaction.RoleAction;
 
 import java.awt.*;
+import java.net.URL;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -19,18 +28,24 @@ import java.util.stream.Collectors;
 @ItemProperties(
         name = "Farbwähler III",
         alias = { "farbwähler 3", "fw3", "colorchooser 3", "colorchooser iii", "colorchooser3" },
-        emote = "<:icon_400203:400203>",
+        emote = "<:icon_400019:400019>",
         description = " ",
+        usable = true,
         sellValue = 0.0,
         shopPrice = 0.0,
-        imageUrl = "https://example.invalid/resource/383"
+        imageUrl = "https://example.invalid/resource/491"
 )
 public class ColorChooser3 extends Item {
 
-    private transient String hex;
-    private transient Color color;
-    private transient String name;
-    private transient String icon;
+    private transient String hexOption;
+    private transient String nameOption;
+    private transient String emoteOption;
+    private transient Color color = null;
+    private transient String name = "null";
+    private transient Icon icon = null;
+    private transient Role role = null;
+    private transient EmojiUnion emoji = null;
+    private transient List<Messages.Errors> inputErrorList = new ArrayList<>();
 
     public ColorChooser3() {}
 
@@ -39,10 +54,14 @@ public class ColorChooser3 extends Item {
     }
 
     public ColorChooser3(UseItemCommand command) {
+
         super(command);
-        hex = event.getOptionsByName("farbe").isEmpty() ? null : event.getOption("farbe").getAsString();
-        name = event.getOptionsByName("nachricht").isEmpty() ? "🧨" : event.getOption("nachricht").getAsString();
-        icon = event.getOptionsByName("url").isEmpty() ? null : event.getOption("url").getAsString();
+        hexOption = event.getOptionsByName("farbe").isEmpty() ? null : event.getOption("farbe").getAsString();
+        nameOption = event.getOptionsByName("name").isEmpty() ? null : event.getOption("name").getAsString();
+        emoteOption = event.getOptionsByName("icon").isEmpty() ? null : event.getOption("icon").getAsString();
+        if(server.getRoleMap().get(Server.IdKeys.ROLE_COLOR_MAP).containsKey("custom " + user.getUserId())) {
+            role = event.getJDA().getRoleById(server.getRoleMap().get(Server.IdKeys.ROLE_COLOR_MAP).get("custom " + user.getUserId()));
+        }
     }
 
     @Override
@@ -57,82 +76,185 @@ public class ColorChooser3 extends Item {
 
     @Override
     public boolean isEligible() {
-        return isHexCode();
+
+        checkNameOption(); checkHexOption(); checkIconOption();
+
+        if((name == null || nameOption.equals("invalid")) && (color == null || hexOption.equals("invalid")) && icon == null && (emoteOption == null || emoteOption.equals("invalid"))) {
+            String errors = inputErrorList.stream().map(Messages.Errors::getMessage).collect(Collectors.joining(""));
+            response = EmbedFactory.errorResponse(command, Messages.Errors.NO_VALID_ARGUMENT, errors);
+            return false;
+        }
+        return true;
     }
 
     @Override
     public boolean use() {
-        if(hex == null) {
-            response = EmbedFactory.askResponse(command, Messages.COLORCHOOSER3_QUESTION_HEX);
-            Messenger.respond(this, event, List.of(response));
-        } else {
-            color = Color.decode(hex);
-            response = EmbedFactory.askResponse(command, Messages.COLORCHOOSER3_QUESTION, hex);
-            ActionRow buttons = ActionRowFactory.acceptButtons("Färben", null);
-            Messenger.respond(this, event, response, buttons, SessionResponseType.BUTTON).setState(SessionState.STATE_1);
-        }
+        response = EmbedFactory.colorChoose3Question(command, this);
+        Messenger.respond(this, event, List.of(response, EmbedFactory.colorChoose3Preview(this)), List.of(ActionRowFactory.acceptButtons(role == null ? "Erstellen" : "Bearbeiten", null)), Session.ResponseType.BUTTON);
         return false;
     }
 
     @Override
     public boolean state_0() {
-        MessageReceivedEvent newEvent = (MessageReceivedEvent) session.getNewEvent();
-        hex = newEvent.getMessage().getContentRaw();
-        if(isEligible()) {
-            color = Color.decode(hex);
-            response = EmbedFactory.askResponse(command, Messages.COLORCHOOSER3_QUESTION, hex);
-            ActionRow buttons = ActionRowFactory.acceptButtons("Färben", null);
-            Messenger.edit(this, SessionState.STATE_1, List.of(response), List.of(buttons), SessionResponseType.BUTTON);
-        }
-        return false;
-    }
-
-    @Override
-    public boolean state_1() {
-        ButtonClickEvent newEvent = (ButtonClickEvent) session.getNewEvent();
+        ButtonInteractionEvent newEvent = (ButtonInteractionEvent) session.getNewEvent();
 
         if(newEvent.getButton().getId().startsWith("yes")) {
-            List<Long> roleList = newEvent.getMember().getRoles().stream().map(Role::getIdLong).collect(Collectors.toList());
-            List<Long> serverColorRoles = new ArrayList<>(server.getRoleColorMap().values());
-            roleList.retainAll(serverColorRoles);
-            Role roleRemove = null;
-            if(!roleList.isEmpty()) {
-                roleRemove = newEvent.getGuild().getRoleById(roleList.get(0));
-            }
-            Role role = newEvent.getGuild().createRole().setColor(color).setName(name).setIcon(icon).setMentionable(false).complete();
-            newEvent.getGuild().modifyRolePositions().selectPosition(role).moveTo(newEvent.getGuild().getRoles().size() - 12).complete();
-
-            if(roleRemove != null && server.getRoleColorMap().containsKey("custom " + user.getUserId()) && roleRemove.getIdLong() == server.getRoleColorMap().get("custom " + user.getUserId())) {
-                server.getRoleColorMap().remove("custom " + user.getUserId());
-                roleRemove.delete().complete();
-            } else if(roleRemove != null) {
-                newEvent.getGuild().removeRoleFromMember(user.getUserId(), roleRemove).complete();
-            }
-            server.getRoleColorMap().put("custom " + user.getUserId(), role.getIdLong());
-            newEvent.getGuild().addRoleToMember(user.getUserId(), role).complete();
-
-            Messenger.edit(newEvent, EmbedFactory.successResponse(command, Messages.COLORCHOOSER_SUCCESS), ActionRowFactory.disableButtons(newEvent.getMessage().getActionRows().get(0)));
+            if(role == null) { createNewCustomRole(newEvent);}
+            else { editExistingRole(); }
+            Messenger.edit(newEvent, EmbedFactory.successResponse(command, Messages.COLORCHOOSER3_SUCCESS, role.getAsMention()), List.of(newEvent.getMessage().getActionRows().get(0).asDisabled()));
         } else {
-            Messenger.edit(newEvent, EmbedFactory.cancelResponse(command), ActionRowFactory.disableButtons(newEvent.getMessage().getActionRows().get(0)));
+            Messenger.edit(newEvent, EmbedFactory.cancelResponse(command), List.of(newEvent.getMessage().getActionRows().get(0).asDisabled()));
         }
         return true;
     }
 
-    public boolean isHexCode() {
-        if(event.getOptionsByName("farbe").isEmpty() && hex == null) {
-            return true;
+    public void createNewCustomRole(ButtonInteractionEvent newEvent) {
+        removePreviousRole(newEvent);
+
+        RoleAction roleAction = newEvent.getGuild().createRole()
+                .setColor(color == null ? Color.decode("#000001") : color)
+                .setName(name == null ? "default" : name);
+
+        if(icon != null) { roleAction = roleAction.setIcon(icon); }
+        else if(emoteOption != null) { roleAction = roleAction.setIcon(emoteOption); }
+
+        role = roleAction.setMentionable(false).complete();
+        newEvent.getGuild().modifyRolePositions().selectPosition(role).moveTo(newEvent.getGuild().getRoles().size() - 12).complete();
+        server.getRoleMap().get(Server.IdKeys.ROLE_COLOR_MAP).put("custom " + user.getUserId(), role.getIdLong());
+        newEvent.getGuild().addRoleToMember(UserSnowflake.fromId(user.getUserId()), role).complete();
+    }
+
+    public void removePreviousRole(ButtonInteractionEvent newEvent) {
+        List<Long> roleList = newEvent.getMember().getRoles().stream().map(Role::getIdLong).collect(Collectors.toList());
+        roleList.retainAll(server.getRoleMap().get(Server.IdKeys.ROLE_COLOR_MAP).values());
+        if(!roleList.isEmpty()) {
+            Role roleRemove = newEvent.getGuild().getRoleById(roleList.get(0));
+            newEvent.getGuild().removeRoleFromMember(UserSnowflake.fromId(user.getUserId()), roleRemove).complete();
+        }
+    }
+
+    public void editExistingRole() {
+        RoleManager manager = role.getManager();
+        if(name != null) { manager = manager.setName(name); }
+        if(color != null) { manager = manager.setColor(color); }
+        if(icon != null) { manager = manager.setIcon(icon); }
+        else if(emoteOption != null) { manager = manager.setIcon(emoteOption); }
+        manager.complete();
+    }
+
+    public void checkNameOption() {
+        if(nameOption == null) {
+            name = null;
+            return;
         }
 
-        try {
-            if (hex.startsWith("#") && hex.length() == 7) {
-                color = Color.decode(hex);
-                return true;
-            }
-        } catch (Exception ignored) {
-            response = EmbedFactory.errorResponse(command, ErrorMessages.INVALID_HEX);
-            return false;
+        if(nameOption.length() >= 30) {
+            name = "invalid";
+            inputErrorList.add(Messages.Errors.INVALID_NAME_LENGTH);
         }
-        response = EmbedFactory.errorResponse(command, ErrorMessages.INVALID_HEX);
-        return false;
+
+        if(role != null && nameOption.equals(role.getName())) {
+            name = "invalid";
+            inputErrorList.add(Messages.Errors.INVALID_NAME_SAME);
+        }
+
+        if(!name.equals("invalid")) {
+            name = nameOption;
+        } else {
+            name = null;
+            nameOption = "invalid";
+        }
+    }
+
+    public void checkHexOption() {
+        if(hexOption == null) return;
+
+        if(hexOption.equals("#000000")) {
+            hexOption = "#000001";
+        }
+
+        if(role != null && String.format("#%06x", 0xFFFFFF & role.getColor().getRGB()).equalsIgnoreCase(hexOption)) {
+            hexOption = "invalid";
+            inputErrorList.add(Messages.Errors.INVALID_HEX_SAME);
+        } else {
+            try {
+                if(hexOption.startsWith("#") && hexOption.length() == 7) {
+                    color = Color.decode(hexOption);
+                    return;
+                } else {
+                    inputErrorList.add(Messages.Errors.INVALID_HEX);
+                }
+            } catch (Exception ignored) {
+                inputErrorList.add(Messages.Errors.INVALID_HEX);
+            }
+        }
+
+        hexOption = "invalid";
+        color = null;
+    }
+
+    public void checkIconOption() {
+        if(emoteOption == null) return;
+
+        try {
+            emoji = Emoji.fromFormatted(emoteOption);
+            if (emoji.getType() == Emoji.Type.UNICODE) {
+                emoteOption = emoji.getName();
+            } else if (!emoji.asCustom().isAnimated() && !emoteOption.contains(" ") && emoteOption.startsWith("<:") && emoteOption.endsWith(">") && emoteOption.split(":").length == 3) {
+                icon = Icon.from(new URL(CustomEmoji.ICON_URL.formatted(emoji.asCustom().getId(), "png")).openStream());
+            } else {
+                if (emoji.asCustom().isAnimated()) {
+                    response = EmbedFactory.errorResponse(command, Messages.Errors.INVALID_ICON_NOT_ANIMATED);
+                } else if (emoteOption.split(":").length > 3) {
+                    response = EmbedFactory.errorResponse(command, Messages.Errors.INVALID_ICON_MULTIPLE);
+                } else {
+                    response = EmbedFactory.errorResponse(command, Messages.Errors.INVALID_ICON);
+                }
+            }
+        } catch(Exception ignored){
+            emoteOption = "invalid";
+            icon = null;
+            inputErrorList.add(Messages.Errors.INVALID_ICON);
+        }
+    }
+
+    public String getHexOption() {
+        return hexOption;
+    }
+
+    public String getNameOption() {
+        return nameOption;
+    }
+
+    public String getEmoteOption() {
+        return emoteOption;
+    }
+
+    public Color getColor() {
+        return color;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public Icon getIcon() {
+        return icon;
+    }
+
+    public List<Messages.Errors> getInputErrorList() {
+        return inputErrorList;
+    }
+
+    public Role getRole() {
+        return role;
+    }
+
+    public EmojiUnion getEmoji() {
+        return emoji;
+    }
+
+    public void setEmoji(EmojiUnion emoji) {
+        this.emoji = emoji;
     }
 }

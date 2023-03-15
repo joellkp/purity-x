@@ -2,7 +2,7 @@ package lang.executable.item.items.functional_items;
 
 import constants.Constants;
 import io.messenger.EmbedFactory;
-import io.messenger.ErrorMessages;
+import io.messenger.Messages;
 import io.messenger.Messenger;
 import lang.Server;
 import lang.User;
@@ -10,6 +10,7 @@ import lang.executable.command.user_commands.UseItemCommand;
 import lang.executable.item.Item;
 import lang.executable.item.ItemProperties;
 import net.dv8tion.jda.api.entities.MessageReaction;
+import net.dv8tion.jda.api.entities.emoji.Emoji;
 import net.dv8tion.jda.api.events.message.react.MessageReactionAddEvent;
 
 @ItemProperties(
@@ -50,7 +51,7 @@ public class Pin extends Item {
 
     @Override
     public boolean use() {
-        Messenger.respond(event, EmbedFactory.errorResponse(command, ErrorMessages.ITEM_NOT_USABLE, this.getClass().getAnnotation(ItemProperties.class).emote(), this.getClass().getAnnotation(ItemProperties.class).name()), true);
+        Messenger.respond(event, EmbedFactory.errorResponse(command, Messages.Errors.ITEM_NOT_USABLE, this.getClass().getAnnotation(ItemProperties.class).emote(), this.getClass().getAnnotation(ItemProperties.class).name()), true);
         return false;
     }
 
@@ -71,7 +72,7 @@ public class Pin extends Item {
     public void checkForEnoughReactions(MessageReactionAddEvent event) {
         event.retrieveMessage().queue((message) -> {
             for(MessageReaction mr : message.getReactions()) {
-                if(mr.getReactionEmote().getName().equals(Constants.DEFAULT_PIN_EMOTE_NAME) && mr.getCount() >= 3) {
+                if(mr.getEmoji().getName().equals(Constants.DEFAULT_PIN_EMOTE_NAME) && mr.getCount() >= 3) {
                     repostHighlightInChannel(event, false);
                     break;
                 }
@@ -82,8 +83,8 @@ public class Pin extends Item {
     public static void repostHighlightInChannel(MessageReactionAddEvent event, boolean isGold) {
         Server server = Server.servers.get(event.getGuild().getIdLong());
         event.retrieveMessage().queue((message) -> {
-            message.addReaction(Constants.LOCK_EMOTE_NAME).queue();
-            event.getGuild().getTextChannelById(server.getHighlightChannelId()).sendMessageEmbeds(EmbedFactory.highlight(message, isGold)).queue();
+            message.addReaction(Emoji.fromFormatted(Constants.LOCK_EMOTE_NAME)).queue();
+            event.getGuild().getTextChannelById(server.getId(Server.IdKeys.HIGHLIGHT_CHANNEL)).sendMessageEmbeds(EmbedFactory.highlight(message, isGold)).queue();
         });
 
     }

@@ -1,16 +1,16 @@
-package lang.clans;
+package lang;
 
 import com.google.gson.TypeAdapter;
 import com.google.gson.stream.JsonReader;
 import com.google.gson.stream.JsonWriter;
-import lang.User;
-import lang.executable.cooldown.Cooldown;
-import lang.executable.cooldown.CooldownType;
 import lang.executable.item.items.valuable_items.Jewelry;
 import lang.executable.item.items.valuable_items.Junk;
 import lang.executable.item.items.valuable_items.Metal;
+import lang.time.Cooldown;
+import net.dv8tion.jda.api.entities.TextChannel;
 import util.UserUtil;
 
+import java.awt.*;
 import java.io.IOException;
 import java.time.OffsetDateTime;
 import java.util.HashMap;
@@ -40,9 +40,9 @@ public class Clan {
         clanMemberMap.put(ownerId, ClanRoles.OWNER);
     }
 
-    public void recalculateXpAmount(Map<Long, User> userMap) {
+    public void calculateXpAmount(Map<Long, User> userMap) {
         clanXpAmount = 0;
-        for(Long userId : clanMemberMap.keySet()) {
+        for(long userId : clanMemberMap.keySet()) {
             User user = userMap.get(userId);
             if(user.getBadReputationLevel() > 0) {
                 clanXpAmount += UserUtil.getTotalXpAmountBad(user);
@@ -53,8 +53,8 @@ public class Clan {
     }
 
     public void checkJobStatus(Map<Long, User> users) {
-        if(currentClanJobEnd != null && currentClanJobEnd.expired()) {
-            for(Long id : clanMemberMap.keySet()) {
+        if(currentClanJobEnd != null && currentClanJobEnd.isExpired()) {
+            for(long id : clanMemberMap.keySet()) {
                 User user = users.get(id);
                 user.setBalance(user.getBalance() + currentClanJob.getMoneyAmount());
                 if(currentClanJob.getJunkAmount() > 0) {
@@ -71,8 +71,31 @@ public class Clan {
         }
     }
 
-    public static class ClanAdapter extends TypeAdapter<Clan> {
+    public void delete(Server server) {
+        for(long userId : clanMemberMap.keySet()) {
+            User us = server.getUsers().get(userId);
+            us.getClans().remove(this);
+        }
+        if(roleId != 0) {
+            try {
+                PurityBot.jda.getRoleById(roleId).delete().complete();
+            } catch (Exception ignored) {}
+        }
+        if(textMessageChannelId != 0) {
+            try {
+                TextChannel channel = PurityBot.jda.getTextChannelById(textMessageChannelId);
+                server.getIds(Server.IdKeys.BOT_CHANNEL).remove(channel.getIdLong());
+                channel.delete().complete();
+            } catch (Exception ignored) {}
+        }
+        server.getClans().remove(name);
+        server.getClanIdMap().remove(ownerId);
+        if(tag != null) {
+            server.getClanTagMap().remove(tag);
+        }
+    }
 
+    public static class ClanAdapter extends TypeAdapter<Clan> {
         @Override
         public Clan read(JsonReader in) throws IOException {
             in.beginObject();
@@ -110,8 +133,8 @@ public class Clan {
                     case "role_id" -> clan.setRoleId(in.nextLong());
                     case "creation_date" -> clan.setCreationDate(OffsetDateTime.parse(in.nextString()));
                     case "clan_job" -> clan.setCurrentClanJob(ClanJobs.valueOf(in.nextString()));
-                    case "clan_job_duration" -> clan.setCurrentClanJobEnd(new Cooldown(CooldownType.CLAN_JOB, OffsetDateTime.parse(in.nextString())));
-                    case "clan_job_select_cooldown" -> clan.setClanJobSelectCooldown(new Cooldown(CooldownType.CLAN_JOB_SELECT, OffsetDateTime.parse(in.nextString())));
+                    case "clan_job_duration" -> clan.setCurrentClanJobEnd(new Cooldown(Cooldown.Type.CLAN_JOB, OffsetDateTime.parse(in.nextString())));
+                    case "clan_job_select_cooldown" -> clan.setClanJobSelectCooldown(new Cooldown(Cooldown.Type.CLAN_JOB_SELECT, OffsetDateTime.parse(in.nextString())));
                 }
             }
             in.endObject();
@@ -161,6 +184,126 @@ public class Clan {
                 jsonWriter.value(clan.getClanJobSelectCooldown().getExpireTime().toString());
             }
             jsonWriter.endObject();
+        }
+    }
+
+    public enum ClanJobs {
+
+        DEFAULT("Kein Job ausgewählt", 400276L, Color.decode("#fdf9e1"), "Wähl einen der Jobs unten im Menü aus.", 0, 0.0, 0, 0, 0, 0),
+        LEVEL_1("Im Schrott wühlen", 400276L, Color.decode("#fff3c4"), "Schlichter Anfängerjob, wenn dies noch als \"Job\" bezeichnet werden kann..", 300, 5500.0, 0, 5, 0, 0),
+        LEVEL_2("Fabrik-Job", 400276L, Color.decode("#fff484"), "Metallwaren Herstellung mit Mindestlohn.", 480, 25000.0, 50, 1, 1, 0),
+        LEVEL_3("Feinmechaniker", 400276L, Color.decode("#ffc245"), "Mindestlohn, aber im Vergleich zur Fabrikarbeit bleiben mehr wertvolle Überreste da.", 600, 75000.0, 50, 3, 2, 0),
+        LEVEL_4("Stadtreinigung", 400276L, Color.decode("#ffab4b"), "Unangenehme Düfte, doch für den Lohn bei schneller Bearbeitung definitiv lohnenswert.", 4320, 115000.0, 450, 5, 0, 0),
+        LEVEL_5("Organisierte Diebstähle", 400276L, Color.decode("#ff8647"), "Wieso arbeiten, wenn man's nicht einfach nehmen kann?", 1320, 250000.0, 50, 0, 3, 1),
+        LEVEL_6("Cyberspinds hacken", 400276L, Color.decode("#ff6d52"), "So mancher Spind mag wertvolle Güter enthalten.", 6000, 750000.0, 100, 0, 0, 3),
+        LEVEL_7("Waffenbeschaffung", 400276L, Color.decode("#ff5457"), "Waffen, Munition, Messer, Knüppel. Nehmt alles mit, was ihr findet - so schnell wie möglich!", 2880, 1200000.0, 500, 10, 4, 0),
+        LEVEL_8("Schutzgeld erpressen", 400276L, Color.decode("#ff1e22"), "Schutzgeld Erpressung findet tagtäglich statt, da dort gutes Geld mit gemacht wird.", 14400, 2000000.0, 1000, 0, 0, 1),
+        LEVEL_9("Illegale Exporte", 400276L, Color.decode("#75101d"), "Exportiert Waren nach korrupte Staaten für einen hohen Lohn in Form von Geld und wertvollen Gütern.", 20160, 5000000.0, 500, 0, 5, 2),
+        LEVEL_10("Regierungsübernahme", 400276L, Color.decode("#080000"), "Putschversuch... Jedoch lohnt sich der Aufwand aufgrund der Besitztümer, die dabei gewonnen werden.", 14400, 12000000.0, 500, 10, 2, 8);
+
+        private final String name;
+        private final long emoteId;
+        private final Color color;
+        private final String description;
+        private final int duration; // in minutes
+        private final double requiredXp;
+        private final int moneyAmount;
+        private final int junkAmount;
+        private final int metalAmount;
+        private final int jewelryAmount;
+
+        ClanJobs(final String name, final long emoteId, final Color color, final String description, final int duration, final Double requiredXp, final int moneyAmount, final int junkAmount, final int metalAmount, final int jewelryAmount) {
+            this.name = name;
+            this.emoteId = emoteId;
+            this.color = color;
+            this.description = description;
+            this.duration = duration;
+            this.requiredXp = requiredXp;
+            this.moneyAmount = moneyAmount;
+            this.junkAmount = junkAmount;
+            this.metalAmount = metalAmount;
+            this.jewelryAmount = jewelryAmount;
+        }
+
+        public String getName() {
+            return name;
+        }
+
+        public long getEmoteId() {
+            return emoteId;
+        }
+
+        public Color getColor() {
+            return color;
+        }
+
+        public String getDescription() {
+            return description;
+        }
+
+        public int getDuration() {
+            return duration;
+        }
+
+        public Double getRequiredXp() {
+            return requiredXp;
+        }
+
+        public int getMoneyAmount() {
+            return moneyAmount;
+        }
+
+        public int getJunkAmount() {
+            return junkAmount;
+        }
+
+        public int getMetalAmount() {
+            return metalAmount;
+        }
+
+        public int getJewelryAmount() {
+            return jewelryAmount;
+        }
+    }
+
+    public enum ClanRoles {
+
+        OWNER("OWNER", "BOSS", 4),
+        MOD("MOD", "FÜHRUNGSRIEGE", 3),
+        SUPP("SUPP", "VETERAN", 2),
+        USER("USER", "MITGLIED", 1),
+        ;
+
+        private final String name;
+        private final String german;
+        private final int value;
+
+        ClanRoles(final String name, final String german, final int value) {
+            this.name = name;
+            this.german = german;
+            this.value = value;
+        }
+
+        @Override
+        public String toString() {
+            return name;
+        }
+
+        public String getGerman() {
+            return german;
+        }
+
+        public int getValue() {
+            return value;
+        }
+
+        public static ClanRoles getRoleByValue(int value) {
+            for(ClanRoles e : ClanRoles.values()) {
+                if(e.getValue() == value) {
+                    return e;
+                }
+            }
+            return USER;
         }
     }
 

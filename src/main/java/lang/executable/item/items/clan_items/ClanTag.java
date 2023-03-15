@@ -1,14 +1,18 @@
 package lang.executable.item.items.clan_items;
 
-import io.messenger.*;
-import lang.clans.Clan;
+import io.messenger.ActionRowFactory;
+import io.messenger.EmbedFactory;
+import io.messenger.Messages;
+import io.messenger.Messenger;
+import lang.Clan;
+import lang.Server;
 import lang.executable.command.user_commands.UseItemCommand;
 import lang.executable.item.Item;
 import lang.executable.item.ItemProperties;
-import lang.executable.sessions.SessionResponseType;
-import lang.executable.sessions.SessionState;
+import lang.time.Session;
 import net.dv8tion.jda.api.entities.Role;
-import net.dv8tion.jda.api.events.interaction.ButtonClickEvent;
+import net.dv8tion.jda.api.entities.UserSnowflake;
+import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
 import net.dv8tion.jda.api.events.message.MessageReceivedEvent;
 import net.dv8tion.jda.api.interactions.components.ActionRow;
 
@@ -19,6 +23,7 @@ import java.util.List;
         alias = { "clantag", "tag", "ct" },
         emote = "<:icon_400308:400308>",
         description = " ",
+        usable = true,
         sellValue = 1000.0,
         shopPrice = 5000.0,
         imageUrl = "https://example.invalid/resource/454"
@@ -35,8 +40,8 @@ public class ClanTag extends ClanItem {
 
     public ClanTag(UseItemCommand command) {
         super(command);
-        if(!event.getOptionsByName("nachricht").isEmpty()) {
-            tag = event.getOptionsByName("nachricht").get(0).getAsString();
+        if(!event.getOptionsByName("name").isEmpty()) {
+            tag = event.getOptionsByName("name").get(0).getAsString();
         }
     }
 
@@ -67,9 +72,9 @@ public class ClanTag extends ClanItem {
     public boolean use() {
         ActionRow buttons = ActionRowFactory.acceptButtons("Setzen", "Abbrechen");
 
-        if(!event.getOptionsByName("nachricht").isEmpty()) {
+        if(!event.getOptionsByName("name").isEmpty()) {
             response = EmbedFactory.askResponse(command, Messages.CLAN_TAG_QUESTION, tag, clanCommand.getClan().getName());
-            Messenger.respond(this, command.getEvent(), List.of(response), List.of(buttons), SessionResponseType.BUTTON).setState(SessionState.STATE_1);
+            Messenger.respond(this, command.getEvent(), List.of(response), List.of(buttons), Session.ResponseType.BUTTON).setState(Session.State.STATE_1);
         } else {
             response = EmbedFactory.askResponse(command, Messages.CLAN_TAG_NAME_QUESTION, clanCommand.getClan().getName());
             Messenger.respond(this, command.getEvent(), List.of(response));
@@ -86,30 +91,29 @@ public class ClanTag extends ClanItem {
             ActionRow buttons = ActionRowFactory.acceptButtons("Setzen", "Abbrechen");
             response = EmbedFactory.askResponse(command, Messages.CLAN_TAG_QUESTION, tag, clanCommand.getClan().getName());
 
-            Messenger.edit(this, SessionState.STATE_1, List.of(response), List.of(buttons), SessionResponseType.BUTTON);
+            Messenger.edit(this, Session.State.STATE_1, List.of(response), List.of(buttons), Session.ResponseType.BUTTON);
         }
         return false;
     }
 
     @Override
     public boolean state_1() {
-        ButtonClickEvent newEvent = (ButtonClickEvent) session.getNewEvent();
-        ActionRow buttons = ActionRowFactory.disableButtons(ActionRowFactory.acceptButtons("Setzen", "Abbrechen"));
+        ButtonInteractionEvent newEvent = (ButtonInteractionEvent) session.getNewEvent();
 
         if(newEvent.getButton().getId().startsWith("y") && isEligible()) {
             Clan clan = clanCommand.getClan();
 
             if(clan.getTag() == null) {
-                Role role = event.getGuild().createRole().setName(tag).setMentionable(false).setHoisted(false).complete();
+                Role role = event.getGuild().createRole().setName("〔 " + tag + " 〕").setMentionable(false).setHoisted(false).complete();
                 clan.setRoleId(role.getIdLong());
                 for (Long id : clan.getClanMemberMap().keySet()) {
-                    event.getGuild().addRoleToMember(id, role).complete();
+                    event.getGuild().addRoleToMember(UserSnowflake.fromId(id), role).complete();
                 }
-                event.getGuild().modifyRolePositions().selectPosition(role).moveTo(event.getGuild().getRoles().size() - (20 + server.getRoleColorMap().size())).complete();
+                event.getGuild().modifyRolePositions().selectPosition(role).moveTo(event.getGuild().getRoles().size() - (20 + server.getRoleMap().get(Server.IdKeys.ROLE_COLOR_MAP).size())).complete();
             } else {
                 server.getClanTagMap().remove(clan.getTag());
                 Role role = event.getGuild().getRoleById(clan.getRoleId());
-                role.getManager().setName(tag).complete();
+                role.getManager().setName("〔 " + tag + " 〕").complete();
             }
             clan.setTag(tag);
             server.getClanTagMap().put(tag, clan);
@@ -121,20 +125,20 @@ public class ClanTag extends ClanItem {
             response = EmbedFactory.cancelResponse(command);
         }
 
-        Messenger.edit(newEvent, response, buttons);
+        Messenger.edit(newEvent, response, List.of(newEvent.getMessage().getActionRows().get(0).asDisabled()));
         return true;
     }
 
     public boolean tagIsValid() {
-        if(event.getOptionsByName("nachricht").isEmpty() && tag.equals("[Nicht gesetzt]")) {
+        if(event.getOptionsByName("name").isEmpty() && tag.equals("[Nicht gesetzt]")) {
             return true;
         }
 
-        if(server.getClanMap().containsKey(tag) || server.getClanTagMap().containsKey(tag)) {
-            response = EmbedFactory.errorResponse(command, ErrorMessages.CLAN_TAG_NOT_AVAILABLE, tag);
+        if(server.getClans().containsKey(tag) || server.getClanTagMap().containsKey(tag)) {
+            response = EmbedFactory.errorResponse(command, Messages.Errors.CLAN_TAG_NOT_AVAILABLE, tag);
             return false;
         } else if(tag.length() > 5 || tag.length() < 2 || !tag.matches("[a-zA-Z0-9äöüÄÖÜ.-]*")) {
-            response = EmbedFactory.errorResponse(command, ErrorMessages.CLAN_TAG_WRONG_FORMAT);
+            response = EmbedFactory.errorResponse(command, Messages.Errors.CLAN_TAG_WRONG_FORMAT);
             return false;
         } else {
             return true;

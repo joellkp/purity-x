@@ -2,15 +2,15 @@ package lang.executable.command.info_commands;
 
 import io.messenger.EmbedFactory;
 import io.messenger.Messenger;
-import lang.executable.Permissions;
+import lang.executable.Executable;
 import lang.executable.command.Command;
 import lang.executable.command.CommandProperties;
-import net.dv8tion.jda.api.events.interaction.SlashCommandEvent;
+import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEvent;
 import net.dv8tion.jda.api.interactions.commands.OptionType;
 
 @CommandProperties(
         names = { "inventar", "i" },
-        permissions = Permissions.USER,
+        permissions = Executable.Permissions.USER,
         description = "Lasse dein Inventar oder das eines anderen Users anzeigen.",
         optionType = OptionType.USER,
         optionName = "user",
@@ -21,12 +21,12 @@ public class InventoryShowCommand extends InfoCommand {
 
     public InventoryShowCommand() {}
 
-    public InventoryShowCommand(SlashCommandEvent event) {
+    public InventoryShowCommand(SlashCommandInteractionEvent event) {
         super(event);
     }
 
     @Override
-    public Command newInstance(SlashCommandEvent event) {
+    public Command newInstance(SlashCommandInteractionEvent event) {
         return new InventoryShowCommand(event);
     }
 

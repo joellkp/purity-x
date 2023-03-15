@@ -1,0 +1,68 @@
+package lang.executable.item.items.functional_items;
+
+import constants.Constants;
+import io.messenger.EmbedFactory;
+import io.messenger.Messages;
+import io.messenger.Messenger;
+import lang.executable.command.user_commands.UseItemCommand;
+import lang.executable.item.Item;
+import lang.executable.item.ItemProperties;
+import lang.executable.item.items.event_items.EventBadge;
+import net.dv8tion.jda.api.entities.MessageEmbed;
+import util.EmbedUtil;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.TimeUnit;
+
+@ItemProperties(
+        name = "Kürbis",
+        alias = { "pumpkin", "kuerbis" },
+        emote = "<:icon_400109:400109>",
+        description = " ",
+        usable = true,
+        imageUrl = "https://example.invalid/resource/486"
+)
+public class Pumpkin extends FunctionalItem {
+
+    public Pumpkin() {}
+
+    public Pumpkin(UseItemCommand command) {
+        super(command);
+    }
+
+    @Override
+    public Item newInstance() {
+        return new Pumpkin();
+    }
+
+    @Override
+    public Item newInstance(UseItemCommand command) {
+        return new Pumpkin(command);
+    }
+
+    @Override
+    public boolean isEligible() {
+        return userHasItemAmount(amount);
+    }
+
+    @Override
+    public boolean use() {
+        String imageUrl = this.getClass().getAnnotation(ItemProperties.class).imageUrl();
+        String imageUrl2 = "https://example.invalid/resource/487";
+        List<Item> itemList = new ArrayList<>(List.of(new EventBadge.EventBadge2Halloween2022(1), new ImageLicenseBox(amount * 2), new Lootbox(amount * 5), new XpBoost(amount * 3), new Steroids(amount)));
+        String itemString = EmbedUtil.itemsToStringFormatted(EmbedUtil.sortItemList(itemList), false);
+
+        MessageEmbed messageOne = EmbedFactory.violetEmbed(command, Constants.SPECIAL_EVENT_EMOTES, Messages.PUMPKIN_1, imageUrl, event.getUser().getAsMention(), this.getClass().getAnnotation(ItemProperties.class).emote());
+        MessageEmbed messageTwo = EmbedFactory.violetEmbed(command, Constants.SPECIAL_EVENT_EMOTES, Messages.PUMPKIN_2, imageUrl2, event.getUser().getAsMention(), this.getClass().getAnnotation(ItemProperties.class).emote(), itemString, Constants.CURRENCY_EMOTE);
+
+        Messenger.respondWithoutQueue(event, messageOne).queue((reply) -> {
+                    reply.editOriginalEmbeds(messageTwo).queueAfter(2, TimeUnit.SECONDS);
+                }
+        );
+        user.addItemsToInventory(itemList);
+        user.setBalance(user.getBalance() + (2500.0 * amount));
+        user.removeItemFromInventory(new Pumpkin(), amount - 1);
+        return true;
+    }
+}

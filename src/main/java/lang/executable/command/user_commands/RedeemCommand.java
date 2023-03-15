@@ -1,10 +1,10 @@
 package lang.executable.command.user_commands;
 
+import constants.Constants;
 import io.messenger.EmbedFactory;
-import io.messenger.ErrorMessages;
 import io.messenger.Messages;
 import io.messenger.Messenger;
-import lang.executable.Permissions;
+import lang.executable.Executable;
 import lang.executable.command.Command;
 import lang.executable.command.CommandProperties;
 import lang.executable.item.Item;
@@ -14,7 +14,7 @@ import lang.executable.item.items.functional_items.Lootbox;
 import lang.executable.item.items.functional_items.XpBoost;
 import lang.executable.item.items.self_items.ProfileBorder;
 import net.dv8tion.jda.api.entities.User;
-import net.dv8tion.jda.api.events.interaction.SlashCommandEvent;
+import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEvent;
 import net.dv8tion.jda.api.interactions.commands.OptionType;
 import util.EmbedUtil;
 
@@ -23,7 +23,7 @@ import java.util.List;
 
 @CommandProperties(
         names = "redeem",
-        permissions = Permissions.USER,
+        permissions = Executable.Permissions.USER,
         description = "(Ab Level 5, einmalig) Wähle den User aus, der dich auf den Server geholt hat für eine Belohnung.",
         optionType = { OptionType.USER },
         optionName = { "user" },
@@ -37,13 +37,13 @@ public class RedeemCommand extends UserCommand {
 
     public RedeemCommand() {}
 
-    public RedeemCommand(SlashCommandEvent event) {
+    public RedeemCommand(SlashCommandInteractionEvent event) {
         super(event);
         mentionedUserD = event.getOptionsByName("user").get(0).getAsUser();
     }
 
     @Override
-    public Command newInstance(SlashCommandEvent event) {
+    public Command newInstance(SlashCommandInteractionEvent event) {
         return new RedeemCommand(event);
     }
 
@@ -75,7 +75,7 @@ public class RedeemCommand extends UserCommand {
         String itemString = EmbedUtil.itemsToStringLine(EmbedUtil.sortItemList(itemList));
 
         Messenger.respond(event, EmbedFactory.successResponse(this,
-                Messages.REDEEM_SUCCESS, mentionedUserD.getAsMention(), EmbedFactory.GREENDOT_EMOTE, Lootbox.class.getAnnotation(ItemProperties.class).emote(), Lootbox.class.getAnnotation(ItemProperties.class).name(), EmbedFactory.GREENDOT_EMOTE, mentionedUserD.getAsMention(), mentionedUser.getRedeemCount(), itemString),
+                Messages.REDEEM_SUCCESS, mentionedUserD.getAsMention(), Constants.GREENDOT_EMOTE, Lootbox.class.getAnnotation(ItemProperties.class).emote(), Lootbox.class.getAnnotation(ItemProperties.class).name(), Constants.GREENDOT_EMOTE, mentionedUserD.getAsMention(), mentionedUser.getRedeemCount(), itemString),
                 false);
 
         return true;
@@ -86,7 +86,7 @@ public class RedeemCommand extends UserCommand {
         if(!user.isRedeemed()) {
             return true;
         }
-        response = EmbedFactory.errorResponse(this, ErrorMessages.ALREADY_REDEEMED);
+        response = EmbedFactory.errorResponse(this, Messages.Errors.ALREADY_REDEEMED);
         return false;
     }
 }

@@ -1,18 +1,19 @@
 package io.messenger;
 
-import constants.ConstantsBorderRoles;
-import constants.ConstantsColorRoles;
+import constants.Constants;
+import lang.Clan;
 import lang.PurityBot;
-import lang.clans.Clan;
-import lang.clans.ClanJobs;
+import lang.Server;
+import lang.executable.command.info_commands.LeaderboardCommand;
 import lang.executable.item.Item;
-import net.dv8tion.jda.api.entities.Emoji;
+import lang.time.Poll;
 import net.dv8tion.jda.api.entities.Role;
+import net.dv8tion.jda.api.entities.emoji.Emoji;
 import net.dv8tion.jda.api.interactions.components.ActionRow;
-import net.dv8tion.jda.api.interactions.components.Button;
-import net.dv8tion.jda.api.interactions.components.ButtonStyle;
-import net.dv8tion.jda.api.interactions.components.Component;
-import net.dv8tion.jda.api.interactions.components.selections.SelectionMenu;
+import net.dv8tion.jda.api.interactions.components.ItemComponent;
+import net.dv8tion.jda.api.interactions.components.buttons.Button;
+import net.dv8tion.jda.api.interactions.components.buttons.ButtonStyle;
+import net.dv8tion.jda.api.interactions.components.selections.SelectMenu;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
@@ -26,63 +27,66 @@ public class ActionRowFactory {
     public static final String DEFAULT_DECLINE_BUTTON_LABEL = "Abbrechen";
 
     public static ActionRow acceptButtons(@Nullable String successButtonName, @Nullable String dangerButtonName) {
-        return ActionRow.of(
+        return ActionRow.of(List.of(
                 Button.success("yes", successButtonName == null ? DEFAULT_ACCEPT_BUTTON_LABEL : successButtonName),
-                Button.danger("no", dangerButtonName == null ? DEFAULT_DECLINE_BUTTON_LABEL : dangerButtonName));
+                Button.danger("no", dangerButtonName == null ? DEFAULT_DECLINE_BUTTON_LABEL : dangerButtonName)));
     }
 
-    public static ActionRow disableButtons(ActionRow buttonRow) {
-        List<Component> buttons = new ArrayList<>();
-        for (Button button : buttonRow.getButtons()) {
-            buttons.add(button.asDisabled());
+    public static ActionRow giveawayEnterButton() {
+        return ActionRow.of(Button.secondary("giveaway", Emoji.fromFormatted(Constants.VIOLETCHECK_EMOTE)));
+    }
+
+    public static ActionRow pollButtons(Poll poll, boolean disabled) {
+        List<ItemComponent> buttons = new ArrayList<>();
+        int i = 0;
+        for(String emoji : poll.getChoices().values()) {
+            Button button = Button.secondary("answer " + i, Emoji.fromFormatted(emoji));
+            if(disabled) { button = button.asDisabled(); }
+            buttons.add(button);
+            i++;
         }
         return ActionRow.of(buttons);
     }
 
     public static ActionRow successButton(@Nullable String buttonName) {
-        return ActionRow.of(
-                Button.success("yes", buttonName == null ? DEFAULT_ACCEPT_BUTTON_LABEL : buttonName)
-        );
+        return ActionRow.of(Button.success("yes", buttonName == null ? DEFAULT_ACCEPT_BUTTON_LABEL : buttonName));
     }
 
     public static ActionRow cancelButton(@Nullable String buttonName) {
-        return ActionRow.of(
-                Button.danger("x", buttonName == null ? DEFAULT_DECLINE_BUTTON_LABEL : buttonName)
-        );
+        return ActionRow.of(Button.danger("x", buttonName == null ? DEFAULT_DECLINE_BUTTON_LABEL : buttonName));
     }
 
     public static ActionRow emoteButton(String buttonName, String id, Emoji emoji) {
-        return ActionRow.of(
-                Button.of(ButtonStyle.PRIMARY, id, buttonName, emoji)
-        );
+        return ActionRow.of(Button.of(ButtonStyle.PRIMARY, id, buttonName, emoji));
     }
 
-    public static ActionRow pageButtons(int page, int maxPage) {
-        Button farLeft = Button.primary("START " + 1, Emoji.fromMarkdown("⏪"));
-        Button left = Button.primary("PAGE " + (page - 1), Emoji.fromMarkdown("◀"));
-        Button right = Button.primary("PAGE " + (page + 1), Emoji.fromMarkdown("▶"));
-        Button farRight = Button.primary("END " + maxPage, Emoji.fromMarkdown("⏩"));
+    public static ActionRow pageButtons(int page, int maxPage, boolean centerDisabled) {
+        Button farLeft = Button.primary("START " + 1, Emoji.fromFormatted(Constants.FARLEFT_EMOTE));
+        Button left = Button.primary("PAGE " + (page - 1), Emoji.fromFormatted(Constants.LEFT_EMOTE));
+        Button center = Button.primary("SWAP ", Emoji.fromFormatted(Constants.CENTER_EMOTE));
+        Button right = Button.primary("PAGE " + (page + 1), Emoji.fromFormatted(Constants.RIGHT_EMOTE));
+        Button farRight = Button.primary("END " + maxPage, Emoji.fromFormatted(Constants.FARRIGHT_EMOTE));
         if(page == 1) {
             left = left.asDisabled();
             farLeft = farLeft.asDisabled();
-        } else if(page == maxPage) {
+        }
+        if(page == maxPage) {
             right = right.asDisabled();
             farRight = farRight.asDisabled();
         }
-        return ActionRow.of(farLeft, left, right, farRight);
+        if(centerDisabled) { center = center.asDisabled(); }
+        return ActionRow.of(farLeft, left, center, right, farRight);
     }
 
+    public static ActionRow clanJobSelection(Clan clan, @Nullable Clan.ClanJobs selectedOption) {
+        SelectMenu.Builder builder = SelectMenu.create(String.valueOf(clan.getName()));
 
-
-    public static ActionRow clanJobSelection(Clan clan, @Nullable ClanJobs selectedOption) {
-        SelectionMenu.Builder builder = SelectionMenu.create(String.valueOf(clan.getName()));
-
-        for(var job : ClanJobs.values()) {
+        for(var job : Clan.ClanJobs.values()) {
             if(job.getRequiredXp() <= clan.getClanXpAmount()) {
                 if(clan.getCurrentClanJob().equals(job)) {
-                    builder.addOption("[Aktueller Job] " + job.getName(), job.name(), job.getDescription(), Emoji.fromEmote(PurityBot.jda.getEmoteById(400202L)));
+                    builder.addOption("[Aktueller Job] " + job.getName(), job.name(), job.getDescription(), PurityBot.jda.getEmojiById(400202L));
                 } else {
-                    builder.addOption(job.getName(), job.name(), job.getDescription(), Emoji.fromEmote(PurityBot.jda.getEmoteById(job.getEmoteId())));
+                    builder.addOption(job.getName(), job.name(), job.getDescription(), PurityBot.jda.getEmojiById(job.getEmoteId()));
                 }
             }
         }
@@ -91,29 +95,41 @@ public class ActionRowFactory {
         return ActionRow.of(builder.build());
     }
 
-    public static ActionRow colorChooserSelection(int grade, Item item, @Nullable ConstantsColorRoles selectedOption) {
-        SelectionMenu.Builder builder = SelectionMenu.create("cc");
-        List<Long> roleList = item.getEvent().getMember().getRoles().stream().map(Role::getIdLong).collect(Collectors.toList());
-        Map<String, Long> roleMap = item.getServer().getRoleColorMap();
+    public static ActionRow leaderboardSelection(LeaderboardCommand command) {
+        SelectMenu.Builder builder = SelectMenu.create("lb");
 
-        for(ConstantsColorRoles color : ConstantsColorRoles.getRoleList(grade)) {
+        builder
+                .addOption("User Ansehen", LeaderboardCommand.Options.XP.name(), "Rangliste vom Ansehen (XP) der User des Servers", Emoji.fromFormatted(Constants.XP_EMOTE))
+                .addOption("User Credits", LeaderboardCommand.Options.MONEY.name(),"Rangliste vom Credits-Stand der User des Servers", Emoji.fromFormatted(Constants.CURRENCY_EMOTE))
+                .addOption("Clan Gesamtansehen", LeaderboardCommand.Options.CLAN.name(), "Rangliste vom Gesamtansehen der Cläne des Servers", Emoji.fromFormatted(Constants.XP_EMOTE));
+
+        builder.setPlaceholder(command.getSelectedOption().toString());
+        return ActionRow.of(builder.build());
+    }
+
+    public static ActionRow colorChooserSelection(int grade, Item item, @Nullable Constants.ColorRoles selectedOption) {
+        SelectMenu.Builder builder = SelectMenu.create("cc");
+        List<Long> roleList = item.getEvent().getMember().getRoles().stream().map(Role::getIdLong).collect(Collectors.toList());
+        Map<String, Long> roleMap = item.getServer().getRoleMap().get(Server.IdKeys.ROLE_COLOR_MAP);
+
+        for(Constants.ColorRoles color : Constants.ColorRoles.getRoleList(grade)) {
             if(!roleList.contains(roleMap.get(color.toString()))) {
-                builder.addOption(color.getGerman(), color.toString(), Emoji.fromMarkdown(color.getEmote()));
+                builder.addOption(color.getGerman(), color.toString(), Emoji.fromFormatted(color.getEmote()));
             }
         }
         builder.setPlaceholder(selectedOption == null ? "Farbe auswählen..." : selectedOption.getGerman());
         return ActionRow.of(builder.build());
     }
 
-    public static ActionRow profileBorderSelection(Item item, ConstantsBorderRoles selectedOption) {
-        SelectionMenu.Builder builder = SelectionMenu.create("pb");
+    public static ActionRow profileBorderSelection(Item item, Constants.BorderRoles selectedOption) {
+        SelectMenu.Builder builder = SelectMenu.create("pb");
         List<Long> roleList = item.getEvent().getMember().getRoles().stream().map(Role::getIdLong).collect(Collectors.toList());
-        Map<String, Long> roleMap = item.getServer().getRoleBorderMap();
+        Map<String, Long> roleMap = item.getServer().getRoleMap().get(Server.IdKeys.ROLE_BORDER_MAP);
 
-        for(ConstantsBorderRoles border : ConstantsBorderRoles.values()) {
+        for(Constants.BorderRoles border : Constants.BorderRoles.values()) {
             if(!roleList.contains(roleMap.get(border.toString() + "1"))) {
                 Role role = item.getEvent().getGuild().getRoleById(roleMap.get(border.toString() + "2"));
-                builder.addOption(border.getGerman(), border.toString(), role.getName(), Emoji.fromMarkdown(border.getEmote()));
+                builder.addOption(border.getGerman(), border.toString(), role.getName(), Emoji.fromFormatted(border.getEmote()));
             }
         }
         builder.setPlaceholder(selectedOption == null ? "Rahmen auswählen..." : selectedOption.getGerman());

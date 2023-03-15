@@ -1,17 +1,17 @@
 package lang.executable.command.admin_commands;
 
 import io.messenger.EmbedFactory;
+import io.messenger.Messages;
 import io.messenger.Messenger;
-import io.messenger.TeamMessages;
-import lang.executable.Permissions;
+import lang.executable.Executable;
 import lang.executable.command.Command;
 import lang.executable.command.CommandProperties;
-import net.dv8tion.jda.api.events.interaction.SlashCommandEvent;
+import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEvent;
 import net.dv8tion.jda.api.interactions.commands.OptionType;
 
 @CommandProperties(
         names = "xpmulti",
-        permissions = Permissions.ADMIN,
+        permissions = Executable.Permissions.ADMIN,
         description = "[ADMIN-Befehl]",
         optionType = OptionType.NUMBER,
         optionName = "multi",
@@ -25,13 +25,13 @@ public class ChangeXpMultiplierCommand extends AdminCommand {
 
     public ChangeXpMultiplierCommand() {}
 
-    public ChangeXpMultiplierCommand(SlashCommandEvent event) {
+    public ChangeXpMultiplierCommand(SlashCommandInteractionEvent event) {
         super(event);
         amount = event.getOptionsByName("multi").get(0).getAsDouble();
     }
 
     @Override
-    public Command newInstance(SlashCommandEvent event) {
+    public Command newInstance(SlashCommandInteractionEvent event) {
         return new ChangeXpMultiplierCommand(event);
     }
 
@@ -43,7 +43,7 @@ public class ChangeXpMultiplierCommand extends AdminCommand {
     @Override
     public boolean use() {
         server.setXpMultiplier(amount);
-        response = EmbedFactory.teamEmbed(this, TeamMessages.XPMULTI, amount);
+        response = EmbedFactory.teamEmbed(this, Messages.Team.XPMULTI, amount);
         Messenger.respond(event, response, true);
         Messenger.log(server, response);
         return true;

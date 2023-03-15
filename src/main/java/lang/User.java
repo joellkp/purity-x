@@ -1,23 +1,23 @@
 package lang;
 
-import constants.ConstantsColorRoles;
-import lang.clans.Clan;
-import lang.executable.Permissions;
-import lang.executable.cooldown.Cooldown;
-import lang.executable.cooldown.CooldownType;
+import constants.Constants;
+import lang.executable.Executable;
 import lang.executable.item.Item;
+import lang.time.Cooldown;
 
+import javax.annotation.Nullable;
 import java.time.Duration;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Random;
 import java.util.concurrent.ConcurrentHashMap;
 
 public class User
 {
     private long userId = 0;
-    private List<Permissions> permissions = new ArrayList<>();
+    private List<Executable.Permissions> permissions = new ArrayList<>();
     private boolean banned = false;
     private boolean ping = false;
     private boolean jailed = false;
@@ -39,21 +39,22 @@ public class User
     private transient long voiceChannelId = 0;
     private transient List<Clan> clans = new ArrayList<>();
     private transient boolean removePin = false;
-    private ConstantsColorRoles previousColorRole = ConstantsColorRoles.I_DEFAULT;
+    private Constants.ColorRoles previousColorRole = Constants.ColorRoles.I_CYAN;
     private OffsetDateTime birthday = null;
     private int badReputationLevel = 0;
     private List<String> pastNames = new ArrayList<>();
-    private Map<CooldownType, Cooldown> cooldowns = new ConcurrentHashMap<>(); {{
-        cooldowns.put(CooldownType.CHAT_XP, new Cooldown(CooldownType.CHAT_XP, Duration.ofSeconds(1)));
-        cooldowns.put(CooldownType.CHECK_IN, new Cooldown(CooldownType.CHECK_IN, Duration.ofSeconds(1)));
-        cooldowns.put(CooldownType.CLAN_WORK, new Cooldown(CooldownType.CLAN_WORK, Duration.ofSeconds(1)));
+    private Map<Cooldown.Type, Cooldown> cooldowns = new ConcurrentHashMap<>(); {{
+        cooldowns.put(Cooldown.Type.CHAT_XP, new Cooldown(Cooldown.Type.CHAT_XP, Duration.ofSeconds(1)));
+        cooldowns.put(Cooldown.Type.CHECK_IN, new Cooldown(Cooldown.Type.CHECK_IN, Duration.ofSeconds(1)));
+        cooldowns.put(Cooldown.Type.CLAN_WORK, new Cooldown(Cooldown.Type.CLAN_WORK, Duration.ofSeconds(1)));
     }}
 
     public User() {}
 
     public User(long userId) {
         this.userId = userId;
-        this.permissions.add(Permissions.USER);
+        this.permissions.add(Executable.Permissions.USER);
+        this.previousColorRole = getRandomStartColor();
     }
 
     public int getItemAmount(Item item) {
@@ -85,7 +86,6 @@ public class User
                 return;
             }
         }
-
         item.setAmount(amount);
         inventory.add(item);
     }
@@ -97,7 +97,6 @@ public class User
                 return;
             }
         }
-
         item.setAmount(item.getAmount());
         inventory.add(item);
     }
@@ -108,6 +107,15 @@ public class User
         }
     }
 
+    public static Constants.ColorRoles getRandomStartColor() {
+        return Constants.ColorRoles.grade1.get(new Random().nextInt(Constants.ColorRoles.grade1.size()));
+    }
+
+    public void addMessageCount() {
+        messageCount++;
+        dailyMessageCount++;
+    }
+
     public long getUserId() {
         return userId;
     }
@@ -116,19 +124,19 @@ public class User
         this.userId = userId;
     }
 
-    public List<Permissions> getPermissions() {
+    public List<Executable.Permissions> getPermissions() {
         return permissions;
     }
 
-    public void setPermissions(List<Permissions> permissions) {
+    public void setPermissions(List<Executable.Permissions> permissions) {
         this.permissions = permissions;
     }
 
-    public void addPermission(Permissions permission) {
+    public void addPermission(Executable.Permissions permission) {
         this.permissions.add(permission);
     }
 
-    public void removePermission(Permissions permission) {
+    public void removePermission(Executable.Permissions permission) {
         this.permissions.remove(permission);
     }
 
@@ -232,7 +240,7 @@ public class User
         return marriageDate;
     }
 
-    public void setMarriageDate(OffsetDateTime marriageDate) {
+    public void setMarriageDate(@Nullable OffsetDateTime marriageDate) {
         this.marriageDate = marriageDate;
     }
 
@@ -260,23 +268,23 @@ public class User
         this.pastNames = pastNames;
     }
 
-    public Map<CooldownType, Cooldown> getCooldowns() {
+    public Map<Cooldown.Type, Cooldown> getCooldowns() {
         return cooldowns;
     }
 
-    public void setCooldowns(Map<CooldownType, Cooldown> cooldowns) {
+    public void setCooldowns(Map<Cooldown.Type, Cooldown> cooldowns) {
         this.cooldowns = cooldowns;
     }
 
-    public Cooldown getCooldown(CooldownType type) {
+    public Cooldown getCooldown(Cooldown.Type type) {
         return cooldowns.get(type);
     }
 
-    public ConstantsColorRoles getPreviousColorRole() {
+    public Constants.ColorRoles getPreviousColorRole() {
         return previousColorRole;
     }
 
-    public void setPreviousColorRole(ConstantsColorRoles previousColorRole) {
+    public void setPreviousColorRole(Constants.ColorRoles previousColorRole) {
         this.previousColorRole = previousColorRole;
     }
 

@@ -5,6 +5,7 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import constants.Constants;
 import io.db.DataManager;
+import lang.Clan;
 import lang.Server;
 import lang.User;
 import lang.executable.item.Item;
@@ -14,6 +15,9 @@ import lang.executable.item.items.self_items.ColorChooser1;
 import org.junit.jupiter.api.Test;
 
 import java.io.*;
+import java.util.Arrays;
+import java.util.EnumMap;
+import java.util.List;
 
 public class ClanJobsTest {
 
@@ -83,5 +87,22 @@ public class ClanJobsTest {
         EventBadge.EventBadge1Christmas2021 christmas2021 = new EventBadge.EventBadge1Christmas2021();
 
         System.out.println(christmas2021.getClass().getSuperclass().getSimpleName());
+    }
+
+    @Test
+    public void testEnumMap() {
+
+        EnumMap<Server.IdKeys, List<Long>> idMap = new EnumMap<>(Server.IdKeys.class);
+        for(Server.IdKeys key : Server.IdKeys.values()) {
+            idMap.put(key, Arrays.asList(0L));
+        }
+        System.out.println(idMap.size());
+    }
+
+    @Test
+    public void testSplit() {
+        for(int i = 1; i <= 5; i++) {
+            System.out.println(i);
+        }
     }
 }

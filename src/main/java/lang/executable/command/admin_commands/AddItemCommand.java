@@ -2,21 +2,21 @@ package lang.executable.command.admin_commands;
 
 import constants.Constants;
 import io.messenger.EmbedFactory;
+import io.messenger.Messages;
 import io.messenger.Messenger;
-import io.messenger.TeamMessages;
 import lang.User;
-import lang.executable.Permissions;
+import lang.executable.Executable;
 import lang.executable.command.Command;
 import lang.executable.command.CommandProperties;
 import lang.executable.item.Item;
 import lang.executable.item.ItemHandler;
 import lang.executable.item.ItemProperties;
-import net.dv8tion.jda.api.events.interaction.SlashCommandEvent;
+import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEvent;
 import net.dv8tion.jda.api.interactions.commands.OptionType;
 
 @CommandProperties(
         names = "additem",
-        permissions = { Permissions.ADMIN },
+        permissions = { Executable.Permissions.ADMIN },
         description = "[ADMIN-Befehl]",
         optionType = { OptionType.USER, OptionType.STRING, OptionType.INTEGER },
         optionName = { "user", "item", "amount" },
@@ -31,14 +31,14 @@ public class AddItemCommand extends AdminCommand {
 
     public AddItemCommand() {}
 
-    public AddItemCommand(SlashCommandEvent event) {
+    public AddItemCommand(SlashCommandInteractionEvent event) {
         super(event);
         itemName = event.getOption("item").getAsString().toLowerCase();
         amount =  event.getOptionsByName("amount").isEmpty() ? 1 : (int) event.getOption("amount").getAsDouble();
     }
 
     @Override
-    public Command newInstance(SlashCommandEvent event) {
+    public Command newInstance(SlashCommandInteractionEvent event) {
         return new AddItemCommand(event);
     }
 
@@ -56,10 +56,10 @@ public class AddItemCommand extends AdminCommand {
                 Item i = ItemHandler.makeItem(itemName);
                 user.addItemToInventory(i, amount);
             }
-            response = EmbedFactory.teamEmbed(this, TeamMessages.ADDITEM_ALL, amount, item.getClass().getAnnotation(ItemProperties.class).emote(), item.getClass().getAnnotation(ItemProperties.class).name());
+            response = EmbedFactory.teamEmbed(this, Messages.Team.ADDITEM_ALL, amount, item.getClass().getAnnotation(ItemProperties.class).emote(), item.getClass().getAnnotation(ItemProperties.class).name());
         } else {
             mentionedUser.addItemToInventory(ItemHandler.makeItem(itemName), amount);
-            response = EmbedFactory.teamEmbed(this, TeamMessages.ADDITEM, amount, item.getClass().getAnnotation(ItemProperties.class).emote(), item.getClass().getAnnotation(ItemProperties.class).name(), mentionedUserD.getAsMention());
+            response = EmbedFactory.teamEmbed(this, Messages.Team.ADDITEM, amount, item.getClass().getAnnotation(ItemProperties.class).emote(), item.getClass().getAnnotation(ItemProperties.class).name(), mentionedUserD.getAsMention());
         }
         Messenger.respond(event, response, true);
         Messenger.log(server, response);

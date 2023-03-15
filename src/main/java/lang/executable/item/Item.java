@@ -4,13 +4,14 @@ import com.google.gson.TypeAdapter;
 import com.google.gson.stream.JsonReader;
 import com.google.gson.stream.JsonWriter;
 import io.messenger.EmbedFactory;
-import io.messenger.ErrorMessages;
+import io.messenger.Messages;
+import lang.PurityBot;
 import lang.Server;
 import lang.User;
 import lang.executable.Executable;
 import lang.executable.command.user_commands.UseItemCommand;
 import net.dv8tion.jda.api.entities.MessageEmbed;
-import net.dv8tion.jda.api.events.interaction.SlashCommandEvent;
+import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEvent;
 
 import java.io.IOException;
 
@@ -24,7 +25,7 @@ import java.io.IOException;
 )
 public abstract class Item extends Executable implements ItemFactory {
 
-    protected transient SlashCommandEvent event;
+    protected transient SlashCommandInteractionEvent event;
     protected transient UseItemCommand command;
     protected transient Server server;
     protected transient User user;
@@ -56,7 +57,6 @@ public abstract class Item extends Executable implements ItemFactory {
     }
 
     public static class ItemAdapter extends TypeAdapter<Item> {
-
         @Override
         public Item read(JsonReader in) throws IOException {
             in.beginObject();
@@ -90,7 +90,7 @@ public abstract class Item extends Executable implements ItemFactory {
         if(user.getItemAmount(this) >= amount && amount > 0) {
             return true;
         }
-        response = EmbedFactory.errorResponse(command, ErrorMessages.NOT_ENOUGH_ITEMS, this.getClass().getAnnotation(ItemProperties.class).emote(), this.getClass().getAnnotation(ItemProperties.class).name(), amount);
+        response = EmbedFactory.errorResponse(command, Messages.Errors.NOT_ENOUGH_ITEMS, this.getClass().getAnnotation(ItemProperties.class).emote(), this.getClass().getAnnotation(ItemProperties.class).name(), amount);
         return false;
     }
 
@@ -109,14 +109,19 @@ public abstract class Item extends Executable implements ItemFactory {
     }
 
     public void setAmount(int amount) {
+        if(amount > 0 && amount > this.amount) {
+            PurityBot.stats.addAmountItemsGenerated(amount - this.amount);
+        } else if(amount == 1 && this.amount == 1) {
+            PurityBot.stats.addAmountItemsGenerated(1);
+        }
         this.amount = amount;
     }
 
-    public SlashCommandEvent getEvent() {
+    public SlashCommandInteractionEvent getEvent() {
         return event;
     }
 
-    public void setEvent(SlashCommandEvent event) {
+    public void setEvent(SlashCommandInteractionEvent event) {
         this.event = event;
     }
 

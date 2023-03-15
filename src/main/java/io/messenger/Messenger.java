@@ -4,19 +4,22 @@ import lang.PurityBot;
 import lang.Server;
 import lang.executable.Executable;
 import lang.executable.command.Command;
-import lang.executable.sessions.Session;
-import lang.executable.sessions.SessionResponseType;
-import lang.executable.sessions.SessionState;
-import net.dv8tion.jda.api.entities.*;
-import net.dv8tion.jda.api.events.interaction.SlashCommandEvent;
+import lang.time.Session;
+import net.dv8tion.jda.api.entities.Message;
+import net.dv8tion.jda.api.entities.MessageChannel;
+import net.dv8tion.jda.api.entities.MessageEmbed;
+import net.dv8tion.jda.api.entities.User;
+import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEvent;
 import net.dv8tion.jda.api.interactions.components.ActionRow;
 import net.dv8tion.jda.api.interactions.components.ComponentInteraction;
-import net.dv8tion.jda.api.requests.restaction.MessageAction;
-import net.dv8tion.jda.api.requests.restaction.interactions.ReplyAction;
+import net.dv8tion.jda.api.interactions.components.LayoutComponent;
+import net.dv8tion.jda.api.requests.restaction.MessageCreateAction;
+import net.dv8tion.jda.api.requests.restaction.interactions.ReplyCallbackAction;
+import net.dv8tion.jda.api.utils.FileUpload;
 
 import javax.annotation.Nullable;
-import java.util.ArrayList;
 import java.util.Collection;
+import java.util.LinkedList;
 import java.util.List;
 
 public class Messenger {
@@ -25,16 +28,16 @@ public class Messenger {
         command.getEvent().replyEmbeds(command.getResponse()).setEphemeral(true).queue();
     }
 
-    public static ReplyAction respondWithoutQueue(SlashCommandEvent event, MessageEmbed embed) {
+    public static ReplyCallbackAction respondWithoutQueue(SlashCommandInteractionEvent event, MessageEmbed embed) {
         return event.replyEmbeds(embed);
     }
 
-    public static void respond(SlashCommandEvent event, MessageEmbed embed, boolean ephemeral) {
+    public static void respond(SlashCommandInteractionEvent event, MessageEmbed embed, boolean ephemeral) {
         event.replyEmbeds(embed).setEphemeral(ephemeral).queue();
     }
 
-    public static Session respond(Executable executable, SlashCommandEvent event, Collection<MessageEmbed> embeds) {
-        Session session = new Session(event.getUser().getIdLong(), event, executable, null, event.getTextChannel().getIdLong(), SessionResponseType.MESSAGE);
+    public static Session respond(Executable executable, SlashCommandInteractionEvent event, Collection<MessageEmbed> embeds) {
+        Session session = new Session(event.getUser().getIdLong(), event, executable, null, event.getMessageChannel().getIdLong(), Session.ResponseType.MESSAGE);
         executable.setSession(session);
 
         event.replyEmbeds(embeds).queue(session::setHook);
@@ -42,11 +45,11 @@ public class Messenger {
         return session;
     }
 
-    public static Session respond(Executable executable, SlashCommandEvent event, MessageEmbed embed, ActionRow actionRow, SessionResponseType type) {
+    public static Session respond(Executable executable, SlashCommandInteractionEvent event, MessageEmbed embed, Collection<ActionRow> actionRows, Session.ResponseType type) {
         Session session = new Session(event.getUser().getIdLong(), event, executable, 0L, null, type);
         executable.setSession(session);
 
-        event.replyEmbeds(embed).addActionRows(actionRow).queue(reply -> {
+        event.replyEmbeds(embed).setComponents(actionRows).queue(reply -> {
                     session.setInteractionId(reply.getInteraction().getIdLong());
                     session.setHook(reply);
                 }
@@ -55,11 +58,11 @@ public class Messenger {
         return session;
     }
 
-    public static Session respond(Executable executable, SlashCommandEvent event, Collection<MessageEmbed> embeds, Collection<ActionRow> actionRows, SessionResponseType type, SessionResponseType... types) {
+    public static Session respond(Executable executable, SlashCommandInteractionEvent event, Collection<MessageEmbed> embeds, Collection<ActionRow> actionRows, Session.ResponseType type, Session.ResponseType... types) {
         Session session = new Session(event.getUser().getIdLong(), event, executable, 0L, null, type, types);
         executable.setSession(session);
 
-        event.replyEmbeds(embeds).addActionRows(actionRows).queue(reply -> {
+        event.replyEmbeds(embeds).setComponents(actionRows).queue(reply -> {
                     session.setInteractionId(reply.getInteraction().getIdLong());
                     session.setHook(reply);
                 }
@@ -68,11 +71,11 @@ public class Messenger {
         return session;
     }
 
-    public static Session respond(Executable executable, SlashCommandEvent event, MessageEmbed embed, User user, boolean overwriteSession, ActionRow actionRow, SessionResponseType type, SessionResponseType... types) {
+    public static Session respond(Executable executable, SlashCommandInteractionEvent event, MessageEmbed embed, User user, boolean overwriteSession, Collection<ActionRow> actionRows, Session.ResponseType type, Session.ResponseType... types) {
         Session session = new Session(user.getIdLong(), event, executable, 0L, null, overwriteSession, type, types);
         executable.setSession(session);
 
-        event.replyEmbeds(embed).addActionRows(actionRow).setContent(user.getAsMention()).queue(reply ->{
+        event.replyEmbeds(embed).setComponents(actionRows).setContent(user.getAsMention()).queue(reply ->{
                     session.setInteractionId(reply.getInteraction().getIdLong());
                     session.setHook(reply);
                 }
@@ -81,68 +84,73 @@ public class Messenger {
         return session;
     }
 
-    public static void edit(ComponentInteraction interaction, MessageEmbed embed, ActionRow actionRow) {
-        interaction.editMessageEmbeds(embed).setActionRows(actionRow).queue();
+    public static void edit(ComponentInteraction interaction, MessageEmbed embed, Collection<ActionRow> actionRows) {
+        interaction.editMessageEmbeds(embed).setComponents(actionRows).queue();
     }
 
-    public static void edit(Executable executable, SessionState state, Collection<MessageEmbed> embeds, Collection<ActionRow> actionRows, SessionResponseType type, SessionResponseType... types) {
-        executable.getSession().getHook().editOriginalEmbeds(embeds).setActionRows(actionRows).queue(reply ->
+    public static void edit(Executable executable, Session.State state, Collection<MessageEmbed> embeds, Collection<ActionRow> actionRows, Session.ResponseType type, Session.ResponseType... types) {
+        executable.getSession().getHook().editOriginalEmbeds(embeds).setComponents(actionRows).queue(reply ->
                     executable.getSession().update(state, reply.getInteraction().getIdLong(), null, type, types)
         );
     }
 
-    public static void edit(Executable executable, ComponentInteraction interaction, SessionState state, MessageEmbed embed, Collection<ActionRow> actionRows, SessionResponseType type, SessionResponseType... types) {
-        interaction.editMessageEmbeds(embed).setActionRows(actionRows).queue((reply) -> {
+    public static void edit(Executable executable, ComponentInteraction interaction, Session.State state, MessageEmbed embed, Collection<ActionRow> actionRows, Session.ResponseType type, Session.ResponseType... types) {
+        interaction.editMessageEmbeds(embed).setComponents(actionRows).queue((reply) -> {
             executable.getSession().update(state, null, null, type, types);
         });
     }
 
-    public static void repost(MessageChannel channel, MessageEmbed embed, @Nullable String ping, Message message, @Nullable ActionRow actionRow) {
-        MessageAction action = channel.sendMessageEmbeds(embed);
+    public static void repost(MessageChannel channel, MessageEmbed embed, @Nullable String ping, Message message, @Nullable Collection<ActionRow> actionRows) {
+        MessageCreateAction action = channel.sendMessageEmbeds(embed);
         try {
             for(Message.Attachment attachment : message.getAttachments()) {
-                action.addFile(attachment.downloadToFile().get());
+                action.addFiles(FileUpload.fromData(attachment.getProxy().download().get(), "temp"));
             }
         } catch (Exception ignored) {}
 
-        if(actionRow != null) {
-            action = action.setActionRows(actionRow);
+        if(actionRows != null) {
+            action.setComponents(actionRows);
         }
         if(ping != null) {
-            action = action.content(ping);
+            action = action.addContent(ping);
         }
 
         action.queue();
     }
 
-    public static void repost(MessageChannel channel, Message message, @Nullable ActionRow row) {
+    public static void repost(MessageChannel channel, Message message, @Nullable List<ActionRow> actionRows) {
         List<MessageEmbed> embeds = message.getEmbeds();
-        List<ActionRow> actionRows = message.getActionRows().isEmpty() ? new ArrayList<>() : new ArrayList<>(List.copyOf(message.getActionRows()));
-        if(row != null) {
-            actionRows.add(row);
+        List<ActionRow> rows = new LinkedList<>();
+
+        MessageCreateAction action = channel.sendMessageEmbeds(embeds);
+        for(LayoutComponent layoutComponent : message.getComponents()) {
+            rows.add(ActionRow.of(layoutComponent.getComponents()));
         }
-        MessageAction action = channel.sendMessageEmbeds(embeds);
+        if(actionRows != null && !actionRows.isEmpty()) {
+            rows.addAll(actionRows);
+        }
+
         try {
             for(Message.Attachment attachment : message.getAttachments()) {
-                action.addFile(attachment.downloadToFile().get());
+                action.addFiles(FileUpload.fromData(attachment.getProxy().download().get(), "temp"));
             }
         } catch (Exception ignored) {}
-        if(!actionRows.isEmpty()) {
-            action = action.setActionRows(actionRows);
+        if(!rows.isEmpty()) {
+            action = action.setComponents(rows);
         }
         action.queue();
     }
 
     public static void postEvent(boolean ping, @Nullable String mention, Server server, MessageEmbed embed) {
         if(ping) {
-            PurityBot.jda.getTextChannelById(server.getEventChannelId()).sendMessageEmbeds(embed).content(mention).queue();
+            PurityBot.jda.getTextChannelById(server.getId(Server.IdKeys.EVENT_CHANNEL)).sendMessageEmbeds(embed).addContent(mention).queue();
         } else {
-            PurityBot.jda.getTextChannelById(server.getEventChannelId()).sendMessageEmbeds(embed).queue();
+            PurityBot.jda.getTextChannelById(server.getId(Server.IdKeys.EVENT_CHANNEL)).sendMessageEmbeds(embed).queue();
         }
     }
 
     public static void log(Server server, MessageEmbed embed) {
-        PurityBot.jda.getTextChannelById(server.getLogChannelId()).sendMessageEmbeds(embed).queue();
+        PurityBot.jda.getTextChannelById(server.getId(Server.IdKeys.LOG_CHANNEL)).sendMessageEmbeds(embed).queue();
     }
 
 }
