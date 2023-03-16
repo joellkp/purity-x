@@ -7,7 +7,7 @@ import lang.executable.item.items.valuable_items.Jewelry;
 import lang.executable.item.items.valuable_items.Junk;
 import lang.executable.item.items.valuable_items.Metal;
 import lang.time.Cooldown;
-import net.dv8tion.jda.api.entities.TextChannel;
+import net.dv8tion.jda.api.entities.channel.concrete.TextChannel;
 import util.UserUtil;
 
 import java.awt.*;

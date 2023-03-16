@@ -9,7 +9,7 @@ import lang.executable.command.CommandProperties;
 import lang.time.Session;
 import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEvent;
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
-import net.dv8tion.jda.api.events.interaction.component.SelectMenuInteractionEvent;
+import net.dv8tion.jda.api.events.interaction.component.StringSelectInteractionEvent;
 import net.dv8tion.jda.api.interactions.components.ActionRow;
 import net.dv8tion.jda.api.interactions.components.ComponentInteraction;
 
@@ -68,8 +68,8 @@ public class LeaderboardCommand extends InfoCommand {
     }
 
     public void state_0Selection() {
-        SelectMenuInteractionEvent event = (SelectMenuInteractionEvent) session.getNewEvent();
-        String label = event.getInteraction().getSelectedOptions().get(0).getValue();
+        StringSelectInteractionEvent event = (StringSelectInteractionEvent) session.getNewEvent();
+        String label = event.getSelectedOptions().get(0).getLabel();
         selectedOption = Options.valueOf(label);
     }
 

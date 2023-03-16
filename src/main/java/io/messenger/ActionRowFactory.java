@@ -13,7 +13,7 @@ import net.dv8tion.jda.api.interactions.components.ActionRow;
 import net.dv8tion.jda.api.interactions.components.ItemComponent;
 import net.dv8tion.jda.api.interactions.components.buttons.Button;
 import net.dv8tion.jda.api.interactions.components.buttons.ButtonStyle;
-import net.dv8tion.jda.api.interactions.components.selections.SelectMenu;
+import net.dv8tion.jda.api.interactions.components.selections.StringSelectMenu;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
@@ -79,7 +79,7 @@ public class ActionRowFactory {
     }
 
     public static ActionRow clanJobSelection(Clan clan, @Nullable Clan.ClanJobs selectedOption) {
-        SelectMenu.Builder builder = SelectMenu.create(String.valueOf(clan.getName()));
+        StringSelectMenu.Builder builder = StringSelectMenu.create(String.valueOf(clan.getName()));
 
         for(var job : Clan.ClanJobs.values()) {
             if(job.getRequiredXp() <= clan.getClanXpAmount()) {
@@ -96,7 +96,7 @@ public class ActionRowFactory {
     }
 
     public static ActionRow leaderboardSelection(LeaderboardCommand command) {
-        SelectMenu.Builder builder = SelectMenu.create("lb");
+        StringSelectMenu.Builder builder = StringSelectMenu.create("lb");
 
         builder
                 .addOption("User Ansehen", LeaderboardCommand.Options.XP.name(), "Rangliste vom Ansehen (XP) der User des Servers", Emoji.fromFormatted(Constants.XP_EMOTE))
@@ -108,7 +108,7 @@ public class ActionRowFactory {
     }
 
     public static ActionRow colorChooserSelection(int grade, Item item, @Nullable Constants.ColorRoles selectedOption) {
-        SelectMenu.Builder builder = SelectMenu.create("cc");
+        StringSelectMenu.Builder builder = StringSelectMenu.create("cc");
         List<Long> roleList = item.getEvent().getMember().getRoles().stream().map(Role::getIdLong).collect(Collectors.toList());
         Map<String, Long> roleMap = item.getServer().getRoleMap().get(Server.IdKeys.ROLE_COLOR_MAP);
 
@@ -122,7 +122,7 @@ public class ActionRowFactory {
     }
 
     public static ActionRow profileBorderSelection(Item item, Constants.BorderRoles selectedOption) {
-        SelectMenu.Builder builder = SelectMenu.create("pb");
+        StringSelectMenu.Builder builder = StringSelectMenu.create("pb");
         List<Long> roleList = item.getEvent().getMember().getRoles().stream().map(Role::getIdLong).collect(Collectors.toList());
         Map<String, Long> roleMap = item.getServer().getRoleMap().get(Server.IdKeys.ROLE_BORDER_MAP);
 

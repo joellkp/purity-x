@@ -12,7 +12,7 @@ import lang.time.Cooldown;
 import lang.time.Session;
 import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEvent;
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
-import net.dv8tion.jda.api.events.interaction.component.SelectMenuInteractionEvent;
+import net.dv8tion.jda.api.events.interaction.component.StringSelectInteractionEvent;
 import net.dv8tion.jda.api.interactions.commands.OptionType;
 import net.dv8tion.jda.api.interactions.components.ActionRow;
 import net.dv8tion.jda.api.interactions.components.buttons.Button;
@@ -77,7 +77,7 @@ public class ClanJobCommand extends ClanCommand{
     }
 
     public boolean state_0Selection() {
-        SelectMenuInteractionEvent event = (SelectMenuInteractionEvent) session.getNewEvent();
+        StringSelectInteractionEvent event = (StringSelectInteractionEvent) session.getNewEvent();
         String label = event.getInteraction().getSelectedOptions().get(0).getValue();
         selectedOption = Clan.ClanJobs.valueOf(label);
         response = EmbedFactory.clanJobEmbed(this, selectedOption);

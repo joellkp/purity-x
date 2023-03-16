@@ -3,7 +3,7 @@ package lang.time;
 import lang.executable.Executable;
 import net.dv8tion.jda.api.events.Event;
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
-import net.dv8tion.jda.api.events.interaction.component.SelectMenuInteractionEvent;
+import net.dv8tion.jda.api.events.interaction.component.GenericSelectMenuInteractionEvent;
 import net.dv8tion.jda.api.events.message.MessageReceivedEvent;
 import net.dv8tion.jda.api.interactions.InteractionHook;
 
@@ -103,7 +103,7 @@ public class Session {
                     return ((MessageReceivedEvent) newEvent).getChannel().getIdLong() == channelId;
                 }
                 case SELECTION -> {
-                    return ((SelectMenuInteractionEvent) newEvent).getInteraction().getMessage().getInteraction().getIdLong() == interactionId;
+                    return ((GenericSelectMenuInteractionEvent) newEvent).getInteraction().getMessage().getInteraction().getIdLong() == interactionId;
                 }
             }
         }
@@ -254,7 +254,7 @@ public class Session {
 
         BUTTON(ButtonInteractionEvent.class),
         MESSAGE(MessageReceivedEvent.class),
-        SELECTION(SelectMenuInteractionEvent.class);
+        SELECTION(GenericSelectMenuInteractionEvent.class);
 
         private final Class eventClass;
 

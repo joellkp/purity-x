@@ -64,7 +64,8 @@ public class BanCommand extends ModerationCommand {
         try {
             TimeUnit.MILLISECONDS.sleep(200);
         } catch (InterruptedException ignored) {}
-        event.getGuild().ban(banUser, deletionDays, reason).queue();
+
+        event.getGuild().getMember(banUser).ban(deletionDays, TimeUnit.DAYS).reason(reason).queue();
 
         mentionedUser.setBanned(true);
 

@@ -5,13 +5,11 @@ import lang.User;
 import lang.executable.Executable;
 import lang.time.Cooldown;
 import net.dv8tion.jda.api.Permission;
-import net.dv8tion.jda.api.entities.AudioChannel;
 import net.dv8tion.jda.api.entities.Guild;
 import net.dv8tion.jda.api.entities.Member;
-import net.dv8tion.jda.api.entities.VoiceChannel;
-import net.dv8tion.jda.api.events.guild.voice.GuildVoiceJoinEvent;
-import net.dv8tion.jda.api.events.guild.voice.GuildVoiceLeaveEvent;
-import net.dv8tion.jda.api.events.guild.voice.GuildVoiceMoveEvent;
+import net.dv8tion.jda.api.entities.channel.concrete.VoiceChannel;
+import net.dv8tion.jda.api.entities.channel.middleman.AudioChannel;
+import net.dv8tion.jda.api.events.guild.voice.GuildVoiceUpdateEvent;
 import net.dv8tion.jda.api.hooks.ListenerAdapter;
 import org.jetbrains.annotations.NotNull;
 
@@ -21,7 +19,17 @@ import java.util.concurrent.TimeUnit;
 public class VoiceActionListener extends ListenerAdapter {
 
     @Override
-    public void onGuildVoiceJoin(@NotNull GuildVoiceJoinEvent event) {
+    public void onGuildVoiceUpdate(@NotNull GuildVoiceUpdateEvent event) {
+        if(event.getChannelJoined() != null) {
+            if(event.getChannelLeft() != null) {
+                onGuildVoiceMove(event);
+            } else {
+                onGuildVoiceJoin(event);
+            }
+        } else { onGuildVoiceLeave(event); }
+    }
+
+    public void onGuildVoiceJoin(@NotNull GuildVoiceUpdateEvent event) {
         Server server = Server.servers.get(event.getGuild().getIdLong());
         VoiceChannel createVoiceChannel = event.getGuild().getVoiceChannelById(server.getId(Server.IdKeys.VOICE_CREATE_CHANNEL));
         User user = server.getUsers().get(event.getMember().getIdLong());
@@ -37,8 +45,7 @@ public class VoiceActionListener extends ListenerAdapter {
         }
     }
 
-    @Override
-    public void onGuildVoiceLeave(@NotNull GuildVoiceLeaveEvent event) {
+    public void onGuildVoiceLeave(@NotNull GuildVoiceUpdateEvent event) {
         Server server = Server.servers.get(event.getGuild().getIdLong());
         VoiceChannel createVoiceChannel = event.getGuild().getVoiceChannelById(server.getId(Server.IdKeys.VOICE_CREATE_CHANNEL));
         User user = server.getUsers().get(event.getMember().getIdLong());
@@ -47,8 +54,7 @@ public class VoiceActionListener extends ListenerAdapter {
         checkIfChannelEmpty(event.getChannelLeft(), createVoiceChannel, server);
     }
 
-    @Override
-    public void onGuildVoiceMove(@NotNull GuildVoiceMoveEvent event) {
+    public void onGuildVoiceMove(@NotNull GuildVoiceUpdateEvent event) {
         Server server = Server.servers.get(event.getGuild().getIdLong());
         User user = server.getUsers().get(event.getMember().getIdLong());
         VoiceChannel createVoiceChannel = event.getGuild().getVoiceChannelById(server.getId(Server.IdKeys.VOICE_CREATE_CHANNEL));

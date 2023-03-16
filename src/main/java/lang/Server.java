@@ -20,6 +20,8 @@ import lang.time.Giveaway;
 import lang.time.Poll;
 import net.dv8tion.jda.api.JDA;
 import net.dv8tion.jda.api.entities.*;
+import net.dv8tion.jda.api.entities.channel.concrete.TextChannel;
+import net.dv8tion.jda.api.entities.channel.middleman.MessageChannel;
 import util.EmbedUtil;
 import util.MathUtil;
 

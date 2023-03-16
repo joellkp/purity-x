@@ -14,7 +14,6 @@ import net.dv8tion.jda.api.entities.Member;
 import net.dv8tion.jda.api.requests.GatewayIntent;
 import net.dv8tion.jda.api.utils.MemberCachePolicy;
 
-import javax.security.auth.login.LoginException;
 import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.Map;
@@ -46,7 +45,7 @@ public class PurityBot {
                     .build();
             jda.awaitReady();
         }
-        catch (InterruptedException | LoginException e) { e.printStackTrace(); }
+        catch (InterruptedException e) { e.printStackTrace(); }
         loadData();
         CommandHandler.updateCommandList();
         timerThread = new Thread(timer);

@@ -14,7 +14,7 @@ import net.dv8tion.jda.api.entities.Role;
 import net.dv8tion.jda.api.entities.UserSnowflake;
 import net.dv8tion.jda.api.entities.emoji.Emoji;
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
-import net.dv8tion.jda.api.events.interaction.component.SelectMenuInteractionEvent;
+import net.dv8tion.jda.api.events.interaction.component.StringSelectInteractionEvent;
 import net.dv8tion.jda.api.interactions.components.ActionRow;
 
 import java.util.ArrayList;
@@ -81,7 +81,7 @@ public class ColorChooser1 extends Item {
     }
 
     public boolean state_0Selection(int grade) {
-        SelectMenuInteractionEvent newEvent = (SelectMenuInteractionEvent) session.getNewEvent();
+        StringSelectInteractionEvent newEvent = (StringSelectInteractionEvent) session.getNewEvent();
         selectedOption = Constants.ColorRoles.valueOfS(newEvent.getInteraction().getSelectedOptions().get(0).getValue());
         response = EmbedFactory.colorChooseEmbed(selectedOption, this);
         ActionRow selectMenu = ActionRowFactory.colorChooserSelection(grade, this, selectedOption);
