@@ -119,9 +119,9 @@ public class ColorChooser3 extends Item {
         else if(emoteOption != null) { roleAction = roleAction.setIcon(emoteOption); }
 
         role = roleAction.setMentionable(false).complete();
-        newEvent.getGuild().modifyRolePositions().selectPosition(role).moveTo(newEvent.getGuild().getRoles().size() - 12).complete();
+        newEvent.getGuild().modifyRolePositions().selectPosition(role).moveBelow(event.getGuild().getRoleById(server.getId(Server.IdKeys.BIRTHDAY_ROLE))).queue();
         server.getRoleMap().get(Server.IdKeys.ROLE_COLOR_MAP).put("custom " + user.getUserId(), role.getIdLong());
-        newEvent.getGuild().addRoleToMember(UserSnowflake.fromId(user.getUserId()), role).complete();
+        newEvent.getGuild().addRoleToMember(UserSnowflake.fromId(user.getUserId()), role).queue();
     }
 
     public void removePreviousRole(ButtonInteractionEvent newEvent) {
@@ -129,7 +129,7 @@ public class ColorChooser3 extends Item {
         roleList.retainAll(server.getRoleMap().get(Server.IdKeys.ROLE_COLOR_MAP).values());
         if(!roleList.isEmpty()) {
             Role roleRemove = newEvent.getGuild().getRoleById(roleList.get(0));
-            newEvent.getGuild().removeRoleFromMember(UserSnowflake.fromId(user.getUserId()), roleRemove).complete();
+            newEvent.getGuild().removeRoleFromMember(UserSnowflake.fromId(user.getUserId()), roleRemove).queue();
         }
     }
 

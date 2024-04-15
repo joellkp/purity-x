@@ -49,6 +49,8 @@ public class Server {
     private Map<Long, Poll> polls = new ConcurrentHashMap<>();
     private final transient List<Long> activeDropsMessageIds = new ArrayList<>();
     private transient Cooldown topicCooldown = new Cooldown(Cooldown.Type.TOPIC, OffsetDateTime.now());
+
+    private transient Cooldown tooltipCooldown = new Cooldown(Cooldown.Type.TOOLTIP, OffsetDateTime.now());
     private transient Map<Long, Clan> clanIdMap = new ConcurrentHashMap<>();
     private transient Map<String, Clan> clanTagMap = new ConcurrentHashMap<>();
     private transient Map<Long, Long> supportTicketMap = new ConcurrentHashMap<>();
@@ -220,7 +222,7 @@ public class Server {
         SUPPORT_CHANNEL(false), VOICE_CREATE_CHANNEL(false), ROLE_CHANNEL(false),
         TEAM_CHANNEL(false), USER_COUNT_CHANNEL(false), DATE_CHANNEL(false),
         CLAN_CATEGORY(false), TICKET_CATEGORY(false), TEAM_ROLE(false),
-        JAIL_ROLE(false), MUTE_ROLE(false), BIRTHDAY_ROLE(false),
+        BOOSTER_ROLE(false), JAIL_ROLE(false), MUTE_ROLE(false), BIRTHDAY_ROLE(false),
         VIP_ROLE(false), BUMP_CHANNEL(false), BUMP_REMINDER_ROLE(false),
         MAIN_CHANNEL(false), BLACKLISTED_MEMBER(true), WHITELISTED_MEMBER(true),
         ROLE_BORDER_MAP(true), ROLE_COLOR_MAP(true), ROLE_BUTTON_MAP(true),
@@ -349,6 +351,17 @@ public class Server {
                         Messenger.postEvent(false, mention, server, EmbedFactory.event("Geburtstag", null, null, Messages.Events.BIRTHDAY, mention));
                     }
                 }
+            }
+        }
+
+        public void checkTooltipCounter(Server server) {
+            if(server.getId(IdKeys.MAIN_CHANNEL) == 0L) {
+                return;
+            }
+
+            if(server.getTooltipCooldown().isExpired()) {
+                server.setTooltipCounter(0);
+                server.setTooltipCooldown(new Cooldown(Cooldown.Type.TOOLTIP));
             }
         }
     }
@@ -758,6 +771,14 @@ public class Server {
 
     public List<Long> getActiveDropsMessageIds() {
         return activeDropsMessageIds;
+    }
+
+    public Cooldown getTooltipCooldown() {
+        return tooltipCooldown;
+    }
+
+    public void setTooltipCooldown(Cooldown tooltipCooldown) {
+        this.tooltipCooldown = tooltipCooldown;
     }
 }
 

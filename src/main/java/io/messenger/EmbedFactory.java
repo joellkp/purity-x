@@ -381,15 +381,15 @@ public class EmbedFactory {
                 .addField(Constants.DOT_EMOTE + " %s | ERSTELLT:".formatted(Constants.YELLOW_DATE_EMOTE), "`%1$s`".formatted(UserUtil.getEuropeanDateTime(clan.getCreationDate())), true);
 
         if(clan.getTextMessageChannelId() != 0) {
-            String channelString = event.getGuild().getTextChannelById(clan.getTextMessageChannelId()).getAsMention();
+            String channelString = "<#%d>".formatted(clan.getTextMessageChannelId());
             eb.addField(Constants.DOT_EMOTE + " %s | CHANNEL:".formatted(Constants.CLANCHANNEL_EMOTE), channelString, false);
         }
 
 
-        String bossString = event.getGuild().retrieveMemberById(clan.getOwnerId()).complete().getAsMention();
-        String modString = clan.getClanMemberMap().keySet().stream().filter(x -> clan.getClanMemberMap().get(x) == Clan.ClanRoles.MOD).map(x -> event.getGuild().retrieveMemberById(x).complete().getAsMention()).collect(Collectors.joining(", "));
-        String suppString = clan.getClanMemberMap().keySet().stream().filter(x -> clan.getClanMemberMap().get(x) == Clan.ClanRoles.SUPP).map(x -> event.getGuild().retrieveMemberById(x).complete().getAsMention()).collect(Collectors.joining(", "));
-        String userString = clan.getClanMemberMap().keySet().stream().filter(x -> clan.getClanMemberMap().get(x) == Clan.ClanRoles.USER).map(x -> event.getGuild().retrieveMemberById(x).complete().getAsMention()).collect(Collectors.joining(", "));
+        String bossString = "<@%d>".formatted(clan.getOwnerId());
+        String modString = clan.getClanMemberMap().keySet().stream().filter(x -> clan.getClanMemberMap().get(x) == Clan.ClanRoles.MOD).map("<@%d>"::formatted).collect(Collectors.joining(", "));
+        String suppString = clan.getClanMemberMap().keySet().stream().filter(x -> clan.getClanMemberMap().get(x) == Clan.ClanRoles.SUPP).map("<@%d>"::formatted).collect(Collectors.joining(", "));
+        String userString = clan.getClanMemberMap().keySet().stream().filter(x -> clan.getClanMemberMap().get(x) == Clan.ClanRoles.USER).map("<@%d>"::formatted).collect(Collectors.joining(", "));
         String memberString = "`BOSS`: %s %s\n`FÜHRUNGSRIEGE`: %s\n`VETERAN`: %s\n`MITGLIED`: %s".formatted(bossString, Constants.CROWN_EMOTE, modString, suppString, userString);
         return eb.addField(Constants.DOT_EMOTE + " %s | MITGLIEDER:".formatted(Constants.YELLOW_MEMBER_EMOTE), memberString, false).build();
     }

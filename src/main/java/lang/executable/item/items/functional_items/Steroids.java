@@ -47,7 +47,7 @@ public class Steroids extends FunctionalItem {
 
     @Override
     public boolean use() {
-        if(!user.getCooldowns().containsKey(Cooldown.Type.XP_BOOST)) {
+        if(!user.getCooldowns().containsKey(Cooldown.Type.STEROIDS) || user.getCooldown(Cooldown.Type.STEROIDS).isExpired()) {
             user.getCooldowns().put(Cooldown.Type.STEROIDS, new Cooldown(Cooldown.Type.STEROIDS, Cooldown.Type.STEROIDS.getDuration().multipliedBy(amount)));
         } else {
             user.getCooldown(Cooldown.Type.STEROIDS).extend(Cooldown.Type.STEROIDS.getDuration().multipliedBy(amount));

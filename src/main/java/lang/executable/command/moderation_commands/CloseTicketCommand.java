@@ -42,6 +42,7 @@ public class CloseTicketCommand extends Command {
     @Override
     public boolean use() {
         Messenger.log(server, EmbedFactory.log("Ticket Schließung von " + event.getUser().getName(), event.getUser().getEffectiveAvatarUrl(), Messages.LOG_TICKET_CLOSED, event.getUser().getAsMention(), event.getChannel().getName()));
+        server.getIds(Server.IdKeys.MEDIA_CHANNEL).remove(event.getMessageChannel().getIdLong());
         event.getMessageChannel().delete().complete();
         server.getSupportTicketMap().remove(textChannelId);
         return true;

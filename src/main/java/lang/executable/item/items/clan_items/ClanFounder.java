@@ -115,7 +115,7 @@ public class ClanFounder extends ClanItem {
             server.getClanIdMap().put(user.getUserId(), newClan);
             user.getClans().add(newClan);
 
-            response = EmbedFactory.successResponse(command, Messages.CLANFOUNDER_SUCCESS, newClan.getName());
+            response = EmbedFactory.successResponse(command, Messages.CLANFOUNDER_SUCCESS, newClan.getName(), ClanTag.class.getAnnotation(ItemProperties.class).emote());
             user.removeItemFromInventory(new ClanFounder(), 1);
 
             Messenger.postEvent(false, null, server, EmbedFactory.event("Clangründung", null, null, Messages.Events.CLANCREATION, newClan.getName(), event.getUser().getAsMention(), newEvent.getMessage().getJumpUrl()));

@@ -78,7 +78,8 @@ public class Cooldown {
         STEROIDS("Steroid-Wirkung Ablauf", Duration.ofDays(7)),
         GIVEAWAY("Giveaway", Duration.ofDays(1)),
         POLL("Umfrage", Duration.ofDays(3)),
-        TOPIC("Topic", Duration.ofMinutes(5))
+        TOPIC("Topic", Duration.ofMinutes(5)),
+        TOOLTIP("Tooltip", Duration.ofHours(2))
         ;
 
         private final String name;

@@ -72,6 +72,9 @@ public class Pin extends Item {
     public void checkForEnoughReactions(MessageReactionAddEvent event) {
         event.retrieveMessage().queue((message) -> {
             for(MessageReaction mr : message.getReactions()) {
+                if(mr.getEmoji().getName().equals(Constants.LOCK_EMOTE_NAME.split(":")[0])) {
+                    return;
+                }
                 if(mr.getEmoji().getName().equals(Constants.DEFAULT_PIN_EMOTE_NAME) && mr.getCount() >= 3) {
                     repostHighlightInChannel(event, false);
                     break;

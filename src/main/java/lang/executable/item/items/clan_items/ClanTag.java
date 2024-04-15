@@ -109,7 +109,8 @@ public class ClanTag extends ClanItem {
                 for (Long id : clan.getClanMemberMap().keySet()) {
                     event.getGuild().addRoleToMember(UserSnowflake.fromId(id), role).complete();
                 }
-                event.getGuild().modifyRolePositions().selectPosition(role).moveTo(event.getGuild().getRoles().size() - (20 + server.getRoleMap().get(Server.IdKeys.ROLE_COLOR_MAP).size())).complete();
+                event.getGuild().modifyRolePositions().selectPosition(role).moveAbove(event.getGuild().getRoleById(server.getId(Server.IdKeys.BOOSTER_ROLE))).complete();
+
             } else {
                 server.getClanTagMap().remove(clan.getTag());
                 Role role = event.getGuild().getRoleById(clan.getRoleId());

@@ -162,6 +162,7 @@ public class InteractionListener extends ListenerAdapter {
                         .addMemberPermissionOverride(user.getUserId(), EnumSet.of(Permission.VIEW_CHANNEL, Permission.MESSAGE_SEND), null)
                         .addRolePermissionOverride(server.getId(Server.IdKeys.TEAM_ROLE), EnumSet.of(Permission.VIEW_CHANNEL, Permission.MESSAGE_SEND), null)
                         .complete();
+                server.addId(Server.IdKeys.MEDIA_CHANNEL, channel.getIdLong());
                 server.getSupportTicketMap().put(channel.getIdLong(), user.getUserId());
                 event.reply(Messages.OPEN_TICKET_SUCCESS.getMessage().formatted(channel.getAsMention())).setEphemeral(true).queue();
                 MessageEmbed embed = EmbedFactory.log("Ticket Erstellung von " + event.getUser().getName(), event.getUser().getEffectiveAvatarUrl(), Messages.LOG_TICKET_CREATED, event.getUser().getAsMention(), channel.getAsMention());
@@ -174,7 +175,6 @@ public class InteractionListener extends ListenerAdapter {
                 User user = server.getUsers().get(event.getUser().getIdLong());
                 user.setPing(!user.isPing());
                 event.reply(Messages.PING_TOGGLE_SUCCESS.getMessage().formatted(user.isPing() ? "aktiviert" : "ausgestellt")).setEphemeral(true).queue();
-                return;
             } else {
                 String move = "gegeben";
                 Constants.ReactionRoles reaction = Constants.ReactionRoles.getEnum(buttonId);

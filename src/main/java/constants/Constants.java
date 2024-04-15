@@ -149,6 +149,7 @@ public class Constants {
     public static final Color COLOR_RED = new Color(219, 18, 79);
     public static final Color COLOR_GOLD = new Color(255, 232, 0);
     public static final Color COLOR_INVISIBLE = new Color(47, 49, 54);
+    public static final String TEST = "TEST";
 
     static {
         ACTIVE_EFFECTS.put(Cooldown.Type.IMAGE_PERMISSION, ImagePermission.class.getAnnotation(ItemProperties.class).emote());
@@ -317,8 +318,8 @@ public class Constants {
         private final String german;
         private final Color color;
         private final String emote;
-        public static java.util.List<ColorRoles> grade1 = java.util.List.of(I_CYAN, I_YELLOW, I_VIOLET, I_LIGHT_BLUE);
-        public static java.util.List<ColorRoles> grade2 = java.util.List.of(II_RED, II_BLACK, II_WHITE, II_ORANGE, II_PINK, II_GREEN);
+        public static final java.util.List<ColorRoles> grade1 = java.util.List.of(I_CYAN, I_YELLOW, I_VIOLET, I_LIGHT_BLUE);
+        public static final java.util.List<ColorRoles> grade2 = java.util.List.of(II_RED, II_BLACK, II_WHITE, II_ORANGE, II_PINK, II_GREEN);
 
         ColorRoles(final String name, final String german, final Color color, final String emote) {
             this.name = name;
@@ -413,7 +414,7 @@ public class Constants {
         SHOW_GAMING_LEAKS("gamingleaks", Button.of(ButtonStyle.SECONDARY, "Gaming Leaks anzeigen", "Gaming Leaks anzeigen", Emoji.fromFormatted("<:icon_400111:400111>")), "any"),
         ;
 
-        public static Map<String, List<ReactionRoles>> categoryMap = new HashMap<>();
+        public static final Map<String, List<ReactionRoles>> categoryMap = new HashMap<>();
         static {
             for(ReactionRoles r : ReactionRoles.values()) {
                 if(categoryMap.containsKey(r.category)) {

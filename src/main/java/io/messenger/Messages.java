@@ -48,7 +48,7 @@ public enum Messages implements ResponseMessage {
     REDEEM_SUCCESS("Du hast erfolgreich mit %s die ***Freundes-Werbe-Aktion*** eingelöst!\n\n%s Du erhältst dafür **1** %s `%s`.\n%s %s's Werbe-Anzahl steigt damit auf **%d** und erhält dafür %s."),
     CLANFOUNDER_QUESTION("Du bist dabei, den Clan **%s** zu gründen.\nHier ist eine Vorschau des Clans. Willst du ihn gründen?"),
     CLANFOUNDER_NAME_QUESTION("Du bist dabei, einen Clan zu gründen. Bitte schicke den gewünschten Namen als Nachricht ab. Unten befindet sich eine Vorschau.\nBitte beachte die Kriterien beim Setzen eines Clannamen:\n\n🔹 Muss 3-15 Zeichen beinhalten\n🔹 Darf nur die Buchstaben a-z (inkl. äöü) enthalten\n🔹 Darf nur die Sonderzeichen '.', '-' und Leerzeichen enthalten."),
-    CLANFOUNDER_SUCCESS("Hinweis: %s"),
+    CLANFOUNDER_SUCCESS("Herzlichen Glückwunsch!\nDu hast erfolgreich den Clan **%s** gegründet. Lade deine Freunde mit `/claninvite` ein!\nDer nächste Schritt ist, einen %s `Clan-Tag` zu setzen!"),
     CLAN_TAG_QUESTION("Willst du den Tag `%s` für deinen Clan **%s** wirklich setzen?"),
     CLAN_TAG_NAME_QUESTION("Du bist dabei, einen Tag für deinen Clan **%s** zu setzen. Bitte schicke den gewünschten Tag als Nachricht ab. Bitte beachte die Kriterien beim Setzen eines Clantags:\n\n🔹 Muss 2-5 Zeichen beinhalten\n🔹 Darf nur die Buchstaben a-z (inkl. äöü) enthalten\n🔹 Darf nur die Sonderzeichen '.' und '-' enthalten\n🔹 Muss sich vom Clannamen unterscheiden"),
     CLAN_TAG_SUCCESS("Erfolgreich den Clantag vom Clan **%s** zu `%s` geändert."),
