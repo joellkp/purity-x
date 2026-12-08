@@ -43,7 +43,7 @@ public abstract class UserCommand extends Command implements Command.AutoComplet
     public void autocomplete(CommandAutoCompleteInteractionEvent event, User user, Server server) {
         switch (event.getFocusedOption().getName()) {
             case "item" -> event.replyChoices(itemChoices(event.getName(), user)).queue();
-            case "menge" -> event.replyChoices(quantityChoices(event, user)).queue();
+            case "menge" -> event.replyChoices(quantityChoices(event, user, server)).queue();
         }
     }
 
@@ -69,24 +69,48 @@ public abstract class UserCommand extends Command implements Command.AutoComplet
                 .toList();
     }
 
-    private static List<Choice> quantityChoices(CommandAutoCompleteInteractionEvent event, User user) {
+    private static List<Choice> quantityChoices(CommandAutoCompleteInteractionEvent event, User user, Server server) {
+        var selected = event.getOption("item");
+        if (selected == null || !ItemHandler.itemExists(selected.getAsString())) {
+            return List.of(new Choice("1", 1));
+        }
+
+        Item item = ItemHandler.makeItem(selected.getAsString());
+        if (event.getName().equals("buy")) {
+            return purchaseQuantityChoices(server.getRateManager(), item, user.getBalance());
+        }
+
         var quantities = new HashSet<Integer>();
         quantities.add(1);
-        var selected = event.getOption("item");
-        if (selected != null && ItemHandler.itemExists(selected.getAsString())) {
-            Item item = ItemHandler.makeItem(selected.getAsString());
-            if (event.getName().equals("buy")) {
-                int affordable = (int) Math.floor(user.getBalance() / item.properties().shopPrice());
-                quantities.add(Math.min(affordable, MAX_PURCHASE_QUANTITY));
-            } else {
-                for (Item owned : user.getInventory()) {
-                    if (owned.getClass() == item.getClass()) {
-                        quantities.add(owned.getAmount());
-                    }
-                }
+        for (Item owned : user.getInventory()) {
+            if (owned.getClass() == item.getClass()) {
+                quantities.add(owned.getAmount());
             }
         }
         return quantities.stream().map(quantity -> new Choice(quantity.toString(), quantity)).toList();
+    }
+
+    static List<Choice> purchaseQuantityChoices(Server.RateManager rates, Item item, double balance) {
+        double unitPrice = rates.quotePurchase(item, 1);
+        boolean canBuyOne = item.properties().shopPrice() > 0 && Double.isFinite(balance)
+                && unitPrice > 0 && unitPrice <= balance;
+        if (!canBuyOne) {
+            return List.of();
+        }
+
+        // Compare whole-order quotes: dividing by a unit price can round down an affordable order.
+        int affordable = 1;
+        int upperBound = MAX_PURCHASE_QUANTITY;
+        while (affordable < upperBound) {
+            int quantity = (affordable + upperBound + 1) / 2;
+            if (rates.quotePurchase(item, quantity) <= balance) {
+                affordable = quantity;
+            } else {
+                upperBound = quantity - 1;
+            }
+        }
+        Choice one = new Choice("1", 1);
+        return affordable == 1 ? List.of(one) : List.of(one, new Choice(Integer.toString(affordable), affordable));
     }
 
     public boolean ownsItem(String itemName) {
