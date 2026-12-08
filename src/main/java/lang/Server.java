@@ -82,6 +82,13 @@ public class Server {
                 && !getIds(IdKeys.VOICE_CHANNEL).contains(id);
     }
 
+    public User commandMember(long memberId, long discordOwnerId) {
+        if (discordOwnerId > 0 && memberId == discordOwnerId) {
+            return users.computeIfAbsent(memberId, User::new);
+        }
+        return users.get(memberId);
+    }
+
     public enum PermissionChange { GRANTED, REVOKED, DENIED }
 
     public synchronized PermissionChange toggleStaffPermission(long guildOwnerId, User actor, User target, Permissions permission) {

@@ -156,7 +156,7 @@ public class CommandHandler {
     public static void handleAutocompleteInteraction(CommandAutoCompleteInteractionEvent event) {
         var guild = event.getGuild();
         var server = guild == null ? null : Server.servers.get(guild.getIdLong());
-        var member = server == null ? null : server.getUsers().get(event.getUser().getIdLong());
+        var member = server == null ? null : server.commandMember(event.getUser().getIdLong(), guild.getOwnerIdLong());
         var factory = commandMap.get(event.getName());
         if (factory instanceof Command.AutoComplete command && member != null
                 && member.hasCommandPermission(guild.getOwnerIdLong(), factory.getClass().getAnnotation(CommandProperties.class).permissions())) {
@@ -169,7 +169,7 @@ public class CommandHandler {
     public static synchronized void handleSlashCommand(SlashCommandInteractionEvent event) {
         var guild = event.getGuild();
         var server = guild == null ? null : Server.servers.get(guild.getIdLong());
-        var member = server == null ? null : server.getUsers().get(event.getUser().getIdLong());
+        var member = server == null ? null : server.commandMember(event.getUser().getIdLong(), guild.getOwnerIdLong());
         var factory = commandMap.get(event.getName());
         if (factory == null || member == null || !member.hasCommandPermission(guild.getOwnerIdLong(),
                 factory.getClass().getAnnotation(CommandProperties.class).permissions())) {

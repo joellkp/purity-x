@@ -65,10 +65,12 @@ class CommunityWorkflowTest {
     @Test
     void freshGuildBootstrapsFromDiscordOwnershipAndDelegatesOnlyStaffRoles() {
         var guild = new Server(42);
-        var owner = new User(7);
+        assertNull(guild.commandMember(9, 7));
+        var owner = guild.commandMember(7, 7);
+        assertSame(owner, guild.getUsers().get(7L));
         var admin = new User(8);
         var member = new User(9);
-        for (var user : List.of(owner, admin, member)) guild.getUsers().put(user.getUserId(), user);
+        for (var user : List.of(admin, member)) guild.getUsers().put(user.getUserId(), user);
         long ownerId = owner.getUserId();
         var permit = PermissionGiveCommand.class.getAnnotation(CommandProperties.class).permissions();
         var reload = ReloadCommand.class.getAnnotation(CommandProperties.class).permissions();
