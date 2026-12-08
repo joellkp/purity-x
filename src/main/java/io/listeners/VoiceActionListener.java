@@ -31,13 +31,16 @@ public class VoiceActionListener extends ListenerAdapter {
 
     public void onGuildVoiceJoin(@NotNull GuildVoiceUpdateEvent event) {
         Server server = Server.servers.get(event.getGuild().getIdLong());
-        VoiceChannel createVoiceChannel = event.getGuild().getVoiceChannelById(server.getId(Server.IdKeys.VOICE_CREATE_CHANNEL));
+        if (server == null) return;
+        long createId = server.getId(Server.IdKeys.VOICE_CREATE_CHANNEL);
+        VoiceChannel createVoiceChannel = createId == 0 ? null : event.getGuild().getVoiceChannelById(createId);
         User user = server.getUsers().get(event.getMember().getIdLong());
+        if (user == null) return;
 
         event.getMember().mute(user.getCooldowns().containsKey(Cooldown.Type.VC_MUTE) || event.getMember().getVoiceState().isGuildMuted()).queue();
 
-        if(event.getChannelJoined().getIdLong() == server.getId(Server.IdKeys.VOICE_CREATE_CHANNEL)) {
-            createVoice(user, event.getMember(), createVoiceChannel, event.getGuild());
+        if(createVoiceChannel != null && event.getChannelJoined().getIdLong() == createId) {
+            createVoice(server, user, event.getMember(), createVoiceChannel, event.getGuild());
         }
 
         if(!user.getCooldowns().containsKey(Cooldown.Type.VOICE_XP) || (user.getCooldowns().containsKey(Cooldown.Type.VOICE_XP)) && user.getCooldown(Cooldown.Type.VOICE_XP).isExpired()) {
@@ -47,8 +50,11 @@ public class VoiceActionListener extends ListenerAdapter {
 
     public void onGuildVoiceLeave(@NotNull GuildVoiceUpdateEvent event) {
         Server server = Server.servers.get(event.getGuild().getIdLong());
-        VoiceChannel createVoiceChannel = event.getGuild().getVoiceChannelById(server.getId(Server.IdKeys.VOICE_CREATE_CHANNEL));
+        if (server == null) return;
+        long createId = server.getId(Server.IdKeys.VOICE_CREATE_CHANNEL);
+        VoiceChannel createVoiceChannel = createId == 0 ? null : event.getGuild().getVoiceChannelById(createId);
         User user = server.getUsers().get(event.getMember().getIdLong());
+        if (user == null) return;
         user.getCooldowns().remove(Cooldown.Type.VOICE_XP);
 
         checkIfChannelEmpty(event.getChannelLeft(), createVoiceChannel, server);
@@ -56,14 +62,14 @@ public class VoiceActionListener extends ListenerAdapter {
 
     public void onGuildVoiceMove(@NotNull GuildVoiceUpdateEvent event) {
         Server server = Server.servers.get(event.getGuild().getIdLong());
+        if (server == null) return;
         User user = server.getUsers().get(event.getMember().getIdLong());
-        VoiceChannel createVoiceChannel = event.getGuild().getVoiceChannelById(server.getId(Server.IdKeys.VOICE_CREATE_CHANNEL));
+        if (user == null) return;
+        long createId = server.getId(Server.IdKeys.VOICE_CREATE_CHANNEL);
+        VoiceChannel createVoiceChannel = createId == 0 ? null : event.getGuild().getVoiceChannelById(createId);
 
-        if(event.getChannelJoined().getIdLong() == server.getId(Server.IdKeys.VOICE_CREATE_CHANNEL)) {
-            createVoice(user, event.getMember(), createVoiceChannel, event.getGuild());
-        } else if(event.getChannelJoined().getMembers().size() == 1 && !server.getIds(Server.IdKeys.VOICE_CHANNEL).contains(event.getChannelJoined().getIdLong())) {
-            user.setVoiceChannelId(event.getChannelJoined().getIdLong());
-            event.getChannelJoined().getPermissionContainer().getManager().putMemberPermissionOverride(user.getUserId(), EnumSet.of(Permission.MANAGE_CHANNEL), null).queueAfter(500, TimeUnit.MILLISECONDS);
+        if(createVoiceChannel != null && event.getChannelJoined().getIdLong() == createId) {
+            createVoice(server, user, event.getMember(), createVoiceChannel, event.getGuild());
         }
 
         if(!user.getCooldowns().containsKey(Cooldown.Type.VOICE_XP) || (user.getCooldowns().containsKey(Cooldown.Type.VOICE_XP)) && user.getCooldown(Cooldown.Type.VOICE_XP).isExpired()) {
@@ -73,20 +79,27 @@ public class VoiceActionListener extends ListenerAdapter {
         checkIfChannelEmpty(event.getChannelLeft(), createVoiceChannel, server);
     }
 
-    public void createVoice(User user, Member member, VoiceChannel createVoiceChannel, Guild guild) {
+    private void createVoice(Server server, User user, Member member, VoiceChannel createVoiceChannel, Guild guild) {
         if(user.getPermissions().contains(Executable.Permissions.USER)) {
             String voiceName = member.getEffectiveName() + "'s Voicechannel";
 
             guild.createVoiceChannel(voiceName, createVoiceChannel.getParentCategory()).queue((voiceChannel) ->
             {
-                guild.moveVoiceMember(member, voiceChannel).queue();
+                long id = voiceChannel.getIdLong();
+                server.registerTemporaryVoiceChannel(id);
+                guild.moveVoiceMember(member, voiceChannel).queue(ignored -> {
+                    user.setVoiceChannelId(id);
+                    voiceChannel.getPermissionContainer().getManager()
+                            .putMemberPermissionOverride(user.getUserId(), EnumSet.of(Permission.MANAGE_CHANNEL), null).queue();
+                }, failure -> checkIfChannelEmpty(voiceChannel, createVoiceChannel, server));
             });
         }
     }
 
     public void checkIfChannelEmpty(AudioChannel channel, VoiceChannel createVoiceChannel, Server server) {
-        if(!server.getIds(Server.IdKeys.VOICE_CHANNEL).contains(channel.getIdLong()) && channel.getMembers().isEmpty() && createVoiceChannel.getIdLong() != channel.getIdLong()) {
-            channel.delete().queue();
+        if (channel != null && createVoiceChannel != null
+                && server.canRemoveTemporaryVoiceChannel(channel.getIdLong(), channel.getMembers().isEmpty())) {
+            channel.delete().queue(ignored -> server.forgetTemporaryVoiceChannel(channel.getIdLong()));
         }
     }
 }

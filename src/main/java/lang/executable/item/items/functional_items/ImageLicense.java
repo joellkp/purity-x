@@ -10,11 +10,11 @@ import lang.executable.item.ItemProperties;
 @ItemProperties(
         name = "Medienlizenz",
         alias = { "ml", "medialicense", "medienlizenz" },
-        emote = "<:icon_400192:400192>",
+        emote = "🖼️",
         description = " ",
         sellValue = 100.0,
-        shopPrice = 250.0,
-        imageUrl = "https://example.invalid/resource/372"
+        shopPrice = 250.0
+
 )
 public class ImageLicense extends Item {
 
@@ -46,7 +46,7 @@ public class ImageLicense extends Item {
     @Override
     public boolean use() {
         Messenger.respond(event, EmbedFactory.errorResponse(command, Messages.Errors.ITEM_NOT_USABLE,
-                this.getClass().getAnnotation(ItemProperties.class).emote(), this.getClass().getAnnotation(ItemProperties.class).name()), true);
+                Item.emoji(this.getClass()), this.getClass().getAnnotation(ItemProperties.class).name()), true);
         return false;
     }
 }

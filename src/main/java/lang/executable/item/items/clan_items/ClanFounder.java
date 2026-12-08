@@ -23,12 +23,12 @@ import java.util.stream.Collectors;
 @ItemProperties(
         name = "Gründungslizenz",
         alias = { "clanfoundation", "cgl", "clanfounder" },
-        emote = "<:icon_400199:400199>",
+        emote = "🛡️",
         description = " ",
         usable = true,
         sellValue = 4000.0,
-        shopPrice = 10000.0,
-        imageUrl = "https://example.invalid/resource/368"
+        shopPrice = 10000.0
+
 )
 public class ClanFounder extends ClanItem {
 
@@ -115,7 +115,7 @@ public class ClanFounder extends ClanItem {
             server.getClanIdMap().put(user.getUserId(), newClan);
             user.getClans().add(newClan);
 
-            response = EmbedFactory.successResponse(command, Messages.CLANFOUNDER_SUCCESS, newClan.getName(), ClanTag.class.getAnnotation(ItemProperties.class).emote());
+            response = EmbedFactory.successResponse(command, Messages.CLANFOUNDER_SUCCESS, newClan.getName(), Item.emoji(ClanTag.class));
             user.removeItemFromInventory(new ClanFounder(), 1);
 
             Messenger.postEvent(false, null, server, EmbedFactory.event("Clangründung", null, null, Messages.Events.CLANCREATION, newClan.getName(), event.getUser().getAsMention(), newEvent.getMessage().getJumpUrl()));

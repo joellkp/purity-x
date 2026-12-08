@@ -11,12 +11,12 @@ import lang.time.Cooldown;
 @ItemProperties(
         name = "Steroide",
         alias = { "steroids", "str", "steroid" },
-        emote = "<:icon_400314:400314>", // ":scroll:",
+        emote = "💪", // ":scroll:",
         description = " ",
         usable = true,
         sellValue = 1000.0,
-        shopPrice = 2500.0,
-        imageUrl = "https://example.invalid/resource/488"
+        shopPrice = 2500.0
+
 )
 public class Steroids extends FunctionalItem {
 
@@ -52,7 +52,7 @@ public class Steroids extends FunctionalItem {
         } else {
             user.getCooldown(Cooldown.Type.STEROIDS).extend(Cooldown.Type.STEROIDS.getDuration().multipliedBy(amount));
         }
-        Messenger.respond(event, EmbedFactory.successResponse(command, Messages.STEROIDS_SUCCESS, amount, Steroids.class.getAnnotation(ItemProperties.class).emote(), user.getCooldown(Cooldown.Type.STEROIDS).getExpireTime().toEpochSecond()), false);
+        Messenger.respond(event, EmbedFactory.successResponse(command, Messages.STEROIDS_SUCCESS, amount, Item.emoji(Steroids.class), user.getCooldown(Cooldown.Type.STEROIDS).getExpireTime().toEpochSecond()), false);
         user.removeItemFromInventory(this, amount - 1);
         return true;
     }

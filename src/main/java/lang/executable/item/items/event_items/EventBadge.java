@@ -10,9 +10,9 @@ import lang.executable.item.ItemProperties;
 @ItemProperties(
         name = "Event Abzeichen",
         alias = { "eventbadge" },
-        emote = "<:icon_400196:400196>",
-        description = " ",
-        imageUrl = "https://example.invalid/resource/371"
+        emote = "🏅",
+        description = " "
+
 )
 public class EventBadge extends Item {
 
@@ -43,16 +43,16 @@ public class EventBadge extends Item {
 
     @Override
     public boolean use() {
-        Messenger.respond(event, EmbedFactory.errorResponse(command, Messages.Errors.ITEM_NOT_USABLE, this.getClass().getAnnotation(ItemProperties.class).emote(), this.getClass().getAnnotation(ItemProperties.class).name()), true);
+        Messenger.respond(event, EmbedFactory.errorResponse(command, Messages.Errors.ITEM_NOT_USABLE, Item.emoji(this.getClass()), this.getClass().getAnnotation(ItemProperties.class).name()), true);
         return false;
     }
 
     @ItemProperties(
             name = "2021 Weihnachten",
             alias = { "eventbadge1christmas2021" },
-            emote = "value_413",
-            description = " ",
-            imageUrl = "https://example.invalid/resource/371"
+            emote = "🏅",
+            description = " "
+
     )
     public static class EventBadge1Christmas2021 extends EventBadge {
 
@@ -72,9 +72,9 @@ public class EventBadge extends Item {
     @ItemProperties(
             name = "2022 Neujahr",
             alias = { "eventbadge2newyear2022" },
-            emote = "value_414",
-            description = " ",
-            imageUrl = "https://example.invalid/resource/371"
+            emote = "🏅",
+            description = " "
+
     )
     public static class EventBadge2NewYear2022 extends EventBadge {
 
@@ -94,9 +94,9 @@ public class EventBadge extends Item {
     @ItemProperties(
             name = "2022 Halloween",
             alias = { "eventbadge2halloween2022" },
-            emote = "value_482",
-            description = " ",
-            imageUrl = "https://example.invalid/resource/483"
+            emote = "🏅",
+            description = " "
+
     )
     public static class EventBadge2Halloween2022 extends EventBadge { // EventBadge3..
 
@@ -115,9 +115,9 @@ public class EventBadge extends Item {
     @ItemProperties(
             name = "1. Jubiläum",
             alias = { "eventbadge1styear" },
-            emote = "<:icon_400114:400114>",
-            description = " ",
-            imageUrl = "https://example.invalid/resource/484"
+            emote = "🏅",
+            description = " "
+
     )
     public static class EventBadge4Anniv1 extends EventBadge {
 
@@ -133,4 +133,3 @@ public class EventBadge extends Item {
         }
     }
 }
-

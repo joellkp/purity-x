@@ -7,7 +7,7 @@ import lang.executable.item.ItemProperties;
 @ItemProperties(
         name = "Schlüssel",
         alias = { "k", "key" },
-        emote = "value_294",
+        emote = "📦",
         description = " ",
         sellValue = 0.0,
         shopPrice = 0.0

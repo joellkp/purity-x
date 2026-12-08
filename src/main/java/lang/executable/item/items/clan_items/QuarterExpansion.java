@@ -15,12 +15,12 @@ import java.util.List;
 @ItemProperties(
         name = "Quartierausbau",
         alias = { "quarterexpansion", "quex" },
-        emote = "<:icon_400200:400200>",
+        emote = "🏠",
         description = " ",
         usable = true,
         sellValue = 10000.0,
-        shopPrice = 100000.0,
-        imageUrl = "https://example.invalid/resource/369"
+        shopPrice = 100000.0
+
 )
 public class QuarterExpansion extends ClanItem {
 
@@ -61,7 +61,7 @@ public class QuarterExpansion extends ClanItem {
 
     @Override
     public boolean use() {
-        Messenger.respond(this, event, EmbedFactory.askResponse(command, Messages.QUARTEREXPANSION_QUESTION, QuarterExpansion.class.getAnnotation(ItemProperties.class).emote(), clanCommand.getClan().getName()), List.of(ActionRowFactory.acceptButtons("Benutzen", null)), Session.ResponseType.BUTTON);
+        Messenger.respond(this, event, EmbedFactory.askResponse(command, Messages.QUARTEREXPANSION_QUESTION, Item.emoji(QuarterExpansion.class), clanCommand.getClan().getName()), List.of(ActionRowFactory.acceptButtons("Benutzen", null)), Session.ResponseType.BUTTON);
         return false;
     }
 
@@ -72,9 +72,9 @@ public class QuarterExpansion extends ClanItem {
         if(newEvent.getButton().getId().startsWith("y") && isEligible()) {
             clanCommand.getClan().setUserLimit(25);
 
-            response = EmbedFactory.successResponse(command, Messages.QUARTEREXPANSION_SUCCESS, QuarterExpansion.class.getAnnotation(ItemProperties.class).emote(), clanCommand.getClan().getName());
+            response = EmbedFactory.successResponse(command, Messages.QUARTEREXPANSION_SUCCESS, Item.emoji(QuarterExpansion.class), clanCommand.getClan().getName());
             user.removeItemFromInventory(new QuarterExpansion(), 1);
-            Messenger.postEvent(false, null, server, EmbedFactory.event("Clanquartier Erweiterung", null, QuarterExpansion.class.getAnnotation(ItemProperties.class).imageUrl(), Messages.Events.CLANQUARTEREXPANSION, clanCommand.getClan().getName(), QuarterExpansion.class.getAnnotation(ItemProperties.class).emote(), newEvent.getMessage().getJumpUrl()));
+            Messenger.postEvent(false, null, server, EmbedFactory.event("Clanquartier Erweiterung", null, Item.imageUrl(QuarterExpansion.class), Messages.Events.CLANQUARTEREXPANSION, clanCommand.getClan().getName(), Item.emoji(QuarterExpansion.class), newEvent.getMessage().getJumpUrl()));
 
         } else {
             response = EmbedFactory.cancelResponse(command);

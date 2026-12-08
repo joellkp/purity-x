@@ -1,17 +1,9 @@
 package io.messenger;
 
-import constants.Constants;
-import lang.executable.item.ItemProperties;
-import lang.executable.item.items.functional_items.ImageLicense;
+import constants.BotConfig;
+import lang.executable.item.Item;
 import lang.executable.item.items.functional_items.Lootbox;
 import lang.executable.item.items.functional_items.Pin;
-import lang.executable.item.items.functional_items.XpBoost;
-import lang.executable.item.items.self_items.ColorChooser1;
-import lang.executable.item.items.self_items.ColorChooser2;
-import lang.executable.item.items.self_items.ColorChooser3;
-import lang.executable.item.items.valuable_items.Jewelry;
-import lang.executable.item.items.valuable_items.Junk;
-import lang.executable.item.items.valuable_items.Metal;
 
 public enum Messages implements ResponseMessage {
 
@@ -109,7 +101,7 @@ public enum Messages implements ResponseMessage {
 
     @Override
     public String getMessage() {
-        return message;
+        return BotConfig.text("message." + getDeclaringClass().getSimpleName() + "." + name(), message);
     }
 
     public enum Errors implements ResponseMessage {
@@ -184,7 +176,7 @@ public enum Messages implements ResponseMessage {
 
         @Override
         public String getMessage() {
-            return message;
+            return BotConfig.text("message." + getDeclaringClass().getSimpleName() + "." + name(), message);
         }
     }
 
@@ -210,7 +202,7 @@ public enum Messages implements ResponseMessage {
 
         @Override
         public String getMessage() {
-            return message;
+            return BotConfig.text("message." + getDeclaringClass().getSimpleName() + "." + name(), message);
         }
 
     }
@@ -256,45 +248,36 @@ public enum Messages implements ResponseMessage {
 
         @Override
         public String getMessage() {
-            return message;
+            return BotConfig.text("message." + getDeclaringClass().getSimpleName() + "." + name(), message);
         }
     }
 
     public enum Random implements ResponseMessage {
 
-        COLOR("Hinweis: %s %s %s"
-                        .formatted(ColorChooser1.class.getAnnotation(ItemProperties.class).emote(), ColorChooser2.class.getAnnotation(ItemProperties.class).emote(), ColorChooser3.class.getAnnotation(ItemProperties.class).emote())),
-        ADVERTISE("Hinweis 478" +
-                "Hinweis 479"),
-        CLAN("Hinweis: %s"
-                .formatted(Constants.CURRENCY_EMOTE)),
-        MEDIA("Hinweis: %s %s"
-                .formatted(ImageLicense.class.getAnnotation(ItemProperties.class).emote(), Constants.CURRENCY_EMOTE)),
-        XP_BOOST("Hinweis: %s"
-                .formatted(XpBoost.class.getAnnotation(ItemProperties.class).emote())),
-        PIN("Hinweis: %s"
-                .formatted(Pin.class.getAnnotation(ItemProperties.class).emote())),
-        VOICE("Mit Sprachkanal-Befehlen verwaltest du deinen eigenen Kanal." +
-                "Hinweis 480"),
+        COLOR("Mit Farbgegenständen kannst du deine Profilfarbe ändern."),
+        ADVERTISE("Mit /info findest du Informationen zum Bot."),
+        CLAN("In einem Clan kannst du gemeinsam Erfahrung sammeln."),
+        MEDIA("Für Medienbeiträge kannst du eine Bildlizenz verwenden."),
+        XP_BOOST("Ein XP-Boost erhöht vorübergehend deinen Erfahrungsgewinn."),
+        PIN("Mit Pins kannst du einen Beitrag für die Highlights vorschlagen."),
+        VOICE("Mit Sprachkanal-Befehlen verwaltest du deinen eigenen Kanal."),
         FEEDBACK("Teile Ideen im Feedback-Kanal des Servers."),
         FEEDBACK_2("Beschreibe dein Feedback möglichst konkret."),
         LEVEL("Deinen Fortschritt findest du in deinem Profil."),
-        CURRENCY_1("Hinweis: %s".formatted(Constants.CURRENCY_EMOTE)),
-        CURRENCY_2("Hinweis: %s %s %s %s"
-                .formatted(Constants.CURRENCY_EMOTE, Junk.class.getAnnotation(ItemProperties.class).emote(), Metal.class.getAnnotation(ItemProperties.class).emote(), Jewelry.class.getAnnotation(ItemProperties.class).emote())),
-        LOOTBOX_1("Hinweis: %s".formatted(Lootbox.class.getAnnotation(ItemProperties.class).emote())),
-        LOOTBOX_2("Hinweis: %s".formatted(Lootbox.class.getAnnotation(ItemProperties.class).emote())),
-        LOOTBOX_3("Hinweis: %s".formatted(Lootbox.class.getAnnotation(ItemProperties.class).emote())),
-        LOOTBOX_4("Hinweis: %s".formatted(Lootbox.class.getAnnotation(ItemProperties.class).emote())),
-        LOOTBOX_5("Hinweis: %s".formatted(Lootbox.class.getAnnotation(ItemProperties.class).emote())),
-        LOOTBOX_7("Hinweis: %s".formatted(Lootbox.class.getAnnotation(ItemProperties.class).emote())),
-        LOOTBOX_8("Hinweis: %s".formatted(Lootbox.class.getAnnotation(ItemProperties.class).emote())),
-        LOOTBOX_9("Hinweis: %s".formatted(Lootbox.class.getAnnotation(ItemProperties.class).emote())),
-        LOOTBOX_10("Hinweis: %s".formatted(Lootbox.class.getAnnotation(ItemProperties.class).emote())),
-        LOOTBOX_11("Hinweis: %s".formatted(Lootbox.class.getAnnotation(ItemProperties.class).emote())),
-        LOOTBOX_12("Hinweis: %s".formatted(Lootbox.class.getAnnotation(ItemProperties.class).emote())),
-        LOOTBOX_13("Hinweis: %s".formatted(Lootbox.class.getAnnotation(ItemProperties.class).emote())),
-        ;
+        CURRENCY_1("Prüfe deinen Kontostand vor dem Einkauf."),
+        CURRENCY_2("Die Verkaufspreise der Wertgegenstände können sich ändern."),
+        LOOTBOX_1("Deine Gegenstände findest du im Inventar."),
+        LOOTBOX_2("Im Shop siehst du die verfügbaren Gegenstände."),
+        LOOTBOX_3("Eine Lootbox enthält zufällige Gegenstände."),
+        LOOTBOX_4("Deine Gegenstände findest du im Inventar."),
+        LOOTBOX_5("Im Shop siehst du die verfügbaren Gegenstände."),
+        LOOTBOX_7("Deine Gegenstände findest du im Inventar."),
+        LOOTBOX_8("Im Shop siehst du die verfügbaren Gegenstände."),
+        LOOTBOX_9("Eine Lootbox enthält zufällige Gegenstände."),
+        LOOTBOX_10("Deine Gegenstände findest du im Inventar."),
+        LOOTBOX_11("Im Shop siehst du die verfügbaren Gegenstände."),
+        LOOTBOX_12("Eine Lootbox enthält zufällige Gegenstände."),
+        LOOTBOX_13("Deine Gegenstände findest du im Inventar.");
 
         private final String message;
 
@@ -304,7 +287,7 @@ public enum Messages implements ResponseMessage {
 
         @Override
         public String getMessage() {
-            return message;
+            return BotConfig.text("message." + getDeclaringClass().getSimpleName() + "." + name(), message);
         }
     }
 }

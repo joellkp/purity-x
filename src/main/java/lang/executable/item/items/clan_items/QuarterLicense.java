@@ -22,12 +22,12 @@ import java.util.List;
 @ItemProperties(
         name = "Quartierlizenz",
         alias = { "quarterlicense", "quli" },
-        emote = "<:icon_400190:400190>",
+        emote = "🏠",
         description = " ",
         usable = true,
         sellValue = 5000.0,
-        shopPrice = 50000.0,
-        imageUrl = "https://example.invalid/resource/370"
+        shopPrice = 50000.0
+
 )
 public class QuarterLicense extends ClanItem {
 
@@ -68,7 +68,7 @@ public class QuarterLicense extends ClanItem {
 
     @Override
     public boolean use() {
-        Messenger.respond(this, event, EmbedFactory.askResponse(command, Messages.QUARTERLICENSE_QUESTION, QuarterLicense.class.getAnnotation(ItemProperties.class).emote(), clanCommand.getClan().getName()), List.of(ActionRowFactory.acceptButtons("Benutzen", null)), Session.ResponseType.BUTTON);
+        Messenger.respond(this, event, EmbedFactory.askResponse(command, Messages.QUARTERLICENSE_QUESTION, Item.emoji(QuarterLicense.class), clanCommand.getClan().getName()), List.of(ActionRowFactory.acceptButtons("Benutzen", null)), Session.ResponseType.BUTTON);
         return false;
     }
 
@@ -94,8 +94,8 @@ public class QuarterLicense extends ClanItem {
             clan.setTextMessageChannelId(channel.getIdLong());
             clan.setUserLimit(10);
 
-            response = EmbedFactory.successResponse(command, Messages.QUARTERLICENSE_SUCCESS, QuarterLicense.class.getAnnotation(ItemProperties.class).emote(), clan.getName(), channel.getAsMention());
-            Messenger.postEvent(false, null, server, EmbedFactory.event("Clanquartier Erstellung", null, QuarterLicense.class.getAnnotation(ItemProperties.class).imageUrl(), Messages.Events.CLANQUARTERCREATION, clanCommand.getClan().getName(), QuarterLicense.class.getAnnotation(ItemProperties.class).emote(), newEvent.getMessage().getJumpUrl()));
+            response = EmbedFactory.successResponse(command, Messages.QUARTERLICENSE_SUCCESS, Item.emoji(QuarterLicense.class), clan.getName(), channel.getAsMention());
+            Messenger.postEvent(false, null, server, EmbedFactory.event("Clanquartier Erstellung", null, Item.imageUrl(QuarterLicense.class), Messages.Events.CLANQUARTERCREATION, clanCommand.getClan().getName(), Item.emoji(QuarterLicense.class), newEvent.getMessage().getJumpUrl()));
 
             user.removeItemFromInventory(new QuarterLicense(), 1);
         } else {

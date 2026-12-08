@@ -76,7 +76,7 @@ public class SellCommand extends UserCommand  {
             case "Jewelry" -> money = server.getRateManager().getJewelryRate() * amount;
             default -> money = item.getClass().getAnnotation(ItemProperties.class).sellValue() * amount;
         }
-        MessageEmbed embed = EmbedFactory.askResponse(this, Messages.SELL_ITEM_QUESTION, item.getClass().getAnnotation(ItemProperties.class).emote(), item.getClass().getAnnotation(ItemProperties.class).name(), amount, money, Constants.CURRENCY_EMOTE);
+        MessageEmbed embed = EmbedFactory.askResponse(this, Messages.SELL_ITEM_QUESTION, Item.emoji(item.getClass()), item.getClass().getAnnotation(ItemProperties.class).name(), amount, money, Constants.CURRENCY_EMOTE);
         Messenger.respond(this, event, embed, List.of(ActionRowFactory.acceptButtons("Verkaufen", null)), Session.ResponseType.BUTTON);
         return true;
     }
@@ -95,7 +95,7 @@ public class SellCommand extends UserCommand  {
                 server.getRateManager().changeRate(item, amount, true);
             }
             Messenger.edit((ButtonInteractionEvent) session.getNewEvent(),
-                    EmbedFactory.successResponse(this, Messages.SELL_ITEM_SUCCESS, item.getClass().getAnnotation(ItemProperties.class).emote(), item.getClass().getAnnotation(ItemProperties.class).name(), amount, money, Constants.CURRENCY_EMOTE, user.getBalance(), Constants.CURRENCY_EMOTE),
+                    EmbedFactory.successResponse(this, Messages.SELL_ITEM_SUCCESS, Item.emoji(item.getClass()), item.getClass().getAnnotation(ItemProperties.class).name(), amount, money, Constants.CURRENCY_EMOTE, user.getBalance(), Constants.CURRENCY_EMOTE),
                     List.of(((ButtonInteractionEvent) session.getNewEvent()).getMessage().getActionRows().get(0).asDisabled()));
         } else {
             Messenger.edit((ButtonInteractionEvent) session.getNewEvent(),
@@ -109,7 +109,7 @@ public class SellCommand extends UserCommand  {
         if(item.getClass().getAnnotation(ItemProperties.class).sellValue() > 0.0) {
             return true;
         }
-        response = EmbedFactory.errorResponse(this, Messages.Errors.ITEM_NOT_SELLABLE, item.getClass().getAnnotation(ItemProperties.class).emote(), item.getClass().getAnnotation(ItemProperties.class).name());
+        response = EmbedFactory.errorResponse(this, Messages.Errors.ITEM_NOT_SELLABLE, Item.emoji(item.getClass()), item.getClass().getAnnotation(ItemProperties.class).name());
         return false;
     }
 }

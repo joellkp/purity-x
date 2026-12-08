@@ -16,11 +16,11 @@ import net.dv8tion.jda.api.events.message.react.MessageReactionAddEvent;
 @ItemProperties(
         name = "Pin",
         alias = { "stecknadel", "pind", "pin" },
-        emote = "<:icon_400198:400198>",
+        emote = "📌",
         description = " ",
         sellValue = 20.0,
-        shopPrice = 75.0,
-        imageUrl = "https://example.invalid/resource/378"
+        shopPrice = 75.0
+
 )
 public class Pin extends Item {
 
@@ -51,7 +51,7 @@ public class Pin extends Item {
 
     @Override
     public boolean use() {
-        Messenger.respond(event, EmbedFactory.errorResponse(command, Messages.Errors.ITEM_NOT_USABLE, this.getClass().getAnnotation(ItemProperties.class).emote(), this.getClass().getAnnotation(ItemProperties.class).name()), true);
+        Messenger.respond(event, EmbedFactory.errorResponse(command, Messages.Errors.ITEM_NOT_USABLE, Item.emoji(this.getClass()), this.getClass().getAnnotation(ItemProperties.class).name()), true);
         return false;
     }
 
@@ -72,10 +72,10 @@ public class Pin extends Item {
     public void checkForEnoughReactions(MessageReactionAddEvent event) {
         event.retrieveMessage().queue((message) -> {
             for(MessageReaction mr : message.getReactions()) {
-                if(mr.getEmoji().getName().equals(Constants.LOCK_EMOTE_NAME.split(":")[0])) {
+                if(mr.getEmoji().getFormatted().equals(Constants.LOCK_EMOTE_NAME)) {
                     return;
                 }
-                if(mr.getEmoji().getName().equals(Constants.DEFAULT_PIN_EMOTE_NAME) && mr.getCount() >= 3) {
+                if(mr.getEmoji().getFormatted().equals(Constants.DEFAULT_PIN_EMOTE_NAME) && mr.getCount() >= 3) {
                     repostHighlightInChannel(event, false);
                     break;
                 }

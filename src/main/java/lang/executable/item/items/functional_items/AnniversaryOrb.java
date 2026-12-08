@@ -17,10 +17,10 @@ import java.util.List;
 @ItemProperties(
         name = "Jubiläumsorb",
         alias = { "orb" },
-        emote = "<:icon_400115:400115>",
+        emote = "🔮",
         description = " ",
-        usable = true,
-        imageUrl = "https://example.invalid/resource/485"
+        usable = true
+
 )
 public class AnniversaryOrb extends FunctionalItem {
 
@@ -52,8 +52,8 @@ public class AnniversaryOrb extends FunctionalItem {
         String itemString = EmbedUtil.itemsToStringFormatted(EmbedUtil.sortItemList(itemList), false);
 
         Messenger.respond(event, EmbedFactory.violetEmbed(command, Constants.SPECIAL_EVENT_EMOTES, Messages.ORB_SUCCESS,
-                this.getClass().getAnnotation(ItemProperties.class).imageUrl(), event.getUser().getAsMention(),
-                AnniversaryOrb.class.getAnnotation(ItemProperties.class).emote(), itemString, Constants.CURRENCY_EMOTE, Constants.HEART_EMOTE), false);
+                Item.imageUrl(this.getClass()), event.getUser().getAsMention(),
+                Item.emoji(AnniversaryOrb.class), itemString, Constants.CURRENCY_EMOTE, Constants.HEART_EMOTE), false);
 
         user.addItemsToInventory(itemList);
         user.setBalance(user.getBalance() + (3650.0 * amount));

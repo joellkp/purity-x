@@ -1,10 +1,11 @@
 package io.db;
 
+import com.google.gson.JsonParser;
 import com.google.gson.FieldNamingPolicy;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
-import constants.Constants;
-import io.listeners.MessageListener;
+import constants.BotConfig;
+import io.listeners.MessageListener.MessageLog;
 import lang.Clan;
 import lang.PurityBot;
 import lang.Server;
@@ -12,179 +13,129 @@ import lang.executable.item.Item;
 import org.apache.commons.io.FileUtils;
 
 import java.io.File;
-import java.io.FileReader;
-import java.io.FileWriter;
 import java.io.IOException;
-import java.time.OffsetDateTime;
+import java.io.Reader;
+import java.io.Writer;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.NoSuchFileException;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
-import java.util.HashMap;
+import java.util.UUID;
 
-public class DataManager {
+public final class DataManager {
+    private static final Gson JSON = new GsonBuilder()
+            .setFieldNamingPolicy(FieldNamingPolicy.LOWER_CASE_WITH_UNDERSCORES)
+            .setPrettyPrinting()
+            .registerTypeAdapter(Item.class, new Item.ItemAdapter())
+            .registerTypeAdapter(Clan.class, new Clan.ClanAdapter())
+            .create();
 
-    public static FileReader reader;
-    public static FileWriter writer;
+    private DataManager() {}
 
-    public synchronized static void createBackup() throws IOException {
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd_MM_yyyy_HH_mm_ss");
-        String now = OffsetDateTime.now().format(formatter);
-
-        File source = new File(Constants.PATH);
-        new File(Constants.BACKUP_PATH + now).mkdirs();
-        File destination = new File(Constants.BACKUP_PATH + now);
-
-        FileUtils.copyDirectory(source, destination);
-
-        System.out.println("Hinweis 13" + OffsetDateTime.now());
+    private static String timestamp() {
+        return LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss")) + "-" + UUID.randomUUID();
     }
 
-    public synchronized static void updateData() {
-        for (Server server : Server.servers.values()) {
-            try {
-                Thread.sleep(100);
-                storeServer(server);
-            } catch(Exception e) {
-                e.printStackTrace();
-            }
-        }
-        storeStats();
-         
-    }
-
-    public synchronized static PurityBot.Stats loadStats() {
-        Gson gson = new GsonBuilder()
-                .setFieldNamingPolicy(FieldNamingPolicy.LOWER_CASE_WITH_UNDERSCORES)
-                .setPrettyPrinting()
-                .create();
+    public static synchronized void createBackup() throws IOException {
+        Path parent = BotConfig.backupDir();
+        Files.createDirectories(parent);
+        Path staging = Files.createTempDirectory(parent, ".pending-");
         try {
-            reader = new FileReader(Constants.PATH + "stats.json");
+            FileUtils.copyDirectory(BotConfig.dataDir().toFile(), staging.toFile());
+            Files.move(staging, parent.resolve(timestamp()), StandardCopyOption.ATOMIC_MOVE);
+        } finally {
+            if (Files.exists(staging)) FileUtils.deleteDirectory(staging.toFile());
+        }
+    }
 
-            PurityBot.Stats stats = gson.fromJson(reader, PurityBot.Stats.class);
+    static <T> T read(Path file, Class<T> type) throws IOException {
+        try (Reader reader = Files.newBufferedReader(file, StandardCharsets.UTF_8)) {
+            var document = JsonParser.parseReader(reader);
+            if (type == Server.class) {
+                if (!document.isJsonObject()) throw new IOException("Expected a guild object");
+                var guild = document.getAsJsonObject();
+                if (!guild.has("server_id") || !guild.get("server_id").isJsonPrimitive()
+                        || !guild.get("server_id").getAsJsonPrimitive().isNumber()
+                        || !guild.get("server_id").getAsString().matches("[1-9][0-9]*")
+                        || !guild.has("users") || !guild.get("users").isJsonObject()) {
+                    throw new IOException("Guild save is missing a valid server ID or member map");
+                }
+            }
+            T result = JSON.fromJson(document, type);
+            if (result instanceof Server server) {
+                for (var entry : server.getUsers().entrySet()) {
+                    if (entry.getKey() <= 0 || entry.getValue() == null || entry.getValue().getUserId() != entry.getKey()) {
+                        throw new IOException("Guild member ID does not match its stored key");
+                    }
+                }
+            }
+            if (result == null) throw new IOException("Empty JSON document");
+            return result;
+        } catch (RuntimeException e) {
+            throw new IOException("Cannot decode " + type.getSimpleName() + " document", e);
+        }
+    }
 
-            reader.close();
+    static void write(Path target, Object data) throws IOException {
+        Path parent = target.toAbsolutePath().getParent();
+        Files.createDirectories(parent);
+        Path staging = Files.createTempFile(parent, ".pending-", ".tmp");
+        try {
+            try (Writer writer = Files.newBufferedWriter(staging, StandardCharsets.UTF_8)) {
+                JSON.toJson(data, writer);
+            }
+            Files.move(staging, target, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+        } finally {
+            Files.deleteIfExists(staging);
+        }
+    }
+
+    public static synchronized Server loadServer(long id) throws IOException {
+        try {
+            Server server = read(BotConfig.dataDir().resolve("server/" + id + ".json"), Server.class);
+            if (server.getServerId() != id) throw new IOException("Stored guild ID does not match the requested guild");
+            return server;
+        } catch (NoSuchFileException absent) {
+            return new Server(id);
+        }
+    }
+
+    public static synchronized PurityBot.Stats loadStats() throws IOException {
+        try {
+            PurityBot.Stats stats = read(BotConfig.dataDir().resolve("stats.json"), PurityBot.Stats.class);
+            stats.makeMap();
             return stats;
-        } catch(Exception e) {
-            e.printStackTrace();
+        } catch (NoSuchFileException absent) {
             return new PurityBot.Stats();
         }
     }
 
+    public static synchronized Server loadServerFromFile(File file) throws IOException {
+        return read(file.toPath(), Server.class);
+    }
 
-    public synchronized static Server loadServer(Long serverId) {
-        Gson gson = new GsonBuilder()
-                .setFieldNamingPolicy(FieldNamingPolicy.LOWER_CASE_WITH_UNDERSCORES)
-                .setPrettyPrinting()
-                .registerTypeAdapter(Item.class, new Item.ItemAdapter())
-                .registerTypeAdapter(Clan.class, new Clan.ClanAdapter())
-                .create();
-        try {
-            reader = new FileReader(Constants.PATH + "server/" + serverId + ".json");
-
-            Server server = gson.fromJson(reader, Server.class);
-            reader.close();
-            return server;
-        } catch(Exception e) {
-            e.printStackTrace();
-            return null;
+    static void storeServer(Path target, Server server) throws IOException {
+        synchronized (server) {
+            write(target, server);
         }
     }
 
-    
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-    public synchronized static void storeServer(Server server) {
-        Gson gson = new GsonBuilder()
-                .setFieldNamingPolicy(FieldNamingPolicy.LOWER_CASE_WITH_UNDERSCORES)
-                .setPrettyPrinting()
-                .registerTypeAdapter(Item.class, new Item.ItemAdapter())
-                .registerTypeAdapter(Clan.class, new Clan.ClanAdapter())
-                .create();
-        try {
-
-            writer = new FileWriter(Constants.PATH + "server/" + server.getServerId() + ".json");
-
-            gson.toJson(server, writer);
-            writer.close();
-        } catch(IOException e) {
-            e.printStackTrace();
+    public static synchronized void updateData() throws IOException {
+        for (Server server : Server.servers.values()) {
+            storeServer(BotConfig.dataDir().resolve("server/" + server.getServerId() + ".json"), server);
+        }
+        synchronized (PurityBot.stats) {
+            write(BotConfig.dataDir().resolve("stats.json"), PurityBot.stats);
         }
     }
 
-    public synchronized static void storeStats() {
-        Gson gson = new GsonBuilder()
-                .setFieldNamingPolicy(FieldNamingPolicy.LOWER_CASE_WITH_UNDERSCORES)
-                .setPrettyPrinting()
-                .create();
-        try {
-            writer = new FileWriter(Constants.PATH + "stats.json");
-
-            gson.toJson(PurityBot.stats, writer);
-            writer.close();
-        } catch(IOException e) {
-            e.printStackTrace();
-        }
-    }
-
-
-    public synchronized static void storeMessages() {
-        Gson gson = new GsonBuilder()
-                .setFieldNamingPolicy(FieldNamingPolicy.LOWER_CASE_WITH_UNDERSCORES)
-                .setPrettyPrinting()
-                .registerTypeAdapter(Item.class, new Item.ItemAdapter())
-                .registerTypeAdapter(Clan.class, new Clan.ClanAdapter())
-                .create();
-        try {
-            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd_MM_yyyy");
-            String now = OffsetDateTime.now().format(formatter);
-
-            writer = new FileWriter(Constants.PATH + "messages/logs" + now + ".json");
-
-            MessageListener.MessageLog.pause();
-            gson.toJson(MessageListener.MessageLog.messages, writer);
-            writer.close();
-            MessageListener.MessageLog.messages = new HashMap<>();
-            MessageListener.MessageLog.resume();
-        } catch(IOException e) {
-            e.printStackTrace();
-        }
-    }
-
-    public synchronized static Server loadServerFromFile(File file) {
-        Gson gson = new GsonBuilder()
-                .setFieldNamingPolicy(FieldNamingPolicy.LOWER_CASE_WITH_UNDERSCORES)
-                .setPrettyPrinting()
-                .registerTypeAdapter(Item.class, new Item.ItemAdapter())
-                .registerTypeAdapter(Clan.class, new Clan.ClanAdapter())
-                .create();
-        try {
-            reader = new FileReader(file.getAbsolutePath());
-
-            Server server = gson.fromJson(reader, Server.class);
-            reader.close();
-            return server;
-        } catch(IOException e) {
-            e.printStackTrace();
-            return null;
-        }
+    public static synchronized void storeMessages() throws IOException {
+        var entries = MessageLog.snapshot();
+        if (entries.isEmpty()) return;
+        write(BotConfig.dataDir().resolve("messages/logs" + timestamp() + ".json"), entries);
+        MessageLog.acknowledge(entries);
     }
 }

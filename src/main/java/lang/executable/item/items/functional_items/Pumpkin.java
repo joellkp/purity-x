@@ -1,5 +1,6 @@
 package lang.executable.item.items.functional_items;
 
+import constants.BotConfig;
 import constants.Constants;
 import io.messenger.EmbedFactory;
 import io.messenger.Messages;
@@ -18,10 +19,10 @@ import java.util.concurrent.TimeUnit;
 @ItemProperties(
         name = "Kürbis",
         alias = { "pumpkin", "kuerbis" },
-        emote = "<:icon_400109:400109>",
+        emote = "🎃",
         description = " ",
-        usable = true,
-        imageUrl = "https://example.invalid/resource/486"
+        usable = true
+
 )
 public class Pumpkin extends FunctionalItem {
 
@@ -48,13 +49,13 @@ public class Pumpkin extends FunctionalItem {
 
     @Override
     public boolean use() {
-        String imageUrl = this.getClass().getAnnotation(ItemProperties.class).imageUrl();
-        String imageUrl2 = "https://example.invalid/resource/487";
+        String imageUrl = Item.imageUrl(this.getClass());
+        String imageUrl2 = BotConfig.text("image.item.Pumpkin.opened", null);
         List<Item> itemList = new ArrayList<>(List.of(new EventBadge.EventBadge2Halloween2022(1), new ImageLicenseBox(amount * 2), new Lootbox(amount * 5), new XpBoost(amount * 3), new Steroids(amount)));
         String itemString = EmbedUtil.itemsToStringFormatted(EmbedUtil.sortItemList(itemList), false);
 
-        MessageEmbed messageOne = EmbedFactory.violetEmbed(command, Constants.SPECIAL_EVENT_EMOTES, Messages.PUMPKIN_1, imageUrl, event.getUser().getAsMention(), this.getClass().getAnnotation(ItemProperties.class).emote());
-        MessageEmbed messageTwo = EmbedFactory.violetEmbed(command, Constants.SPECIAL_EVENT_EMOTES, Messages.PUMPKIN_2, imageUrl2, event.getUser().getAsMention(), this.getClass().getAnnotation(ItemProperties.class).emote(), itemString, Constants.CURRENCY_EMOTE);
+        MessageEmbed messageOne = EmbedFactory.violetEmbed(command, Constants.SPECIAL_EVENT_EMOTES, Messages.PUMPKIN_1, imageUrl, event.getUser().getAsMention(), Item.emoji(this.getClass()));
+        MessageEmbed messageTwo = EmbedFactory.violetEmbed(command, Constants.SPECIAL_EVENT_EMOTES, Messages.PUMPKIN_2, imageUrl2, event.getUser().getAsMention(), Item.emoji(this.getClass()), itemString, Constants.CURRENCY_EMOTE);
 
         Messenger.respondWithoutQueue(event, messageOne).queue((reply) -> {
                     reply.editOriginalEmbeds(messageTwo).queueAfter(2, TimeUnit.SECONDS);

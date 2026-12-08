@@ -63,14 +63,14 @@ public class ItemHandler {
 
         for(ItemFactory item : itemList) {
 
-            String name = item.getClass().getAnnotation(ItemProperties.class).name().toLowerCase();
+            String name = item.getClass().getAnnotation(ItemProperties.class).name().toLowerCase(java.util.Locale.ROOT);
             String[] aliases = item.getClass().getAnnotation(ItemProperties.class).alias();
 
-            itemMap.put(item.getClass().getSimpleName().toLowerCase(), item);
+            itemMap.put(item.getClass().getSimpleName().toLowerCase(java.util.Locale.ROOT), item);
             itemMap.put(name, item);
             if(aliases != null) {
                 for(String a : aliases) {
-                    itemMap.put(a.toLowerCase(), item);
+                    itemMap.put(a.toLowerCase(java.util.Locale.ROOT), item);
                 }
             }
         }
@@ -89,11 +89,11 @@ public class ItemHandler {
     }
 
     public static Item makeItem(String itemName) {
-        return itemMap.get(itemName.toLowerCase()).newInstance();
+        return itemMap.get(itemName.toLowerCase(java.util.Locale.ROOT)).newInstance();
     }
 
     public static boolean itemExists(String itemName) {
-        return itemMap.containsKey(itemName);
+        return itemName != null && itemMap.containsKey(itemName.toLowerCase(java.util.Locale.ROOT));
     }
 
     public static boolean checkIfItemOwned(String itemName, User user) {

@@ -6,33 +6,19 @@ import lang.time.Session;
 import net.dv8tion.jda.api.entities.Activity;
 
 import java.io.IOException;
-import java.time.OffsetDateTime;
+import java.time.LocalDate;
 
 public class GuildMaintenance implements Runnable {
 
-    private static volatile boolean running = true;
-    private static volatile boolean paused = false;
-    private static int index = 0;
-    private static final Object reloader = new Object();
+    private int index;
 
     @Override
-    public synchronized void run() {
-
-        OffsetDateTime now = OffsetDateTime.now();
-        OffsetDateTime tomorrow = now.minusHours(now.getHour()).minusMinutes(now.getMinute()).minusSeconds(now.getSecond()).plusDays(1);
+    public void run() {
+        LocalDate processedDate = LocalDate.now();
+        boolean archivePending = false;
 
         int i = 0, j = 0, k = 0, l = 0, m = 0;
-        while (running) {
-            synchronized(reloader) {
-                if(paused) {
-                    try {
-                        synchronized(reloader) {
-                            reloader.wait();
-                        }
-                    } catch (InterruptedException ignored) {
-                    }
-                }
-            }
+        while (!Thread.currentThread().isInterrupted()) {
             try {
                 Thread.sleep(1000);
                 j++;k++;l++;i++;m++;
@@ -46,10 +32,11 @@ public class GuildMaintenance implements Runnable {
                 Session.checkSessionExpireTime();
                 if(i >= 5) {
                     i = 0;
-                    now = OffsetDateTime.now();
-                    if(now.isAfter(tomorrow)) {
+                    LocalDate today = LocalDate.now();
+                    if (today.isAfter(processedDate)) {
+                        processedDate = today;
+                        archivePending = true;
                         onNewDay();
-                        tomorrow = tomorrow.plusDays(1);
                     }
                 }
                 if (j >= Constants.BACKUP_TIME) {
@@ -59,6 +46,10 @@ public class GuildMaintenance implements Runnable {
                 if (k >= Constants.UPDATE_TIME) {
                     k = 0;
                     DataManager.updateData();
+                    if (archivePending) {
+                        DataManager.storeMessages();
+                        archivePending = false;
+                    }
                 }
                 if(l >= Constants.RATE_CHANGE_TIME) {
                     l = 0;
@@ -69,35 +60,28 @@ public class GuildMaintenance implements Runnable {
                     changeActivity();
                 }
             }
-            catch (InterruptedException | IOException e) {
-                e.printStackTrace();
-                run();
+            catch (InterruptedException interrupted) {
+                Thread.currentThread().interrupt();
+            } catch (IOException | RuntimeException error) {
+                System.err.println("Guild maintenance failed (" + error.getClass().getSimpleName() + ")");
             }
         }
-        run();
     }
 
-    public synchronized void onNewDay() {
-        for(Server server : Server.servers.values()) {
-            server.onNewDay();
-        }
-        DataManager.storeMessages();
-    }
-
-    public void pause() {
-        paused = true;
-    }
-
-    public void resume() {
-        synchronized (reloader) {
-            paused = false;
-            reloader.notifyAll();
+    void onNewDay() {
+        for (Server server : Server.servers.values()) {
+            try {
+                server.onNewDay();
+            } catch (RuntimeException error) {
+                System.err.println("Daily guild update failed (" + error.getClass().getSimpleName() + ")");
+            }
         }
     }
 
     public void changeActivity() {
-        String key = PurityBot.stats.statsMap.keySet().stream().toList().get(index);
-        PurityBot.jda.getPresence().setActivity(Activity.playing(key.formatted(PurityBot.stats.statsMap.get(key))));
-        index = (index + 1)%PurityBot.stats.statsMap.size();
+        var entries = java.util.List.copyOf(PurityBot.stats.activityCounts().entrySet());
+        var entry = entries.get(index % entries.size());
+        PurityBot.jda.getPresence().setActivity(Activity.playing(entry.getKey().formatted(entry.getValue())));
+        index = (index + 1) % entries.size();
     }
 }

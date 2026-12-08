@@ -1,5 +1,6 @@
 package io.listeners;
 
+import lang.executable.item.Item;
 import constants.Constants;
 import io.messenger.EmbedFactory;
 import io.messenger.Messages;
@@ -31,16 +32,23 @@ import java.util.concurrent.TimeUnit;
 
 public class MessageListener extends ListenerAdapter {
 
+    static boolean filtersMedia(Server server, long channelId) {
+        return channelId > 0 && server.getIds(Server.IdKeys.FILTER_CHANNEL).contains(channelId)
+                && !server.getIds(Server.IdKeys.MEDIA_CHANNEL).contains(channelId);
+    }
+
     @Override
     public void onMessageReceived(@NotNull MessageReceivedEvent event) {
 
-        if(event.getAuthor().isBot() || Constants.EMOTE_SERVER_IDS.contains(event.getGuild().getIdLong()) || event.getChannel().getType() == ChannelType.PRIVATE) { return; }
+        if(!event.isFromGuild() || event.getAuthor().isBot() || Constants.EMOTE_SERVER_IDS.contains(event.getGuild().getIdLong())) { return; }
 
         long channelId = event.getChannel().getIdLong();
         long userId = event.getAuthor().getIdLong();
         Message message = event.getMessage();
         Server server = Server.servers.get(event.getGuild().getIdLong());
+        if (server == null) return;
         User user = server.getUsers().get(userId);
+        if (user == null) return;
 
         if(server.getIds(Server.IdKeys.MAIN_CHANNEL).contains(channelId)) {
             server.setTooltipCounter(server.getTooltipCounter() + 1);
@@ -55,15 +63,15 @@ public class MessageListener extends ListenerAdapter {
                     Message tooltipMessage = event.getChannel().sendMessage(tooltip).completeAfter((long) rndm, TimeUnit.SECONDS);
                     if(tooltip.startsWith("`DROP`")) {
                         server.getActiveDropsMessageIds().add(tooltipMessage.getIdLong());
-                        tooltipMessage.addReaction(Emoji.fromFormatted(Lootbox.class.getAnnotation(ItemProperties.class).emote())).queue();
+                        tooltipMessage.addReaction(Emoji.fromFormatted(Item.emoji(Lootbox.class))).queue();
                     }
                     server.setTooltipCounter(0);
                 }
             }
         }
 
-        if(!server.getIds(Server.IdKeys.MEDIA_CHANNEL).contains(channelId) && !user.getCooldowns().containsKey(Cooldown.Type.IMAGE_PERMISSION) && !user.getPermissions().contains(Executable.Permissions.ADMIN)) {
-            MessageFilter filter = new MessageFilter(message, user).filter();
+        if(filtersMedia(server, channelId) && !user.getCooldowns().containsKey(Cooldown.Type.IMAGE_PERMISSION) && !user.getPermissions().contains(Executable.Permissions.ADMIN)) {
+            MessageFilter filter = new MessageFilter(message, user, server).filter();
             if(!filter.isSucceeded()) {
                 Messenger.log(server,
                         EmbedFactory.log("Nachrichtenfilter - Nachricht automatisch gelöscht von "
@@ -84,7 +92,7 @@ public class MessageListener extends ListenerAdapter {
                 Messenger.postEvent(user.isPing(), event.getAuthor().getAsMention(), server,
                         EmbedFactory.event("Täglicher Erfolg: 100 Nachrichten", null, null,
                                 Messages.Events.DAILYMESSAGE100, event.getAuthor().getAsMention(),
-                                Lootbox.class.getAnnotation(ItemProperties.class).emote()));
+                                Item.emoji(Lootbox.class)));
             }
             server.getXpManager().manageChatEvent(user);
         }
@@ -105,20 +113,21 @@ public class MessageListener extends ListenerAdapter {
 
         Message message = event.getMessage();
 
-        if(event.getAuthor().isBot() || Constants.EMOTE_SERVER_IDS.contains(event.getGuild().getIdLong())
-                || event.getChannel().getType() == ChannelType.PRIVATE) { return; }
+        if(!event.isFromGuild() || event.getAuthor().isBot() || Constants.EMOTE_SERVER_IDS.contains(event.getGuild().getIdLong())
+               ) { return; }
 
         long channelId = event.getChannel().getIdLong();
         long userId = event.getAuthor().getIdLong();
         Server server = Server.servers.get(event.getGuild().getIdLong());
+        if (server == null) return;
         User user = server.getUsers().get(userId);
+        if (user == null) return;
 
-        if(!MessageLog.messages.isEmpty() && MessageLog.messages.containsKey(event.getMessageIdLong())) {
+        MessageLog log = MessageLog.messages.get(event.getMessageIdLong());
+        if (log != null) {
+            MessageFilter filter = new MessageFilter(message, user, server);
 
-            MessageLog log = MessageLog.messages.get(event.getMessageIdLong());
-            MessageFilter filter = new MessageFilter(message, user);
-
-            if(!server.getIds(Server.IdKeys.MEDIA_CHANNEL).contains(channelId) && !user.getCooldowns().containsKey(Cooldown.Type.IMAGE_PERMISSION)
+            if(filtersMedia(server, channelId) && !user.getCooldowns().containsKey(Cooldown.Type.IMAGE_PERMISSION)
                     && !user.getPermissions().contains(Executable.Permissions.ADMIN)
                     && !filter.filter().isSucceeded()) {
                 Messenger.log(server,
@@ -144,16 +153,18 @@ public class MessageListener extends ListenerAdapter {
     @Override
     public void onMessageDelete(MessageDeleteEvent event) {
 
+        if (!event.isFromGuild()) return;
+        Server server = Server.servers.get(event.getGuild().getIdLong());
+        if (server == null || server.getId(Server.IdKeys.LOG_CHANNEL) == 0) return;
         OffsetDateTime now = OffsetDateTime.now().minusSeconds(2);
 
-        if(!MessageLog.messages.isEmpty() && MessageLog.messages.containsKey(event.getMessageIdLong())) {
+        MessageLog msg = MessageLog.messages.get(event.getMessageIdLong());
+        if (msg != null) {
             try{
                 Thread.sleep(3000);
             } catch (InterruptedException ignored) { }
 
 
-            MessageLog msg = MessageLog.messages.get(event.getMessageIdLong());
-            Server server = Server.servers.get(event.getGuild().getIdLong());
             AuditLogEntry entry = event.getGuild().retrieveAuditLogs().type(ActionType.MESSAGE_DELETE).limit(1).complete().get(0);
             String author = event.getGuild().retrieveMemberById(msg.getAuthorId()).complete().getAsMention();
             net.dv8tion.jda.api.entities.User deleter = entry.getTimeCreated().isAfter(now) ? entry.getUser() : event.getJDA().getUserById(msg.getAuthorId());
@@ -167,6 +178,7 @@ public class MessageListener extends ListenerAdapter {
     @Override
     public void onGenericMessage(GenericMessageEvent event) {
 
+        if (!event.isFromGuild()) return;
         long channelId = event.getChannel().getIdLong();
         Server server = Server.servers.get(event.getGuild().getIdLong());
 
@@ -189,37 +201,47 @@ public class MessageListener extends ListenerAdapter {
         private boolean succeeded = false;
         private boolean autobuy = false;
 
-        public MessageFilter(Message message, User user) {
+        private final Server server;
+
+        public MessageFilter(Message message, User user, Server server) {
             this.message = message;
             this.user = user;
-            this.mediaAmount = message.getAttachments().size() + getURLs(message.getContentRaw()).size();
+            this.server = server;
         }
 
         public MessageFilter filter() {
-
-            if(MessageLog.messages.containsKey(message.getIdLong())) {
-
-                MessageLog log = MessageLog.messages.get(message.getIdLong());
-                List<String> previousURLs = getURLs(log.getContent());
-
-                if (mediaAmount <= previousURLs.size()) {
-                    succeeded = true;
-                    return this;
-                } else mediaAmount = getNewURLCount(message, previousURLs);
+            List<String> current = mediaUrls(message);
+            MessageLog previous = MessageLog.messages.get(message.getIdLong());
+            mediaAmount = countNewMedia(current, previous == null ? List.of() : previous.mediaUrls);
+            if (mediaAmount == 0) {
+                succeeded = true;
+                return this;
             }
 
-            if(user.getItemAmount(new ImageLicense()) >= mediaAmount) {
-                user.removeItemFromInventory(new ImageLicense(), mediaAmount);
+            synchronized (server) {
+                ImageLicense license = new ImageLicense();
+                int available = Math.min(user.getItemAmount(license), mediaAmount);
+                int missing = mediaAmount - available;
+                double price = missing * ImageLicense.class.getAnnotation(ItemProperties.class).shopPrice();
+                if (user.getBalance() < price) return this;
+                if (available > 0) user.removeItemFromInventory(license, available);
+                if (missing > 0) user.setBalance(user.getBalance() - price);
+                autobuy = missing > 0;
                 succeeded = true;
-            } else {
-                double price = (mediaAmount - user.getItemAmount(new ImageLicense())) * ImageLicense.class.getAnnotation(ItemProperties.class).shopPrice();
-                if(user.getBalance() >= price) {
-                    user.setBalance(user.getBalance() - price);
-                    succeeded = true;
-                    autobuy = true;
-                }
             }
             return this;
+        }
+
+        static int countNewMedia(List<String> current, List<String> previous) {
+            var unmatched = new ArrayList<>(current);
+            previous.forEach(unmatched::remove);
+            return unmatched.size();
+        }
+
+        private static List<String> mediaUrls(Message message) {
+            var urls = getURLs(message.getContentRaw());
+            message.getAttachments().forEach(attachment -> urls.add(attachment.getUrl()));
+            return urls;
         }
 
         public static List<String> getURLs(String messageContent) {
@@ -235,13 +257,6 @@ public class MessageListener extends ListenerAdapter {
             return urlList;
         }
 
-        public static int getNewURLCount(Message newMessage, List<String> previousURLs) {
-            List<String> urlList = getURLs(newMessage.getContentDisplay());
-            urlList.addAll(newMessage.getAttachments().stream().map(Message.Attachment::getUrl).toList());
-            urlList.retainAll(previousURLs);
-            return urlList.size();
-        }
-
         public boolean isSucceeded() { return succeeded; }
 
         public boolean isAutobuy() { return autobuy; }
@@ -251,15 +266,15 @@ public class MessageListener extends ListenerAdapter {
 
     public static class MessageLog {
 
-        public static Map<Long, MessageLog> messages = new HashMap<>();
+        private static final Map<Long, MessageLog> messages = new java.util.concurrent.ConcurrentHashMap<>();
 
         private final long authorId;
+        private final transient List<String> mediaUrls;
         private String content;
-        private static volatile boolean paused = false;
-        private static final Object reloader = new Object();
 
         public MessageLog(Message message) {
             this.authorId = message.getAuthor().getIdLong();
+            this.mediaUrls = MessageFilter.mediaUrls(message);
             this.content = message.getContentRaw().isBlank() ? "[Nachricht leer]" : "\" %s \"".formatted(message.getContentRaw());
 
             if(!message.getAttachments().isEmpty()) {
@@ -276,28 +291,15 @@ public class MessageListener extends ListenerAdapter {
 
             MessageLog log = new MessageLog(message);
 
-            synchronized(reloader) {
-                if(paused) {
-                    try {
-                        synchronized(reloader) {
-                            reloader.wait();
-                        }
-                    } catch (InterruptedException ignored) {
-                    }
-                }
-            }
             messages.put(message.getIdLong(), log);
         }
 
-        public static void pause() {
-            paused = true;
+        public static Map<Long, MessageLog> snapshot() {
+            return Map.copyOf(messages);
         }
 
-        public static void resume() {
-            synchronized (reloader) {
-                paused = false;
-                reloader.notifyAll();
-            }
+        public static void acknowledge(Map<Long, MessageLog> saved) {
+            saved.forEach((id, log) -> messages.remove(id, log));
         }
 
         public long getAuthorId() {

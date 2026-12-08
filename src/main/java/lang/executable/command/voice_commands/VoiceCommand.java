@@ -21,15 +21,16 @@ public abstract class VoiceCommand extends Command {
     public VoiceCommand(SlashCommandInteractionEvent event) {
         super(event);
         this.voiceChannelId = user.getVoiceChannelId();
-        this.voiceChannel = voiceChannelId == 0 ? null : event.getGuild().getVoiceChannelById(user.getVoiceChannelId());
+        this.voiceChannel = server.ownsTemporaryVoiceChannel(voiceChannelId) ? event.getGuild().getVoiceChannelById(voiceChannelId) : null;
     }
 
     public boolean hasVoiceChannel() {
         if(voiceChannel != null) {
             return true;
         }
-        VoiceChannel voiceChannel = event.getGuild().getVoiceChannelById(server.getId(Server.IdKeys.VOICE_CREATE_CHANNEL));
-        response = EmbedFactory.errorResponse(this, Messages.Errors.NO_VOICECHANNEL, voiceChannel.getAsMention());
+        long id = server.getId(Server.IdKeys.VOICE_CREATE_CHANNEL);
+        VoiceChannel voiceChannel = id == 0 ? null : event.getGuild().getVoiceChannelById(id);
+        response = EmbedFactory.errorResponse(this, Messages.Errors.NO_VOICECHANNEL, voiceChannel == null ? "–" : voiceChannel.getAsMention());
         return false;
     }
 

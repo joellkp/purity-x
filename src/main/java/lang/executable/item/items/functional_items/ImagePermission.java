@@ -11,12 +11,12 @@ import lang.time.Cooldown;
 @ItemProperties(
         name = "Medienrecht (30d)",
         alias = { "medienrecht", "medienrecht (30 tage)", "mediapermission", "mediarecht", "mr" },
-        emote = "<:icon_400188:400188>",
+        emote = "🖼️",
         description = " ",
         usable = true,
         sellValue = 5000.0,
-        shopPrice = 10000.0,
-        imageUrl = "https://example.invalid/resource/375"
+        shopPrice = 10000.0
+
 )
 public class ImagePermission extends FunctionalItem {
 
@@ -52,7 +52,7 @@ public class ImagePermission extends FunctionalItem {
         } else {
             user.getCooldown(Cooldown.Type.IMAGE_PERMISSION).extend(Cooldown.Type.IMAGE_PERMISSION.getDuration().multipliedBy(amount));
         }
-        Messenger.respond(event, EmbedFactory.successResponse(command, Messages.IMAGEPERMISSION_SUCCESS, amount, ImagePermission.class.getAnnotation(ItemProperties.class).emote(), user.getCooldown(Cooldown.Type.IMAGE_PERMISSION).getExpireTime().toEpochSecond()), false);
+        Messenger.respond(event, EmbedFactory.successResponse(command, Messages.IMAGEPERMISSION_SUCCESS, amount, Item.emoji(ImagePermission.class), user.getCooldown(Cooldown.Type.IMAGE_PERMISSION).getExpireTime().toEpochSecond()), false);
         user.removeItemFromInventory(this, amount - 1);
         return true;
     }

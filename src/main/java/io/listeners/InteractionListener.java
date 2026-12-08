@@ -1,5 +1,6 @@
 package io.listeners;
 
+import lang.executable.item.Item;
 import constants.Constants;
 import io.messenger.EmbedFactory;
 import io.messenger.Messages;
@@ -38,6 +39,15 @@ import java.util.concurrent.TimeUnit;
 
 public class InteractionListener extends ListenerAdapter {
 
+    static boolean canManageEvents(User user) {
+        if (user == null) return false;
+        var permissions = user.getPermissions();
+        return permissions.contains(Executable.Permissions.ADMIN)
+                || permissions.contains(Executable.Permissions.OWNER)
+                || permissions.contains(Executable.Permissions.ANALYST)
+                || permissions.contains(Executable.Permissions.MODERATOR);
+    }
+
     @Override
     public void onSlashCommandInteraction(SlashCommandInteractionEvent e) {
         PurityBot.jda = e.getJDA();
@@ -47,7 +57,7 @@ public class InteractionListener extends ListenerAdapter {
     @Override
     public void onGenericSelectMenuInteraction(@NotNull GenericSelectMenuInteractionEvent event) {
 
-        if(Constants.EMOTE_SERVER_IDS.contains(event.getGuild().getIdLong())) { return; }
+        if(!event.isFromGuild() || Constants.EMOTE_SERVER_IDS.contains(event.getGuild().getIdLong())) { return; }
 
         long userId = event.getUser().getIdLong();
 
@@ -62,58 +72,53 @@ public class InteractionListener extends ListenerAdapter {
     @Override
     public void onMessageReactionAdd(@NotNull MessageReactionAddEvent event) {
 
-        if(Constants.EMOTE_SERVER_IDS.contains(event.getGuild().getIdLong())) { return; }
+        if(!event.isFromGuild() || Constants.EMOTE_SERVER_IDS.contains(event.getGuild().getIdLong())) { return; }
 
         if(event.getUser() == null || event.getUser().isBot()) {
             return;
         }
         Server server = Server.servers.get(event.getGuild().getIdLong());
+        if (server == null || event.getUser() == null) return;
         User user = server.getUsers().get(event.getUser().getIdLong());
+        if (user == null) return;
 
-        String name = event.getEmoji().getName();
+        String emoji = event.getEmoji().getFormatted();
 
-        switch(name) {
-            case Constants.DEFAULT_PIN_EMOTE_NAME:
-                event.retrieveMessage().queue((message) -> {
-                    if(message.getReactions().stream().map(MessageReaction::getEmoji).map(Emoji::getName).noneMatch(str -> str.equalsIgnoreCase(Constants.LOCK_EMOTE_ID))) {
+        long messageId = event.getMessageIdLong();
+        if (Constants.DEFAULT_PIN_EMOTE_NAME.equals(emoji) || Constants.GOLD_PIN_EMOTE_NAME.equals(emoji)) {
+            event.retrieveMessage().queue(message -> {
+                if (message.getReaction(Emoji.fromFormatted(Constants.LOCK_EMOTE_NAME)) == null) {
+                    if (Constants.GOLD_PIN_EMOTE_NAME.equals(emoji)) {
+                        new GoldenPin().handleAddReaction(event, user);
+                    } else {
                         new Pin().handleAddReaction(event, user);
                     }
-                });
-                break;
-            case Constants.GOLD_PIN_EMOTE_NAME:
-                event.retrieveMessage().queue((message) -> {
-                    if(message.getReactions().stream().map(MessageReaction::getEmoji).map(Emoji::getName).noneMatch(str -> str.equalsIgnoreCase(Constants.LOCK_EMOTE_ID))) {
-                        new GoldenPin().handleAddReaction(event, user);
-                    }
-                });
-                break;
-            case Constants.RESTART_EMOTE_NAME:
-                if((user.getPermissions().contains(Executable.Permissions.ADMIN) || user.getPermissions().contains(Executable.Permissions.OWNER) || user.getPermissions().contains(Executable.Permissions.ANALYST) || user.getPermissions().contains(Executable.Permissions.MODERATOR))
-                        && server.getGiveaways().containsKey(event.getMessageIdLong()) && !server.getGiveaways().get(event.getMessageIdLong()).isActive()) {
-                    server.getGiveaways().get(event.getMessageIdLong()).restart();
                 }
-                event.retrieveMessage().complete().clearReactions().complete();
-                break;
-            case Constants.DELETE_EMOTE_NAME:
-                if((user.getPermissions().contains(Executable.Permissions.ADMIN) || user.getPermissions().contains(Executable.Permissions.OWNER) || user.getPermissions().contains(Executable.Permissions.ANALYST) || user.getPermissions().contains(Executable.Permissions.MODERATOR))
-                        && (server.getGiveaways().containsKey(event.getMessageIdLong())) || server.getPolls().containsKey(event.getMessageIdLong())) {
-                    if(server.getGiveaways().containsKey(event.getMessageIdLong())) {
-                        server.getGiveaways().get(event.getMessageIdLong()).delete(event.getMessageIdLong());
-                    } else {
-                        server.getPolls().get(event.getMessageIdLong()).finish(server, event.getChannel().retrieveMessageById(event.getMessageIdLong()).complete());
-                    }
+            });
+        } else if (canManageEvents(user)) {
+            var giveaway = server.getGiveaways().get(messageId);
+            var poll = server.getPolls().get(messageId);
+            if (Constants.RESTART_EMOTE_NAME.equals(emoji) && giveaway != null && !giveaway.isActive()) {
+                giveaway.restart();
+                event.retrieveMessage().complete().clearReactions().queue();
+            } else if (Constants.DELETE_EMOTE_NAME.equals(emoji) && (giveaway != null || poll != null)) {
+                Message message = event.retrieveMessage().complete();
+                if (giveaway != null) {
+                    giveaway.delete(messageId);
+                } else {
+                    poll.finish(server, message);
                 }
-                event.retrieveMessage().complete().delete().complete();
-                break;
+                message.delete().queue();
+            }
         }
 
-        if(event.getEmoji().getFormatted().equals(Lootbox.class.getAnnotation(ItemProperties.class).emote())) {
+        if(event.getEmoji().getFormatted().equals(Item.emoji(Lootbox.class))) {
             synchronized (server.getActiveDropsMessageIds()) {
                 if(server.getActiveDropsMessageIds().contains(event.getMessageIdLong())) {
                     Message message = event.getChannel().retrieveMessageById(event.getMessageIdLong()).complete();
                     server.getActiveDropsMessageIds().remove(event.getMessageIdLong());
                     user.addItemToInventory(new Lootbox(), 1);
-                    message.editMessage("%s hat sich die %s `Lootbox` geschnappt!".formatted(event.getUser().getAsMention(), Lootbox.class.getAnnotation(ItemProperties.class).emote())).queue();
+                    message.editMessage("%s hat sich die %s `Lootbox` geschnappt!".formatted(event.getUser().getAsMention(), Item.emoji(Lootbox.class))).queue();
                     message.delete().queueAfter(10, TimeUnit.SECONDS);
                 }
             }
@@ -123,39 +128,39 @@ public class InteractionListener extends ListenerAdapter {
     @Override
     public void onMessageReactionRemove(@NotNull MessageReactionRemoveEvent event) {
 
-        if(Constants.EMOTE_SERVER_IDS.contains(event.getGuild().getIdLong())) { return; }
+        if(!event.isFromGuild() || Constants.EMOTE_SERVER_IDS.contains(event.getGuild().getIdLong())) { return; }
 
         Server server = Server.servers.get(event.getGuild().getIdLong());
+        if (server == null || event.getUser() == null) return;
         User user = server.getUsers().get(event.getUser().getIdLong());
+        if (user == null) return;
 
-        String name = event.getEmoji().getName();
+        String emoji = event.getEmoji().getFormatted();
 
-        switch(name) {
-            case Constants.DEFAULT_PIN_EMOTE_NAME:
-                event.retrieveMessage().queue((message) -> {
-                    if(message.getReaction(Emoji.fromFormatted(Constants.LOCK_EMOTE_ID)) == null && !user.isRemovePin()) {
-                        new Pin().handleRemoveReaction(user);
-                    } else {
-                        user.setRemovePin(false);
-                    }
-                });
-                break;
-            case Constants.GOLD_PIN_EMOTE_NAME:
-                break;
+        if (Constants.DEFAULT_PIN_EMOTE_NAME.equals(emoji)) {
+            event.retrieveMessage().queue(message -> {
+                if (message.getReaction(Emoji.fromFormatted(Constants.LOCK_EMOTE_NAME)) == null && !user.isRemovePin()) {
+                    new Pin().handleRemoveReaction(user);
+                } else {
+                    user.setRemovePin(false);
+                }
+            });
         }
     }
 
     @Override
     public void onButtonInteraction(@NotNull ButtonInteractionEvent event) {
 
-        if(Constants.EMOTE_SERVER_IDS.contains(event.getGuild().getIdLong())) { return; }
+        if(!event.isFromGuild() || Constants.EMOTE_SERVER_IDS.contains(event.getGuild().getIdLong())) { return; }
 
         long userId = event.getUser().getIdLong();
         String buttonId = event.getButton().getId();
         Server server = Server.servers.get(event.getGuild().getIdLong());
 
         if(server.getId(Server.IdKeys.SUPPORT_CHANNEL) == event.getChannel().getIdLong()) {
-            User user = server.getUsers().get(event.getUser().getIdLong());
+            if (server == null || event.getUser() == null) return;
+        User user = server.getUsers().get(event.getUser().getIdLong());
+        if (user == null) return;
             if(!server.getSupportTicketMap().containsValue(user.getUserId())) {
                 TextChannel channel = event.getGuild().createTextChannel("help-" + event.getUser().getName(), event.getGuild().getCategoryById(server.getId(Server.IdKeys.TICKET_CATEGORY)))
                         .addPermissionOverride(event.getGuild().getPublicRole(), null, EnumSet.of(Permission.VIEW_CHANNEL))
@@ -172,7 +177,9 @@ public class InteractionListener extends ListenerAdapter {
 
         } else if(server.getId(Server.IdKeys.ROLE_CHANNEL) == event.getChannel().getIdLong()) {
             if(buttonId.equalsIgnoreCase(Constants.ReactionRoles.PING.toString())) {
-                User user = server.getUsers().get(event.getUser().getIdLong());
+                if (server == null || event.getUser() == null) return;
+        User user = server.getUsers().get(event.getUser().getIdLong());
+        if (user == null) return;
                 user.setPing(!user.isPing());
                 event.reply(Messages.PING_TOGGLE_SUCCESS.getMessage().formatted(user.isPing() ? "aktiviert" : "ausgestellt")).setEphemeral(true).queue();
             } else {
@@ -198,7 +205,9 @@ public class InteractionListener extends ListenerAdapter {
 
         } else if(server.getGiveaways().keySet().contains(event.getMessageIdLong())) {
             Giveaway giveaway = server.getGiveaways().get(event.getMessageIdLong());
-            User user = server.getUsers().get(event.getUser().getIdLong());
+            if (server == null || event.getUser() == null) return;
+        User user = server.getUsers().get(event.getUser().getIdLong());
+        if (user == null) return;
             if (giveaway.getParticipants().containsKey(userId)) {
                 giveaway.getParticipants().remove(user.getUserId());
                 giveaway.addParticipant(user, server);
@@ -213,7 +222,9 @@ public class InteractionListener extends ListenerAdapter {
             }
         } else if(server.getPolls().keySet().contains(event.getMessageIdLong())) {
             Poll poll = server.getPolls().get(event.getMessageIdLong());
-            User user = server.getUsers().get(event.getUser().getIdLong());
+            if (server == null || event.getUser() == null) return;
+        User user = server.getUsers().get(event.getUser().getIdLong());
+        if (user == null) return;
 
             event.reply(poll.castVote(user, buttonId)).setEphemeral(true).queue();
 

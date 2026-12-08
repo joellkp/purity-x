@@ -15,12 +15,12 @@ import java.util.List;
 @ItemProperties(
         name = "Farbwähler II",
         alias = { "farbwähler 2", "fw2", "colorchooser 2", "colorchooser ii", "colorchooser2" },
-        emote = "<:icon_400018:400018>", //":paintbrush:",
+        emote = "🎨", //":paintbrush:",
         description = " ",
         usable = true,
         sellValue = 5000.0,
-        shopPrice = 25000.0,
-        imageUrl = "https://example.invalid/resource/490"
+        shopPrice = 25000.0
+
 )
 public class ColorChooser2 extends ColorChooser1 {
 

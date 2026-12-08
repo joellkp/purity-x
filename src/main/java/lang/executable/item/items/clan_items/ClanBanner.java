@@ -24,12 +24,12 @@ import java.util.List;
 @ItemProperties(
         name = "Clan-Banner",
         alias = { "banner", "clanbanner", "cb" },
-        emote = "<:icon_400313:400313>",
+        emote = "🛡️",
         description = " ",
         usable = true,
         sellValue = 25000.0,
-        shopPrice = 250000.0,
-        imageUrl = "https://example.invalid/resource/481"
+        shopPrice = 250000.0
+
 )
 public class ClanBanner extends ClanItem {
 

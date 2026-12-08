@@ -15,10 +15,10 @@ import java.util.List;
 @ItemProperties(
         name = "Weihnachts-Geschenk",
         alias = { "gift", "weihnachts geschenk", "christmas gift", "christmasgift" },
-        emote = "<a:icon_400295:400295>",
+        emote = "🎁",
         description = " ",
-        usable = true,
-        imageUrl = "https://example.invalid/resource/412"
+        usable = true
+
 )
 public class ChristmasGift extends FunctionalItem {
 
@@ -51,7 +51,7 @@ public class ChristmasGift extends FunctionalItem {
         user.addItemsToInventory(itemList);
         user.removeItemFromInventory(new ChristmasGift(), amount - 1);
 
-        Messenger.respond(event, EmbedFactory.violetEmbed(command, Constants.SPECIAL_EVENT_EMOTES, Messages.CHRISTMASGIFT_SUCCESS, null, event.getUser().getAsMention(), ChristmasGift.class.getAnnotation(ItemProperties.class).emote(), itemString), false);
+        Messenger.respond(event, EmbedFactory.violetEmbed(command, Constants.SPECIAL_EVENT_EMOTES, Messages.CHRISTMASGIFT_SUCCESS, null, event.getUser().getAsMention(), Item.emoji(ChristmasGift.class), itemString), false);
         return true;
     }
 }

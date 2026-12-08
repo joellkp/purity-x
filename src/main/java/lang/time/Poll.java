@@ -7,8 +7,6 @@ import lang.Server;
 import lang.User;
 import net.dv8tion.jda.api.entities.Guild;
 import net.dv8tion.jda.api.entities.Message;
-import net.dv8tion.jda.api.entities.emoji.Emoji;
-import net.dv8tion.jda.api.entities.emoji.EmojiUnion;
 
 import javax.annotation.Nullable;
 import java.time.Duration;
@@ -48,10 +46,10 @@ public class Poll {
         }
     }
 
-    public String castVote(User user, String buttonId) {
+    public synchronized String castVote(User user, String buttonId) {
         Integer vote = Integer.parseInt(buttonId.split(" ")[1]);
         String reply;
-        if(participantsMap.keySet().contains(user.getUserId())) {
+        if(participantsMap.containsKey(user.getUserId())) {
             ArrayList<String> voteList = participantsMap.get(user.getUserId());
             if(voteList.contains(vote.toString())) {
                 voteCount.put(vote, voteCount.get(vote) - 1);
@@ -80,20 +78,26 @@ public class Poll {
             voteCount.put(vote, voteCount.get(vote) + 1);
             reply = "Du hast erfolgreich für deine Auswahl abgestimmt.";
         }
-        String choices = participantsMap.get(user.getUserId()).isEmpty() ? " - " :
+        String choices = !participantsMap.containsKey(user.getUserId()) || participantsMap.get(user.getUserId()).isEmpty() ? " - " :
                 participantsMap.get(user.getUserId()).stream().map(x -> getChoices().keySet().stream().toList().get(Integer.parseInt(x))).collect(Collectors.joining(", "));
         reply = reply.concat("\nDeine aktuellen Stimmen sind: `%s`".formatted(choices));
         update = true;
         return reply;
     }
 
+    private java.util.Set<Long> temporaryEmojiIds;
+
+    public void setTemporaryEmojiIds(java.util.Set<Long> ids) {
+        this.temporaryEmojiIds = new java.util.HashSet<>(ids);
+    }
+
     public void deleteTempEmotes() {
+        if (temporaryEmojiIds == null || temporaryEmojiIds.isEmpty() || Constants.TEMP_SERVER_ID == 0) return;
         Guild guild = PurityBot.jda.getGuildById(Constants.TEMP_SERVER_ID);
-        for(String s : choices.values()) {
-            EmojiUnion emoji = Emoji.fromFormatted(s);
-            if(emoji.getType() == Emoji.Type.CUSTOM) {
-                guild.getEmojiById(emoji.asCustom().getId()).delete().queueAfter(5L, TimeUnit.SECONDS);
-            }
+        if (guild == null) return;
+        for (Long id : temporaryEmojiIds) {
+            var copy = guild.getEmojiById(id);
+            if (copy != null) copy.delete().queueAfter(5, TimeUnit.SECONDS);
         }
     }
 

@@ -2,7 +2,6 @@ package io.messenger;
 
 import constants.Constants;
 import lang.Clan;
-import lang.PurityBot;
 import lang.Server;
 import lang.executable.command.info_commands.LeaderboardCommand;
 import lang.executable.item.Item;
@@ -84,9 +83,9 @@ public class ActionRowFactory {
         for(var job : Clan.ClanJobs.values()) {
             if(job.getRequiredXp() <= clan.getClanXpAmount()) {
                 if(clan.getCurrentClanJob().equals(job)) {
-                    builder.addOption("[Aktueller Job] " + job.getName(), job.name(), job.getDescription(), PurityBot.jda.getEmojiById(400202L));
+                    builder.addOption("[Aktueller Job] " + job.getName(), job.name(), job.getDescription(), Emoji.fromFormatted(Constants.LOCK_EMOTE_NAME));
                 } else {
-                    builder.addOption(job.getName(), job.name(), job.getDescription(), PurityBot.jda.getEmojiById(job.getEmoteId()));
+                    builder.addOption(job.getName(), job.name(), job.getDescription(), Emoji.fromFormatted(job.getEmoji()));
                 }
             }
         }

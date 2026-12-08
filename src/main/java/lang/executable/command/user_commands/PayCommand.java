@@ -51,8 +51,10 @@ public class PayCommand extends UserCommand {
 
     @Override
     public boolean use() {
-        user.setBalance(user.getBalance() - amount);
-        mentionedUser.setBalance(mentionedUser.getBalance() + amount);
+        if (!server.transferBalance(user, mentionedUser, amount)) {
+            event.reply("Die Überweisung konnte nicht ausgeführt werden.").setEphemeral(true).queue();
+            return false;
+        }
 
         Messenger.respond(event, EmbedFactory.successResponse(this, Messages.PAY_SUCCESS, amount, Constants.CURRENCY_EMOTE, mentionedUserD.getAsMention(), user.getBalance(), Constants.CURRENCY_EMOTE), false);
         return true;

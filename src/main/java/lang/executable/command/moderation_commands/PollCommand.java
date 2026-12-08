@@ -38,6 +38,7 @@ public class PollCommand extends ModerationCommand {
     private Duration duration;
     private LinkedHashMap<String, String> choices = new LinkedHashMap<>();
     private OffsetDateTime date;
+    private final java.util.Set<Long> temporaryEmojiIds = new java.util.HashSet<>();
 
     public PollCommand() {}
 
@@ -48,7 +49,13 @@ public class PollCommand extends ModerationCommand {
         for(int i = 1; i <= 5; i++) {
             if(!event.getOptionsByName("antwort" + i).isEmpty()) {
                 String[] choice = event.getOption("antwort" + i).getAsString().split(" - ");
-                choices.put(choice[0], EmbedUtil.emoteCopy(Emoji.fromFormatted(choice[1]), "X_").getFormatted());
+                var original = Emoji.fromFormatted(choice[1]);
+                var copy = EmbedUtil.emoteCopy(original, "X_");
+                choices.put(choice[0], copy.getFormatted());
+                if (copy instanceof net.dv8tion.jda.api.entities.emoji.CustomEmoji custom
+                        && !copy.getFormatted().equals(original.getFormatted())) {
+                    temporaryEmojiIds.add(custom.getIdLong());
+                }
             }
         }
         if(event.getOptionsByName("dauer").isEmpty()) {
@@ -76,6 +83,7 @@ public class PollCommand extends ModerationCommand {
     @Override
     public boolean use() {
         Poll poll = new Poll(server.getServerId(), event.getMessageChannel().getIdLong(), description, voteAmount, choices, duration, date);
+        poll.setTemporaryEmojiIds(temporaryEmojiIds);
         Message message = event.getMessageChannel().sendMessageEmbeds(EmbedFactory.pollEmbed(poll)).setComponents(ActionRowFactory.pollButtons(poll, false)).complete();
         Messenger.respond(event, EmbedFactory.teamEmbed(this, Messages.Team.POLL), true);
         server.getPolls().put(message.getIdLong(), poll);

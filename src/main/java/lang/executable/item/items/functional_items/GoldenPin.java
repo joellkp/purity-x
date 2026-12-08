@@ -12,11 +12,11 @@ import net.dv8tion.jda.api.events.message.react.MessageReactionAddEvent;
 @ItemProperties(
         name = "Goldener Pin",
         alias = { "gpin", "golden pin", "ping", "goldpin", "goldenpin" },
-        emote = "<:icon_400196:400196>",
+        emote = "🌟",
         description = " ",
         sellValue = 2000.0,
-        shopPrice = 2500.0,
-        imageUrl = "https://example.invalid/resource/371"
+        shopPrice = 2500.0
+
 )
 public class GoldenPin extends Item {
 
@@ -47,7 +47,7 @@ public class GoldenPin extends Item {
 
     @Override
     public boolean use() {
-        Messenger.respond(event, EmbedFactory.errorResponse(command, Messages.Errors.ITEM_NOT_USABLE, this.getClass().getAnnotation(ItemProperties.class).emote(), this.getClass().getAnnotation(ItemProperties.class).name()), true);
+        Messenger.respond(event, EmbedFactory.errorResponse(command, Messages.Errors.ITEM_NOT_USABLE, Item.emoji(this.getClass()), this.getClass().getAnnotation(ItemProperties.class).name()), true);
         return false;
     }
 

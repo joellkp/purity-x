@@ -1,5 +1,6 @@
 package lang.executable.item;
 
+import constants.BotConfig;
 import com.google.gson.TypeAdapter;
 import com.google.gson.stream.JsonReader;
 import com.google.gson.stream.JsonWriter;
@@ -18,7 +19,7 @@ import java.io.IOException;
 @ItemProperties(
         name = "Template",
         alias = "Aliase",
-        emote = "Emote",
+        emote = "📦",
         description = "Description",
         sellValue = 1.0,
         shopPrice = 1.0
@@ -67,9 +68,13 @@ public abstract class Item extends Executable implements ItemFactory {
                 switch(in.nextName()) {
                     case "item_name" -> itemName = in.nextString();
                     case "amount" -> amount = in.nextInt();
+                    default -> in.skipValue();
                 }
             }
             in.endObject();
+            if (itemName == null || !ItemHandler.itemExists(itemName)) {
+                throw new IOException("Unknown inventory item in saved data");
+            }
             Item item = ItemHandler.makeItem(itemName);
             item.setAmount(amount);
             return item;
@@ -90,14 +95,16 @@ public abstract class Item extends Executable implements ItemFactory {
         if(user.getItemAmount(this) >= amount && amount > 0) {
             return true;
         }
-        response = EmbedFactory.errorResponse(command, Messages.Errors.NOT_ENOUGH_ITEMS, this.getClass().getAnnotation(ItemProperties.class).emote(), this.getClass().getAnnotation(ItemProperties.class).name(), amount);
+        response = EmbedFactory.errorResponse(command, Messages.Errors.NOT_ENOUGH_ITEMS, Item.emoji(this.getClass()), this.getClass().getAnnotation(ItemProperties.class).name(), amount);
         return false;
     }
 
-    public long getEmoteId() {
-        String s = this.getClass().getAnnotation(ItemProperties.class).emote().split(":")[2];
-        s = s.substring(0, s.length() - 1);
-        return Long.parseLong(s);
+    public static String emoji(Class<?> type) {
+        return BotConfig.text("emoji.item." + type.getSimpleName(), type.getAnnotation(ItemProperties.class).emote());
+    }
+
+    public static String imageUrl(Class<?> type) {
+        return BotConfig.text("image.item." + type.getSimpleName(), null);
     }
 
     public static Item fromString(String string) {

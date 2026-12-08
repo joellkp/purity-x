@@ -50,16 +50,16 @@ public class RemoveItemCommand extends AdminCommand {
     @Override
     public boolean use() {
         Item i = ItemHandler.makeItem(itemName);
-        if(mentionedUserD.getIdLong() == Constants.BOT_ID && amount < 0) {
+        if(mentionedUserD.getIdLong() == event.getJDA().getSelfUser().getIdLong() && amount < 0) {
             amount = -amount;
             for(User user : server.getUsers().values()) {
                 Item b = ItemHandler.makeItem(itemName);
                 user.removeItemFromInventory(b, amount);
             }
-            response = EmbedFactory.teamEmbed(this, Messages.Team.REMOVEITEM_ALL, amount, i.getClass().getAnnotation(ItemProperties.class).emote(), i.getClass().getAnnotation(ItemProperties.class).name());
+            response = EmbedFactory.teamEmbed(this, Messages.Team.REMOVEITEM_ALL, amount, Item.emoji(i.getClass()), i.getClass().getAnnotation(ItemProperties.class).name());
         } else {
             mentionedUser.removeItemFromInventory(ItemHandler.makeItem(itemName), amount);
-            response = EmbedFactory.teamEmbed(this, Messages.Team.REMOVEITEM, amount, i.getClass().getAnnotation(ItemProperties.class).emote(), i.getClass().getAnnotation(ItemProperties.class).name(), mentionedUserD.getAsMention());
+            response = EmbedFactory.teamEmbed(this, Messages.Team.REMOVEITEM, amount, Item.emoji(i.getClass()), i.getClass().getAnnotation(ItemProperties.class).name(), mentionedUserD.getAsMention());
         }
         Messenger.respond(event, response, true);
         Messenger.log(server, response);

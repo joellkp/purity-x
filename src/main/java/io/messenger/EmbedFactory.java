@@ -1,5 +1,6 @@
 package io.messenger;
 
+import constants.BotConfig;
 import constants.Constants;
 import lang.Clan;
 import lang.Server;
@@ -13,7 +14,6 @@ import lang.executable.command.user_commands.UseItemCommand;
 import lang.executable.item.Item;
 import lang.executable.item.ItemProperties;
 import lang.executable.item.items.event_items.EventBadge;
-import lang.executable.item.items.functional_items.Lootbox;
 import lang.executable.item.items.functional_items.Ring;
 import lang.executable.item.items.self_items.ColorChooser3;
 import lang.executable.item.items.valuable_items.Jewelry;
@@ -47,7 +47,7 @@ public class EmbedFactory {
 
         if(thumbnailUrl == null && command.getClass() == UseItemCommand.class) {
             UseItemCommand useItemCommand = (UseItemCommand) command;
-            thumbnailUrl = useItemCommand.getItem().getClass().getAnnotation(ItemProperties.class).imageUrl();
+            thumbnailUrl = Item.imageUrl(useItemCommand.getItem().getClass());
         }
 
         return new EmbedBuilder()
@@ -115,7 +115,7 @@ public class EmbedFactory {
                 .setAuthor(author, null, command.getMentionedUserD().getEffectiveAvatarUrl())
                 .setTitle(Constants.BALANCE_EMOTES)
                 .setDescription(description)
-                .setThumbnail("https://example.invalid/resource/470")
+                .setThumbnail(BotConfig.text("image.balanceEmbed.thumbnail", null))
                 .setImage(Constants.EMBED_FIXED_WIDTH_IMAGE_URL)
                 .setColor(Constants.COLOR_LIGHT_BLUE)
                 .setFooter(Constants.FOOTER_MESSAGE, Constants.LOAD_ICON)
@@ -212,7 +212,7 @@ public class EmbedFactory {
         } else {
             description = description.concat("\"%s\"".formatted(message.getContentRaw()) + "\n\n[**Nachrichtenlink**](" + message.getJumpUrl() + ")");
         }
-        if(message.getAuthor().getIdLong() != 400123L) {
+        if (!message.getAuthor().isBot()) {
             eb.setThumbnail(message.getAuthor().getEffectiveAvatarUrl());
         }
         if(!message.getAttachments().isEmpty()) {
@@ -461,7 +461,7 @@ public class EmbedFactory {
 
         for(int i = 1; i < 7 && i + 6 * (page - 1) <= Constants.SHOP_ITEM_ORDER.size(); i++) {
             Item item = Constants.SHOP_ITEM_ORDER.get(i + 6 * (page - 1));
-            String name = "%s `%s`".formatted(item.getClass().getAnnotation(ItemProperties.class).emote(), item.getClass().getAnnotation(ItemProperties.class).name());
+            String name = "%s `%s`".formatted(Item.emoji(item.getClass()), item.getClass().getAnnotation(ItemProperties.class).name());
             String label = Constants.BUY_EMOTE + " Preis:\n```%1$,.2f```\n" + Constants.SELL_EMOTE + " Ankauf:\n```%2$,.2f```";
             switch(item.getClass().getSimpleName()) {
                 case "Junk" -> label = label.formatted(rateManager.getJunkRate() * 1.6, rateManager.getJunkRate());
@@ -482,9 +482,9 @@ public class EmbedFactory {
         return new EmbedBuilder()
                 .setAuthor(author, null, command.getEvent().getUser().getEffectiveAvatarUrl())
                 .setTitle(Constants.RATES_EMOTES)
-                .addField("%1$s %2$s:".formatted(Junk.class.getAnnotation(ItemProperties.class).emote(), Junk.class.getAnnotation(ItemProperties.class).name()), "(`%1$d`)\n```%2$,.2f```".formatted(server.getRateManager().getTotalJunkAmount(), server.getRateManager().getJunkRate()), true)
-                .addField("%1$s %2$s:".formatted(Metal.class.getAnnotation(ItemProperties.class).emote(), Metal.class.getAnnotation(ItemProperties.class).name()), "(`%1$d`)\n```%2$,.2f```".formatted(server.getRateManager().getTotalMetalAmount(), server.getRateManager().getMetalRate()), true)
-                .addField("%1$s %2$s:".formatted(Jewelry.class.getAnnotation(ItemProperties.class).emote(), Jewelry.class.getAnnotation(ItemProperties.class).name()), "(`%1$d`)\n```%2$,.2f```".formatted(server.getRateManager().getTotalJewelryAmount(), server.getRateManager().getJewelryRate()), true)
+                .addField("%1$s %2$s:".formatted(Item.emoji(Junk.class), Junk.class.getAnnotation(ItemProperties.class).name()), "(`%1$d`)\n```%2$,.2f```".formatted(server.getRateManager().getTotalJunkAmount(), server.getRateManager().getJunkRate()), true)
+                .addField("%1$s %2$s:".formatted(Item.emoji(Metal.class), Metal.class.getAnnotation(ItemProperties.class).name()), "(`%1$d`)\n```%2$,.2f```".formatted(server.getRateManager().getTotalMetalAmount(), server.getRateManager().getMetalRate()), true)
+                .addField("%1$s %2$s:".formatted(Item.emoji(Jewelry.class), Jewelry.class.getAnnotation(ItemProperties.class).name()), "(`%1$d`)\n```%2$,.2f```".formatted(server.getRateManager().getTotalJewelryAmount(), server.getRateManager().getJewelryRate()), true)
                 .setColor(Constants.COLOR_LIGHT_BLUE)
                 .setFooter(Constants.FOOTER_MESSAGE, Constants.LOAD_ICON)
                 .build();
@@ -502,7 +502,6 @@ public class EmbedFactory {
 
         if(selectedOption != null) {
             eb.setTitle(Constants.OVERVIEW_EMOTES)
-                .setThumbnail(command.getEvent().getJDA().getEmojiById(clan.getCurrentClanJob() == selectedOption ? 400202L : selectedOption.getEmoteId()).getImageUrl())
                 .addField(Constants.DOT_EMOTE + " " + selectedOption.getName(), selectedOption.getDescription(), true);
 
                 if(selectedOption != Clan.ClanJobs.DEFAULT) {
@@ -515,9 +514,9 @@ public class EmbedFactory {
 
                     eb.addField(Constants.DOT_EMOTE + " Belohnung pro Mitglied:", "`%1$d` %2$s Credits, `%3$d` %4$s %5$s, `%6$d` %7$s %8$s, `%9$d` %10$s %11$s".formatted(selectedOption.getMoneyAmount(),
                             Constants.CURRENCY_EMOTE,
-                            selectedOption.getJunkAmount(), Junk.class.getAnnotation(ItemProperties.class).emote(), Junk.class.getAnnotation(ItemProperties.class).name(),
-                            selectedOption.getMetalAmount(), Metal.class.getAnnotation(ItemProperties.class).emote(), Metal.class.getAnnotation(ItemProperties.class).name(),
-                            selectedOption.getJewelryAmount(), Jewelry.class.getAnnotation(ItemProperties.class).emote(), Jewelry.class.getAnnotation(ItemProperties.class).name()), false);
+                            selectedOption.getJunkAmount(), Item.emoji(Junk.class), Junk.class.getAnnotation(ItemProperties.class).name(),
+                            selectedOption.getMetalAmount(), Item.emoji(Metal.class), Metal.class.getAnnotation(ItemProperties.class).name(),
+                            selectedOption.getJewelryAmount(), Item.emoji(Jewelry.class), Jewelry.class.getAnnotation(ItemProperties.class).name()), false);
                 }
 
         } else {
@@ -535,7 +534,6 @@ public class EmbedFactory {
         EmbedBuilder eb = new EmbedBuilder()
                 .setAuthor(author, null, item.getCommand().getEvent().getUser().getEffectiveAvatarUrl())
                 .setImage(Constants.EMBED_FIXED_WIDTH_IMAGE_URL)
-                .setThumbnail(item.getEvent().getJDA().getEmojiById(colorRole.getEmoteId()).getImageUrl())
                 .setColor(colorRole.getColor())
                 .setFooter(Constants.FOOTER_MESSAGE, Constants.LOAD_ICON);
 
@@ -561,7 +559,7 @@ public class EmbedFactory {
                 .setAuthor(author, null, cc3.getCommand().getEvent().getUser().getEffectiveAvatarUrl())
                 .setImage(Constants.EMBED_FIXED_WIDTH_IMAGE_URL)
                 .addField(Constants.CONFIRM_EMOTES, Constants.ARROW_EMOTE + description, true)
-                .setThumbnail(cc3.getClass().getAnnotation(ItemProperties.class).imageUrl())
+                .setThumbnail(Item.imageUrl(cc3.getClass()))
                 .setColor(Constants.COLOR_YELLOW)
                 .setFooter(Constants.FOOTER_MESSAGE, Constants.LOAD_ICON);
 
@@ -575,8 +573,8 @@ public class EmbedFactory {
 
     public static MessageEmbed colorChoose3Preview(ColorChooser3 cc3) {
 
-        final String inputAccepted = "%s".formatted(Constants.YES_EMOTE_NAME);
-        final String inputDenied = "%s".formatted(Constants.NO_EMOTE_NAME);
+        final String inputAccepted = Constants.YES_EMOTE_NAME;
+        final String inputDenied = Constants.NO_EMOTE_NAME;
         final String inputEmpty = " ⠀**[** ◼️ **]**";
         String author = "Farbwähler 3 Rollen Vorschau";
 
@@ -611,7 +609,7 @@ public class EmbedFactory {
                 .setAuthor(author, null, item.getCommand().getEvent().getUser().getEffectiveAvatarUrl())
                 .setImage(Constants.EMBED_FIXED_WIDTH_IMAGE_URL)
                 .setColor(Constants.COLOR_YELLOW)
-                .setThumbnail(item.getClass().getAnnotation(ItemProperties.class).imageUrl())
+                .setThumbnail(Item.imageUrl(item.getClass()))
                 .setFooter(Constants.FOOTER_MESSAGE, Constants.LOAD_ICON);
 
         Map<String, Long> roleBorderMap = item.getServer().getRoleMap().get(Server.IdKeys.ROLE_BORDER_MAP);
@@ -648,7 +646,7 @@ public class EmbedFactory {
             description = "Der Heiratsantrag wurde abgelehnt...";
         } else {
             eb.addField(Constants.ARROW_EMOTE + " Antragsnachricht:", "\"*%s*\"".formatted(ring.getProposeMessage()), false)
-                    .setThumbnail(ring.getClass().getAnnotation(ItemProperties.class).imageUrl());
+                    .setThumbnail(Item.imageUrl(ring.getClass()));
         }
 
         return eb.setDescription(description).build();
@@ -675,23 +673,15 @@ public class EmbedFactory {
 
     public static MessageEmbed welcome(GuildMemberJoinEvent event, Server server, boolean isReturn) {
         String author = "Serverbeitritt von %s".formatted(event.getUser().getName());
-        String description = ("%s %s %s".formatted(Constants.EMPTY_EMOTE, event.getGuild().getName(), event.getUser().getAsMention()) +
-                "Hinweis 471" +
-                "Hinweis 472" +
-                "%s %d %d".formatted(Constants.VIOLETDOT_EMOTE, server.getId(Server.IdKeys.RULES_CHANNEL), server.getId(Server.IdKeys.INFO_CHANNEL)) +
-                "%s %d".formatted(Constants.VIOLETDOT_EMOTE, 400281L) +
-                "%s %d".formatted(Constants.VIOLETDOT_EMOTE, server.getId(Server.IdKeys.MAIN_CHANNEL)) +
-                "%s %s %d".formatted(Constants.VIOLETDOT_EMOTE, Lootbox.class.getAnnotation(ItemProperties.class).emote(), 400280L) +
-                "%d".formatted(event.getGuild().getMembers().size()));
-        if(isReturn) {
-            description = "%s %d"
-                    .formatted(event.getUser().getAsMention(), server.getId(Server.IdKeys.FEEDBACK_CHANNEL));
-        }
+        String template = isReturn
+                ? BotConfig.text("welcome.returning", "Willkommen zurück, %s auf %s!")
+                : BotConfig.text("welcome.first", "Willkommen, %s auf %s!");
+        String description = template.formatted(event.getUser().getAsMention(), event.getGuild().getName());
 
         return new EmbedBuilder()
                 .setAuthor(author, null, event.getUser().getEffectiveAvatarUrl())
                 .setThumbnail(event.getUser().getEffectiveAvatarUrl())
-                .setImage("https://example.invalid/resource/473")
+                .setImage(BotConfig.text("image.welcome.image", null))
                 .setTitle(Constants.WELCOME_EMOTES)
                 .setColor(Constants.COLOR_VIOLET)
                 .setDescription(description)
@@ -711,7 +701,7 @@ public class EmbedFactory {
             eb
                 .setTitle(Constants.GIVEAWAY_EMOTES_G)
                 .setColor(Constants.COLOR_CYAN)
-                .setThumbnail("https://example.invalid/resource/474")
+                .setThumbnail(BotConfig.text("image.giveawayEmbed.thumbnail", null))
                 .addField(Constants.GREENDOT_EMOTE + " Entries:", "`%d`".formatted(entryAmount), true)
                 .addField(Constants.GREENDOT_EMOTE + " Mindeststufe:", "`%d`".formatted(giveaway.getRequiredLevel()), true)
                 .addField(Constants.GREENDOT_EMOTE + " Gewinner:", "%s".formatted(winners), false)
@@ -721,7 +711,7 @@ public class EmbedFactory {
             eb
                 .setTitle(Constants.GIVEAWAY_EMOTES_V)
                 .setColor(Constants.COLOR_VIOLET)
-                .setThumbnail("https://example.invalid/resource/474")
+                .setThumbnail(BotConfig.text("image.giveawayEmbed.thumbnail", null))
                 .addField(Constants.VIOLETDOT_EMOTE + " Entries:", "`%d`".formatted(entryAmount), true)
                 .addField(Constants.VIOLETDOT_EMOTE + " Mindeststufe:", "`%d`".formatted(giveaway.getRequiredLevel()), true)
                 .addField(Constants.VIOLETDOT_EMOTE + " Anzahl an Gewinner:", "`%d`".formatted(giveaway.getWinnerAmount()), false)
@@ -736,7 +726,7 @@ public class EmbedFactory {
         EmbedBuilder eb = new EmbedBuilder()
             .setDescription(poll.getDescription() + (poll.getVotes() > 1 ? "\n(***%d** Antworten möglich*)".formatted(poll.getVotes()) : ""))
             .setColor(Constants.COLOR_CYAN)
-            .setThumbnail(poll.getVotes() == 1 ? "https://example.invalid/resource/475" : "https://example.invalid/resource/476")  
+            .setThumbnail(BotConfig.text("image.poll", null))
             .setImage(Constants.EMBED_FIXED_WIDTH_IMAGE_URL)
             .setFooter(Constants.FOOTER_MESSAGE, Constants.LOAD_ICON);
 
@@ -799,7 +789,7 @@ public class EmbedFactory {
                         .formatted(member.getAsMention())) + Constants.ARROW_EMOTE + "%s".formatted(topic))
                 .setColor(Constants.COLOR_YELLOW)
                 .setImage(Constants.EMBED_FIXED_WIDTH_IMAGE_URL)
-                .setThumbnail("https://example.invalid/resource/370");
+                .setThumbnail(BotConfig.text("image.topicEmbed.thumbnail", null));
 
         return eb.build();
     }
@@ -848,7 +838,7 @@ public class EmbedFactory {
                 .setDescription("Die Bestenliste von **%s** *%s*.".formatted(command.getSelectedOption().toString(), command.getSortOption().toString()))
                 .addField(info[0], info[2], true)
                 .addField(info[1], info[3], true)
-                .setThumbnail("https://example.invalid/resource/477")
+                .setThumbnail(BotConfig.text("image.leaderboardEmbed.thumbnail", null))
                 .setTitle(Constants.RANKING_EMOTES)
                 .setImage(Constants.EMBED_FIXED_WIDTH_IMAGE_URL)
                 .setColor(Constants.COLOR_LIGHT_BLUE)

@@ -60,6 +60,38 @@ public class Server {
 
     private List<Long> birthdayPeopleIds = new ArrayList<>();
 
+    // Discord assigns a fresh channel ID on creation. Historical IDs do not prove ownership.
+    private final transient java.util.Set<Long> temporaryVoiceChannels = ConcurrentHashMap.newKeySet();
+
+    public void registerTemporaryVoiceChannel(long id) {
+        temporaryVoiceChannels.add(id);
+    }
+
+    public boolean ownsTemporaryVoiceChannel(long id) {
+        return temporaryVoiceChannels.contains(id);
+    }
+
+    public void forgetTemporaryVoiceChannel(long id) {
+        temporaryVoiceChannels.remove(id);
+    }
+
+    public boolean canRemoveTemporaryVoiceChannel(long id, boolean empty) {
+        long creator = getId(IdKeys.VOICE_CREATE_CHANNEL);
+        return creator != 0 && creator != id && empty && ownsTemporaryVoiceChannel(id)
+                && !getIds(IdKeys.VOICE_CHANNEL).contains(id);
+    }
+
+    public synchronized boolean transferBalance(User from, User to, double amount) {
+        if (from == null || to == null || from == to || !Double.isFinite(amount) || amount <= 0
+                || users.get(from.getUserId()) != from || users.get(to.getUserId()) != to
+                || from.getBalance() < amount || !Double.isFinite(to.getBalance() + amount)) {
+            return false;
+        }
+        from.setBalance(from.getBalance() - amount);
+        to.setBalance(to.getBalance() + amount);
+        return true;
+    }
+
     public Server() {}
 
     public Server(long serverId) {
@@ -90,7 +122,6 @@ public class Server {
         roleMap.put(IdKeys.ROLE_BUTTON_MAP, roleButtonMap);
         roleMap.put(IdKeys.ROLE_LEVEL_MAP, roleLevelMap);
 
-        servers.put(serverId, this);
     }
 
     public void initialize() {
@@ -195,7 +226,6 @@ public class Server {
     }
 
     public void onNewDay() {
-        cooldownManager.checkBirthdays(this);
         for(User user : users.values()) {
             if(user != null && !user.isBanned()) {
                 user.setDailyVoiceMinutesCount(0);
@@ -206,9 +236,12 @@ public class Server {
                 }
             }
         }
+        cooldownManager.checkBirthdays(this);
         if(getId(IdKeys.DATE_CHANNEL) != 0) {
             String date = OffsetDateTime.now().format(DateTimeFormatter.ofPattern("dd.MM.yyyy"));
-            PurityBot.jda.getVoiceChannelById(getId(IdKeys.DATE_CHANNEL)).getManager().setName("%s, %s".formatted(OffsetDateTime.now().getDayOfWeek().getDisplayName(TextStyle.FULL, Locale.GERMAN), date)).queue();
+            var channel = PurityBot.jda.getVoiceChannelById(getId(IdKeys.DATE_CHANNEL));
+            if (channel == null) return;
+            channel.getManager().setName("%s, %s".formatted(OffsetDateTime.now().getDayOfWeek().getDisplayName(TextStyle.FULL, Locale.GERMAN), date)).queue();
         }
     }
 
@@ -250,7 +283,7 @@ public class Server {
                     }
                     if(server.getId(IdKeys.BUMP_REMINDER_ROLE) != 0) {
                         PurityBot.jda.getTextChannelById(server.getId(IdKeys.BUMP_CHANNEL))
-                                .sendMessage(Constants.ARROW_EMOTE + "%d".formatted(server.getId(IdKeys.BUMP_REMINDER_ROLE))).queue();
+                                .sendMessage(Constants.ARROW_EMOTE + " **Der Server** ist wieder bump-bar! <@&%d>".formatted(server.getId(IdKeys.BUMP_REMINDER_ROLE))).queue();
                     }
                 } catch (Exception ignored) {}
                 server.bumpCooldown = null;
@@ -334,8 +367,10 @@ public class Server {
             }
 
             OffsetDateTime now = OffsetDateTime.now();
-            Role birthdayRole = PurityBot.jda.getGuildById(server.serverId).getRoleById(server.getId(IdKeys.BIRTHDAY_ROLE));
             Guild guild = PurityBot.jda.getGuildById(server.serverId);
+            if (guild == null) return;
+            Role birthdayRole = guild.getRoleById(server.getId(IdKeys.BIRTHDAY_ROLE));
+            if (birthdayRole == null) return;
             for(long userId : server.getIds(IdKeys.BIRTHDAY_MEMBER)) {
                 if(userId != 0) {
                     guild.removeRoleFromMember(UserSnowflake.fromId(userId), birthdayRole).complete();
@@ -389,7 +424,7 @@ public class Server {
             jewelryRate = getRandomRate(jewelryRate, Constants.MAXIMUM_JEWELRY_RATE, Constants.MINIMUM_JEWELRY_RATE);
             if(channelId != 0L) {
                 TextChannel channel = PurityBot.jda.getTextChannelById(channelId);
-                changeChannelDescription(channel);
+                if (channel != null) changeChannelDescription(channel);
             }
         }
 
@@ -414,9 +449,9 @@ public class Server {
 
         public void changeChannelDescription(TextChannel channel) {
             String ratesField = "<< **Aktuelle Rates**: "
-                    + "%1$s %2$s: **%3$,.2f** ".formatted(Junk.class.getAnnotation(ItemProperties.class).emote(), Junk.class.getAnnotation(ItemProperties.class).name(), junkRate)
-                    + "%1$s %2$s: **%3$,.2f** ".formatted(Metal.class.getAnnotation(ItemProperties.class).emote(), Metal.class.getAnnotation(ItemProperties.class).name(), metalRate)
-                    + "%1$s %2$s: **%3$,.2f** >>".formatted(Jewelry.class.getAnnotation(ItemProperties.class).emote(), Jewelry.class.getAnnotation(ItemProperties.class).name(), jewelryRate);
+                    + "%1$s %2$s: **%3$,.2f** ".formatted(Item.emoji(Junk.class), Junk.class.getAnnotation(ItemProperties.class).name(), junkRate)
+                    + "%1$s %2$s: **%3$,.2f** ".formatted(Item.emoji(Metal.class), Metal.class.getAnnotation(ItemProperties.class).name(), metalRate)
+                    + "%1$s %2$s: **%3$,.2f** >>".formatted(Item.emoji(Jewelry.class), Jewelry.class.getAnnotation(ItemProperties.class).name(), jewelryRate);
 
             if(channel.getTopic().contains("{{RATES}}")) {
                 channel.getManager().setTopic(channel.getTopic().replace("{{RATES}}", ratesField)).queue();
@@ -521,7 +556,7 @@ public class Server {
                     user.setDailyVoiceMinutesCount(user.getDailyVoiceMinutesCount() + 1);
                     if(user.getDailyVoiceMinutesCount() == 15) {
                         user.addItemToInventory(new Lootbox(), 1);
-                        Messenger.postEvent(user.isPing(), member.getAsMention(), server, EmbedFactory.event("Täglicher Erfolg: 15 Voice-Minuten", null, null, Messages.Events.VOICEMINUTES15, member.getAsMention(), Lootbox.class.getAnnotation(ItemProperties.class).emote()));
+                        Messenger.postEvent(user.isPing(), member.getAsMention(), server, EmbedFactory.event("Täglicher Erfolg: 15 Voice-Minuten", null, null, Messages.Events.VOICEMINUTES15, member.getAsMention(), Item.emoji(Lootbox.class)));
                     }
                     addXp(user, 2 * Constants.XP_GAIN_AMOUNT);
                 }
@@ -710,7 +745,8 @@ public class Server {
     }
 
     public Long getId(IdKeys key) {
-        return idMap.get(key).get(0);
+        var ids = idMap.get(key);
+        return ids == null || ids.isEmpty() ? 0L : ids.getFirst();
     }
 
     public void addId(IdKeys key, long id) {
@@ -781,5 +817,3 @@ public class Server {
         this.tooltipCooldown = tooltipCooldown;
     }
 }
-
-

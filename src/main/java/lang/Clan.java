@@ -1,5 +1,6 @@
 package lang;
 
+import constants.BotConfig;
 import com.google.gson.TypeAdapter;
 import com.google.gson.stream.JsonReader;
 import com.google.gson.stream.JsonWriter;
@@ -100,8 +101,6 @@ public class Clan {
         public Clan read(JsonReader in) throws IOException {
             in.beginObject();
             Clan clan = new Clan();
-            long userId;
-            boolean clanMemberBool = true;
 
             while (in.hasNext()) {
                 switch(in.nextName()) {
@@ -110,22 +109,22 @@ public class Clan {
                     case "user_limit" -> clan.setUserLimit(in.nextInt());
                     case "clan_member" -> {
                         in.beginArray();
-                        while(clanMemberBool) {
-                            switch (in.peek()) {
-                                case BEGIN_OBJECT -> {
-                                    in.beginObject();
-                                    in.nextName();
-                                    userId = in.nextLong();
-                                    in.nextName();
-                                    clan.getClanMemberMap().put(userId, ClanRoles.valueOf(in.nextString()));
-                                    in.endObject();
-                                }
-                                case END_ARRAY -> {
-                                    clanMemberBool = false;
-                                    in.endArray();
+                        while (in.hasNext()) {
+                            Long id = null;
+                            ClanRoles role = null;
+                            in.beginObject();
+                            while (in.hasNext()) {
+                                switch (in.nextName()) {
+                                    case "user_id" -> id = in.nextLong();
+                                    case "clan_role" -> role = ClanRoles.valueOf(in.nextString());
+                                    default -> in.skipValue();
                                 }
                             }
+                            in.endObject();
+                            if (id == null || role == null) throw new IOException("Incomplete clan member");
+                            clan.getClanMemberMap().put(id, role);
                         }
+                        in.endArray();
                     }
                     case "clan_xp_amount" -> clan.setClanXpAmount(in.nextDouble());
                     case "text_message_channel_id" -> clan.setTextMessageChannelId(in.nextLong());
@@ -134,6 +133,7 @@ public class Clan {
                     case "creation_date" -> clan.setCreationDate(OffsetDateTime.parse(in.nextString()));
                     case "clan_job" -> clan.setCurrentClanJob(ClanJobs.valueOf(in.nextString()));
                     case "clan_job_duration" -> clan.setCurrentClanJobEnd(new Cooldown(Cooldown.Type.CLAN_JOB, OffsetDateTime.parse(in.nextString())));
+                    default -> in.skipValue();
                     case "clan_job_select_cooldown" -> clan.setClanJobSelectCooldown(new Cooldown(Cooldown.Type.CLAN_JOB_SELECT, OffsetDateTime.parse(in.nextString())));
                 }
             }
@@ -189,20 +189,19 @@ public class Clan {
 
     public enum ClanJobs {
 
-        DEFAULT("Kein Job ausgewählt", 400276L, Color.decode("#fdf9e1"), "Wähl einen der Jobs unten im Menü aus.", 0, 0.0, 0, 0, 0, 0),
-        LEVEL_1("Im Schrott wühlen", 400276L, Color.decode("#fff3c4"), "Schlichter Anfängerjob, wenn dies noch als \"Job\" bezeichnet werden kann..", 300, 5500.0, 0, 5, 0, 0),
-        LEVEL_2("Fabrik-Job", 400276L, Color.decode("#fff484"), "Metallwaren Herstellung mit Mindestlohn.", 480, 25000.0, 50, 1, 1, 0),
-        LEVEL_3("Feinmechaniker", 400276L, Color.decode("#ffc245"), "Mindestlohn, aber im Vergleich zur Fabrikarbeit bleiben mehr wertvolle Überreste da.", 600, 75000.0, 50, 3, 2, 0),
-        LEVEL_4("Stadtreinigung", 400276L, Color.decode("#ffab4b"), "Unangenehme Düfte, doch für den Lohn bei schneller Bearbeitung definitiv lohnenswert.", 4320, 115000.0, 450, 5, 0, 0),
-        LEVEL_5("Organisierte Diebstähle", 400276L, Color.decode("#ff8647"), "Wieso arbeiten, wenn man's nicht einfach nehmen kann?", 1320, 250000.0, 50, 0, 3, 1),
-        LEVEL_6("Cyberspinds hacken", 400276L, Color.decode("#ff6d52"), "So mancher Spind mag wertvolle Güter enthalten.", 6000, 750000.0, 100, 0, 0, 3),
-        LEVEL_7("Waffenbeschaffung", 400276L, Color.decode("#ff5457"), "Waffen, Munition, Messer, Knüppel. Nehmt alles mit, was ihr findet - so schnell wie möglich!", 2880, 1200000.0, 500, 10, 4, 0),
-        LEVEL_8("Schutzgeld erpressen", 400276L, Color.decode("#ff1e22"), "Schutzgeld Erpressung findet tagtäglich statt, da dort gutes Geld mit gemacht wird.", 14400, 2000000.0, 1000, 0, 0, 1),
-        LEVEL_9("Illegale Exporte", 400276L, Color.decode("#75101d"), "Exportiert Waren nach korrupte Staaten für einen hohen Lohn in Form von Geld und wertvollen Gütern.", 20160, 5000000.0, 500, 0, 5, 2),
-        LEVEL_10("Regierungsübernahme", 400276L, Color.decode("#080000"), "Putschversuch... Jedoch lohnt sich der Aufwand aufgrund der Besitztümer, die dabei gewonnen werden.", 14400, 12000000.0, 500, 10, 2, 8);
+        DEFAULT("Kein Job ausgewählt", Color.decode("#fdf9e1"), "Wähl einen der Jobs unten im Menü aus.", 0, 0.0, 0, 0, 0, 0),
+        LEVEL_1("Im Schrott wühlen", Color.decode("#fff3c4"), "Schlichter Anfängerjob, wenn dies noch als \"Job\" bezeichnet werden kann..", 300, 5500.0, 0, 5, 0, 0),
+        LEVEL_2("Fabrik-Job", Color.decode("#fff484"), "Metallwaren Herstellung mit Mindestlohn.", 480, 25000.0, 50, 1, 1, 0),
+        LEVEL_3("Feinmechaniker", Color.decode("#ffc245"), "Mindestlohn, aber im Vergleich zur Fabrikarbeit bleiben mehr wertvolle Überreste da.", 600, 75000.0, 50, 3, 2, 0),
+        LEVEL_4("Stadtreinigung", Color.decode("#ffab4b"), "Unangenehme Düfte, doch für den Lohn bei schneller Bearbeitung definitiv lohnenswert.", 4320, 115000.0, 450, 5, 0, 0),
+        LEVEL_5("Organisierte Diebstähle", Color.decode("#ff8647"), "Wieso arbeiten, wenn man's nicht einfach nehmen kann?", 1320, 250000.0, 50, 0, 3, 1),
+        LEVEL_6("Cyberspinds hacken", Color.decode("#ff6d52"), "So mancher Spind mag wertvolle Güter enthalten.", 6000, 750000.0, 100, 0, 0, 3),
+        LEVEL_7("Waffenbeschaffung", Color.decode("#ff5457"), "Waffen, Munition, Messer, Knüppel. Nehmt alles mit, was ihr findet - so schnell wie möglich!", 2880, 1200000.0, 500, 10, 4, 0),
+        LEVEL_8("Schutzgeld erpressen", Color.decode("#ff1e22"), "Schutzgeld Erpressung findet tagtäglich statt, da dort gutes Geld mit gemacht wird.", 14400, 2000000.0, 1000, 0, 0, 1),
+        LEVEL_9("Illegale Exporte", Color.decode("#75101d"), "Exportiert Waren nach korrupte Staaten für einen hohen Lohn in Form von Geld und wertvollen Gütern.", 20160, 5000000.0, 500, 0, 5, 2),
+        LEVEL_10("Regierungsübernahme", Color.decode("#080000"), "Putschversuch... Jedoch lohnt sich der Aufwand aufgrund der Besitztümer, die dabei gewonnen werden.", 14400, 12000000.0, 500, 10, 2, 8);
 
         private final String name;
-        private final long emoteId;
         private final Color color;
         private final String description;
         private final int duration; // in minutes
@@ -212,9 +211,8 @@ public class Clan {
         private final int metalAmount;
         private final int jewelryAmount;
 
-        ClanJobs(final String name, final long emoteId, final Color color, final String description, final int duration, final Double requiredXp, final int moneyAmount, final int junkAmount, final int metalAmount, final int jewelryAmount) {
+        ClanJobs(final String name, final Color color, final String description, final int duration, final Double requiredXp, final int moneyAmount, final int junkAmount, final int metalAmount, final int jewelryAmount) {
             this.name = name;
-            this.emoteId = emoteId;
             this.color = color;
             this.description = description;
             this.duration = duration;
@@ -229,8 +227,8 @@ public class Clan {
             return name;
         }
 
-        public long getEmoteId() {
-            return emoteId;
+        public String getEmoji() {
+            return BotConfig.text("emoji.job." + name(), "🛠️");
         }
 
         public Color getColor() {

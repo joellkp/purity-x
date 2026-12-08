@@ -80,7 +80,7 @@ public abstract class UserCommand extends Command implements Command.AutoComplet
             return true;
         }
         Item i = ItemHandler.makeItem(itemName).newInstance();
-        response = EmbedFactory.errorResponse(this, Messages.Errors.ITEM_NOT_OWNED,i.getClass().getAnnotation(ItemProperties.class).emote(), i.getClass().getAnnotation(ItemProperties.class).name());
+        response = EmbedFactory.errorResponse(this, Messages.Errors.ITEM_NOT_OWNED,Item.emoji(i.getClass()), i.getClass().getAnnotation(ItemProperties.class).name());
         return false;
     }
 
@@ -89,7 +89,7 @@ public abstract class UserCommand extends Command implements Command.AutoComplet
         if(ItemHandler.checkIfItemOwned(itemName, user) && user.getItemAmount(i) >= amount) {
             return true;
         }
-        response = EmbedFactory.errorResponse(this, Messages.Errors.ITEM_AMOUNT_NOT_OWNED, i.getClass().getAnnotation(ItemProperties.class).emote(), i.getClass().getAnnotation(ItemProperties.class).name(), amount);
+        response = EmbedFactory.errorResponse(this, Messages.Errors.ITEM_AMOUNT_NOT_OWNED, Item.emoji(i.getClass()), i.getClass().getAnnotation(ItemProperties.class).name(), amount);
         return false;
     }
 

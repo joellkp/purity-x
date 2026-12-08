@@ -1,5 +1,6 @@
 package lang.executable.item.items.functional_items;
 
+import constants.BotConfig;
 import constants.Constants;
 import io.messenger.EmbedFactory;
 import io.messenger.Messages;
@@ -28,12 +29,12 @@ import java.util.concurrent.TimeUnit;
 @ItemProperties(
         name = "Lootbox",
         alias = { "lb" },
-        emote = "<:icon_400204:400204>", //":gift:",
+        emote = "🎁", //":gift:",
         description = " ",
         usable = true,
         sellValue = 0.0,
-        shopPrice = 500.0,
-        imageUrl = "https://example.invalid/resource/376"
+        shopPrice = 500.0
+
 )
 public class Lootbox extends FunctionalItem {
 
@@ -119,10 +120,10 @@ public class Lootbox extends FunctionalItem {
         user.removeItemFromInventory(new Lootbox(), amount - 1);
 
         String itemString = EmbedUtil.itemsToStringFormatted(EmbedUtil.sortItemList(itemList), false);
-        String imageUrl = Lootbox.class.getAnnotation(ItemProperties.class).imageUrl();
-        MessageEmbed messageOne = EmbedFactory.violetEmbed(command, Constants.LOOTBOX_EMOTES, Messages.LOOTBOX_SUCCESS1, imageUrl, event.getUser().getAsMention(), amount, Lootbox.class.getAnnotation(ItemProperties.class).emote());
-        String imageUrl2 = "https://example.invalid/resource/377";
-        MessageEmbed messageTwo = EmbedFactory.violetEmbed(command, Constants.LOOTBOX_EMOTES, Messages.LOOTBOX_SUCCESS2, imageUrl2, event.getUser().getAsMention(), amount, Lootbox.class.getAnnotation(ItemProperties.class).emote(), itemString);
+        String imageUrl = Item.imageUrl(Lootbox.class);
+        MessageEmbed messageOne = EmbedFactory.violetEmbed(command, Constants.LOOTBOX_EMOTES, Messages.LOOTBOX_SUCCESS1, imageUrl, event.getUser().getAsMention(), amount, Item.emoji(Lootbox.class));
+        String imageUrl2 = BotConfig.text("image.item.Lootbox.opened", null);
+        MessageEmbed messageTwo = EmbedFactory.violetEmbed(command, Constants.LOOTBOX_EMOTES, Messages.LOOTBOX_SUCCESS2, imageUrl2, event.getUser().getAsMention(), amount, Item.emoji(Lootbox.class), itemString);
 
         Messenger.respondWithoutQueue(event, messageOne).queue((reply) -> {
             reply.editOriginalEmbeds(messageTwo).queueAfter(2, TimeUnit.SECONDS);

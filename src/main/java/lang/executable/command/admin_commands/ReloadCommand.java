@@ -5,7 +5,6 @@ import io.db.DataManager;
 import io.messenger.EmbedFactory;
 import io.messenger.Messages;
 import io.messenger.Messenger;
-import lang.PurityBot;
 import lang.Server;
 import lang.User;
 import lang.executable.Executable;
@@ -16,7 +15,6 @@ import net.dv8tion.jda.api.entities.channel.middleman.MessageChannel;
 import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEvent;
 import net.dv8tion.jda.api.interactions.commands.OptionType;
 
-import java.io.File;
 
 
 @CommandProperties(
@@ -55,30 +53,37 @@ public class ReloadCommand extends AdminCommand {
     @Override
     public boolean use() {
 
-        Messenger.respond(event, EmbedFactory.teamEmbed(this, Messages.Team.RELOAD, event.getUser().getAsMention()), true);
-
-        PurityBot.timer.pause();
+        java.nio.file.Path snapshot = null;
         try {
-            Thread.sleep(1000);
-        } catch (InterruptedException ignored) {}
-
-        File file = new File(Constants.TEMP + server.getServerId() + ".json");
-        channel.retrieveMessageById(messageId).complete().getAttachments().get(0).getProxy().downloadToFile(file);
-        Server reload = DataManager.loadServerFromFile(file);
-
-        for(Member member : event.getGuild().getMembers()) {
-            if(!reload.getUsers().containsKey(member.getIdLong())) {
-                reload.getUsers().put(member.getIdLong(), new User(member.getIdLong()));
+            var attachments = channel.retrieveMessageById(messageId).complete().getAttachments();
+            if (attachments.isEmpty()) throw new java.io.IOException("No save file attached");
+            var directory = java.nio.file.Files.createDirectories(java.nio.file.Path.of(Constants.TEMP));
+            snapshot = java.nio.file.Files.createTempFile(directory, "reload-", ".json");
+            attachments.get(0).getProxy().downloadToFile(snapshot.toFile()).join();
+            Server restored = DataManager.loadServerFromFile(snapshot.toFile());
+            if (restored.getServerId() != server.getServerId()) {
+                throw new java.io.IOException("Save belongs to a different guild");
+            }
+            for (Member member : event.getGuild().getMembers()) {
+                restored.getUsers().computeIfAbsent(member.getIdLong(), User::new);
+            }
+            restored.initialize();
+            synchronized (DataManager.class) {
+                Server.servers.replace(server.getServerId(), restored);
+            }
+            Messenger.respond(event, EmbedFactory.teamEmbed(this, Messages.Team.RELOAD, event.getUser().getAsMention()), true);
+            return true;
+        } catch (java.io.IOException | RuntimeException e) {
+            event.reply("Der gespeicherte Serverstand konnte nicht geladen werden.").setEphemeral(true).queue();
+            return false;
+        } finally {
+            if (snapshot != null) {
+                try {
+                    java.nio.file.Files.deleteIfExists(snapshot);
+                } catch (java.io.IOException e) {
+                    System.err.println("Could not remove temporary restore file");
+                }
             }
         }
-        reload.initialize();
-        Server.servers.replace(reload.getServerId(), reload);
-
-        PurityBot.timer.resume();
-
-        return true;
     }
-
-
-
 }

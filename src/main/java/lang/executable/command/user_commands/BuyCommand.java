@@ -79,7 +79,7 @@ public class BuyCommand extends UserCommand {
             case "Jewelry" -> price = server.getRateManager().getJewelryRate() * amount * 1.20;
             default -> price = item.getClass().getAnnotation(ItemProperties.class).shopPrice() * amount;
         }
-        MessageEmbed embed = EmbedFactory.askResponse(this, Messages.BUY_ITEM_QUESTION, item.getClass().getAnnotation(ItemProperties.class).emote(), item.getClass().getAnnotation(ItemProperties.class).name(), amount, price, Constants.CURRENCY_EMOTE);
+        MessageEmbed embed = EmbedFactory.askResponse(this, Messages.BUY_ITEM_QUESTION, Item.emoji(item.getClass()), item.getClass().getAnnotation(ItemProperties.class).name(), amount, price, Constants.CURRENCY_EMOTE);
         Messenger.respond(this, event, embed, List.of(ActionRowFactory.acceptButtons("Kaufen", null)), Session.ResponseType.BUTTON);
         return true;
     }
@@ -100,7 +100,7 @@ public class BuyCommand extends UserCommand {
                 user.getCooldowns().put(Cooldown.Type.BUY_VALUABLES, new Cooldown(Cooldown.Type.BUY_VALUABLES));
             }
             Messenger.edit((ButtonInteractionEvent) session.getNewEvent(),
-                    EmbedFactory.successResponse(this, Messages.BUY_ITEM_SUCCESS, item.getClass().getAnnotation(ItemProperties.class).emote(), item.getClass().getAnnotation(ItemProperties.class).name(), amount, price, Constants.CURRENCY_EMOTE, user.getBalance(), Constants.CURRENCY_EMOTE),
+                    EmbedFactory.successResponse(this, Messages.BUY_ITEM_SUCCESS, Item.emoji(item.getClass()), item.getClass().getAnnotation(ItemProperties.class).name(), amount, price, Constants.CURRENCY_EMOTE, user.getBalance(), Constants.CURRENCY_EMOTE),
                     List.of(((ButtonInteractionEvent) session.getNewEvent()).getMessage().getActionRows().get(0).asDisabled()));
         } else {
             Messenger.edit((ButtonInteractionEvent) session.getNewEvent(),
@@ -113,7 +113,7 @@ public class BuyCommand extends UserCommand {
         if(item.getClass().getAnnotation(ItemProperties.class).shopPrice() > 0.0) {
             return true;
         }
-        response = EmbedFactory.errorResponse(this, Messages.Errors.ITEM_NOT_BUYABLE, item.getClass().getAnnotation(ItemProperties.class).emote(), item.getClass().getAnnotation(ItemProperties.class).name());
+        response = EmbedFactory.errorResponse(this, Messages.Errors.ITEM_NOT_BUYABLE, Item.emoji(item.getClass()), item.getClass().getAnnotation(ItemProperties.class).name());
         return false;
     }
 
@@ -143,7 +143,7 @@ public class BuyCommand extends UserCommand {
             if(amount <= 250) {
                 return true;
             }
-            response = EmbedFactory.errorResponse(this, Messages.Errors.VALUABLES_MAX_AMOUNT, item.getClass().getAnnotation(ItemProperties.class).emote(), item.getClass().getAnnotation(ItemProperties.class).name());
+            response = EmbedFactory.errorResponse(this, Messages.Errors.VALUABLES_MAX_AMOUNT, Item.emoji(item.getClass()), item.getClass().getAnnotation(ItemProperties.class).name());
             return false;
         } else {
             return true;

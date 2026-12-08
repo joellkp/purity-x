@@ -10,11 +10,11 @@ import lang.executable.item.ItemProperties;
 @ItemProperties(
         name = "Schmuck",
         alias = { "s", "jewelry" },
-        emote = "<:icon_400191:400191>",
+        emote = "💎",
         description = " ",
         sellValue = 1.0,
-        shopPrice = 1.0,
-        imageUrl = "https://example.invalid/resource/385"
+        shopPrice = 1.0
+
 )
 public class Jewelry extends Item {
 
@@ -45,7 +45,7 @@ public class Jewelry extends Item {
 
     @Override
     public boolean use() {
-        Messenger.respond(event, EmbedFactory.errorResponse(command, Messages.Errors.ITEM_NOT_USABLE, this.getClass().getAnnotation(ItemProperties.class).emote(), this.getClass().getAnnotation(ItemProperties.class).name()), true);
+        Messenger.respond(event, EmbedFactory.errorResponse(command, Messages.Errors.ITEM_NOT_USABLE, Item.emoji(this.getClass()), this.getClass().getAnnotation(ItemProperties.class).name()), true);
         return false;
     }
 }

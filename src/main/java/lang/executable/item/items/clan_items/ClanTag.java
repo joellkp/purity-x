@@ -21,12 +21,12 @@ import java.util.List;
 @ItemProperties(
         name = "Clan-Tag",
         alias = { "clantag", "tag", "ct" },
-        emote = "<:icon_400308:400308>",
+        emote = "🛡️",
         description = " ",
         usable = true,
         sellValue = 1000.0,
-        shopPrice = 5000.0,
-        imageUrl = "https://example.invalid/resource/454"
+        shopPrice = 5000.0
+
 )
 public class ClanTag extends ClanItem {
 

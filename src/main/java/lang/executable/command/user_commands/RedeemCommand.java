@@ -75,7 +75,7 @@ public class RedeemCommand extends UserCommand {
         String itemString = EmbedUtil.itemsToStringLine(EmbedUtil.sortItemList(itemList));
 
         Messenger.respond(event, EmbedFactory.successResponse(this,
-                Messages.REDEEM_SUCCESS, mentionedUserD.getAsMention(), Constants.GREENDOT_EMOTE, Lootbox.class.getAnnotation(ItemProperties.class).emote(), Lootbox.class.getAnnotation(ItemProperties.class).name(), Constants.GREENDOT_EMOTE, mentionedUserD.getAsMention(), mentionedUser.getRedeemCount(), itemString),
+                Messages.REDEEM_SUCCESS, mentionedUserD.getAsMention(), Constants.GREENDOT_EMOTE, Item.emoji(Lootbox.class), Lootbox.class.getAnnotation(ItemProperties.class).name(), Constants.GREENDOT_EMOTE, mentionedUserD.getAsMention(), mentionedUser.getRedeemCount(), itemString),
                 false);
 
         return true;

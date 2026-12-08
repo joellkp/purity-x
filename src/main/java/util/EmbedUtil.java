@@ -13,7 +13,6 @@ import net.dv8tion.jda.api.entities.emoji.EmojiUnion;
 import net.dv8tion.jda.api.entities.emoji.RichCustomEmoji;
 
 import javax.annotation.Nullable;
-import java.net.URL;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
@@ -30,7 +29,7 @@ public class EmbedUtil {
     public static String itemsToStringLine(List<Item> items) {
         String s = "";
         for(Item item : items) {
-            s = s.concat(", **%d** %s `%s`").formatted(item.getAmount(), item.getClass().getAnnotation(ItemProperties.class).emote(), item.getClass().getAnnotation(ItemProperties.class).name());
+            s = s.concat(", **%d** %s `%s`").formatted(item.getAmount(), Item.emoji(item.getClass()), item.getClass().getAnnotation(ItemProperties.class).name());
         }
         return s.substring(2);
     }
@@ -38,7 +37,7 @@ public class EmbedUtil {
     public static String itemsToStringLineWithoutAmount(List<Item> items) {
         String s = "";
         for(Item item : items) {
-            s = s.concat(", %s `%s`").formatted(item.getClass().getAnnotation(ItemProperties.class).emote(), item.getClass().getAnnotation(ItemProperties.class).name());
+            s = s.concat(", %s `%s`").formatted(Item.emoji(item.getClass()), item.getClass().getAnnotation(ItemProperties.class).name());
         }
         return s.substring(2);
     }
@@ -48,7 +47,7 @@ public class EmbedUtil {
         if(!items.isEmpty()) {
             for(Item item : items) {
                 if(!ignoreBadges || !item.getClass().getSuperclass().getSimpleName().equals(EventBadge.class.getSimpleName())) {
-                    s = s.concat("\n%s `%s` **x%d**").formatted(item.getClass().getAnnotation(ItemProperties.class).emote(), item.getClass().getAnnotation(ItemProperties.class).name(), item.getAmount());
+                    s = s.concat("\n%s `%s` **x%d**").formatted(Item.emoji(item.getClass()), item.getClass().getAnnotation(ItemProperties.class).name(), item.getAmount());
                 }
             }
         } else {
@@ -67,13 +66,17 @@ public class EmbedUtil {
     }
 
     public static Emoji tempEmoteCopy(CustomEmoji emoji, @Nullable String name) {
-        Guild tempServer = PurityBot.jda.getGuildById(Constants.TEMP_SERVER_ID);
-        Icon icon = null;
-        try {
-            icon = Icon.from(new URL(CustomEmoji.ICON_URL.formatted(emoji.getId(), "png")).openStream());
-        } catch (Exception ignored) {}
-        return tempServer.createEmoji(name == null ? emoji.getName() : name, icon).complete();
+        Guild guild = tempGuild();
+        if (guild == null) return emoji;
+        try (var stream = emoji.getImage().download().join()) {
+            return guild.createEmoji(name == null ? emoji.getName() : name, Icon.from(stream)).complete();
+        } catch (java.io.IOException e) {
+            throw new java.io.UncheckedIOException("Cannot copy the requested emoji", e);
+        }
+    }
 
+    private static Guild tempGuild() {
+        return Constants.TEMP_SERVER_ID == 0 ? null : PurityBot.jda.getGuildById(Constants.TEMP_SERVER_ID);
     }
 
     public static Emoji tempEmoteEmbed(EmojiUnion emoji, @Nullable String name) {
@@ -86,20 +89,18 @@ public class EmbedUtil {
     }
 
     public static Emoji tempEmoteEmbed(CustomEmoji emoji, @Nullable String name) {
-        Guild tempServer = PurityBot.jda.getGuildById(Constants.TEMP_SERVER_ID);
-        Icon icon = null;
-        try {
-            icon = Icon.from(new URL(CustomEmoji.ICON_URL.formatted(emoji.getId(), "png")).openStream());
-        } catch (Exception ignored) {}
-        RichCustomEmoji tempEmoji = tempServer.createEmoji(name == null ? emoji.getName() : name, icon).complete();
-        tempEmoji.delete().queueAfter(5L, TimeUnit.SECONDS);
-        return tempEmoji;
+        Emoji copy = tempEmoteCopy(emoji, name);
+        if (copy instanceof RichCustomEmoji temporary && !temporary.getId().equals(emoji.getId())) {
+            temporary.delete().queueAfter(5, TimeUnit.SECONDS);
+        }
+        return copy;
     }
 
     public static Emoji tempEmoteEmbed(String name, Icon icon) {
-        Guild tempServer = PurityBot.jda.getGuildById(Constants.TEMP_SERVER_ID);
-        RichCustomEmoji tempEmoji = tempServer.createEmoji(name, icon).complete();
-        tempServer.delete().queueAfter(5L, TimeUnit.SECONDS);
-        return tempEmoji;
+        Guild guild = tempGuild();
+        if (guild == null) return Emoji.fromUnicode("🎨");
+        RichCustomEmoji temporary = guild.createEmoji(name, icon).complete();
+        temporary.delete().queueAfter(5, TimeUnit.SECONDS);
+        return temporary;
     }
 }

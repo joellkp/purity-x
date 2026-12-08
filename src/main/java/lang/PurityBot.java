@@ -15,7 +15,6 @@ import net.dv8tion.jda.api.requests.GatewayIntent;
 import net.dv8tion.jda.api.utils.MemberCachePolicy;
 
 import java.util.EnumSet;
-import java.util.HashMap;
 import java.util.Map;
 
 public class PurityBot {
@@ -25,75 +24,50 @@ public class PurityBot {
     public static Thread timerThread = null;
     public static Stats stats = new Stats();
 
-    public static void main(String[] args)
-    {
+    public static void main(String[] args) throws Exception {
+        if (args.length != 1 || !"--connect".equals(args[0])) {
+            throw new IllegalArgumentException("Starting the bot requires --connect and DISCORD_BOT_TOKEN");
+        }
+        String token = System.getenv("DISCORD_BOT_TOKEN");
+        if (token == null || token.isBlank()) {
+            throw new IllegalStateException("DISCORD_BOT_TOKEN is required");
+        }
         ItemHandler.updateItemList();
         Lootbox.initializeItemTreeMap();
-        try
-        {
-            jda = JDABuilder.create(args[0], EnumSet.allOf(GatewayIntent.class))
-                    .setMemberCachePolicy(MemberCachePolicy.ALL)
-                    .setStatus(OnlineStatus.IDLE)
-                    .addEventListeners(
-                            new NameChangeListener(),
-                            new NewUserListener(),
-                            new MessageListener(),
-                            new VoiceActionListener(),
-                            new BoosterListener(),
-                            new PunishListener(),
-                            new InteractionListener())
-                    .build();
+        stats = DataManager.loadStats();
+        jda = JDABuilder.create(token, EnumSet.allOf(GatewayIntent.class))
+                .setMemberCachePolicy(MemberCachePolicy.ALL)
+                .setStatus(OnlineStatus.IDLE)
+                .build();
+        try {
             jda.awaitReady();
+            loadData();
+            CommandHandler.updateCommandList();
+            jda.addEventListener(new NameChangeListener(), new NewUserListener(), new MessageListener(),
+                    new VoiceActionListener(), new BoosterListener(), new PunishListener(), new InteractionListener());
+            timerThread = new Thread(timer, "guild-maintenance");
+            timerThread.start();
+        } catch (Exception failure) {
+            jda.shutdownNow();
+            throw failure;
         }
-        catch (InterruptedException e) { e.printStackTrace(); }
-        loadData();
-        CommandHandler.updateCommandList();
-        timerThread = new Thread(timer);
-        try { Thread.sleep(6000); }
-        catch (InterruptedException ignored) {}
-        timerThread.start();
     }
 
-    private synchronized static void loadData() {
-        for(Guild g : jda.getGuilds()) {
-            try {
-                Server server = DataManager.loadServer(g.getIdLong());
-                for(Member member : g.loadMembers().get()) {
-                    if(!server.getUsers().containsKey(member.getIdLong())) {
-                        User user = new User(member.getIdLong());
-                        server.getUsers().put(member.getIdLong(), user);
-                    } else {
-                        User user = server.getUsers().get(member.getIdLong());
-                        if(member.getVoiceState().inAudioChannel()) {
-                            user.getCooldowns().put(Cooldown.Type.VOICE_XP, new Cooldown(Cooldown.Type.VOICE_XP));
-                        } else {
-                            user.getCooldowns().remove(Cooldown.Type.VOICE_XP);
-                        }
-                        if(user.isBanned()) {
-                            user.setBanned(false);
-                        }
-                    }
+    private static void loadData() throws Exception {
+        for (Guild guild : jda.getGuilds()) {
+            Server server = DataManager.loadServer(guild.getIdLong());
+            for (Member member : guild.loadMembers().get()) {
+                User user = server.getUsers().computeIfAbsent(member.getIdLong(), User::new);
+                if (member.getVoiceState() != null && member.getVoiceState().inAudioChannel()) {
+                    user.getCooldowns().put(Cooldown.Type.VOICE_XP, new Cooldown(Cooldown.Type.VOICE_XP));
+                } else {
+                    user.getCooldowns().remove(Cooldown.Type.VOICE_XP);
                 }
-                server.initialize();
-                Server.servers.put(g.getIdLong(), server);
-            } catch (Exception e) {
-                e.printStackTrace();
-
-                Server server = new Server(g.getIdLong());
-                DataManager.storeServer(server);
-                for(Member member : g.loadMembers().get()) {
-                    if(!server.getUsers().containsKey(member.getIdLong())) {
-                        User user = new User(member.getIdLong());
-                        server.getUsers().put(member.getIdLong(), user);
-                    }
-                }
-                server.initialize();
-                Server.servers.put(g.getIdLong(), server);
+                user.setBanned(false);
             }
+            server.initialize();
+            Server.servers.put(guild.getIdLong(), server);
         }
-        try {
-            stats = DataManager.loadStats();
-        } catch (Exception e) { e.printStackTrace(); }
     }
 
     public static class Stats {
@@ -102,7 +76,7 @@ public class PurityBot {
         private Long amountItemsGenerated = 0L;
         private Long amountLootboxOpened = 0L;
         private Long amountUserStored = 0L;
-        public transient Map<String, Long> statsMap = new HashMap<>();
+        private transient Map<String, Long> statsMap = new java.util.LinkedHashMap<>();
 
         public Stats() { makeMap(); }
 
@@ -114,30 +88,34 @@ public class PurityBot {
             makeMap();
         }
 
-        public void makeMap() {
-            statsMap = new HashMap<>();
+        public synchronized Map<String, Long> activityCounts() {
+            return new java.util.LinkedHashMap<>(statsMap);
+        }
+
+        public synchronized void makeMap() {
+            statsMap = new java.util.LinkedHashMap<>();
             statsMap.put("| %d Befehle ausgeführt", this.amountUsedCommands);
             statsMap.put("| %d Items generiert", this.amountItemsGenerated);
             statsMap.put("| %d Lootboxen geöffnet", this.amountLootboxOpened);
             statsMap.put("| %d User gespeichert", this.amountUserStored);
         }
 
-        public void addAmountUsedCommands(long amount) {
+        public synchronized void addAmountUsedCommands(long amount) {
             this.amountUsedCommands += amount;
             makeMap();
         }
 
-        public void addAmountItemsGenerated(long amount) {
+        public synchronized void addAmountItemsGenerated(long amount) {
             this.amountItemsGenerated += amount;
             makeMap();
         }
 
-        public void addAmountLootboxOpened(long amount) {
+        public synchronized void addAmountLootboxOpened(long amount) {
             this.amountLootboxOpened += amount;
             makeMap();
         }
 
-        public void addAmountUserStored(long amount) {
+        public synchronized void addAmountUserStored(long amount) {
             this.amountUserStored += amount;
             makeMap();
         }
@@ -146,32 +124,36 @@ public class PurityBot {
             return amountUsedCommands;
         }
 
-        public void setAmountUsedCommands(Long amountUsedCommands) {
+        public synchronized void setAmountUsedCommands(Long amountUsedCommands) {
             this.amountUsedCommands = amountUsedCommands;
+            makeMap();
         }
 
         public Long getAmountItemsGenerated() {
             return amountItemsGenerated;
         }
 
-        public void setAmountItemsGenerated(Long amountItemsGenerated) {
+        public synchronized void setAmountItemsGenerated(Long amountItemsGenerated) {
             this.amountItemsGenerated = amountItemsGenerated;
+            makeMap();
         }
 
         public Long getAmountLootboxOpened() {
             return amountLootboxOpened;
         }
 
-        public void setAmountLootboxOpened(Long amountLootboxOpened) {
+        public synchronized void setAmountLootboxOpened(Long amountLootboxOpened) {
             this.amountLootboxOpened = amountLootboxOpened;
+            makeMap();
         }
 
         public Long getAmountUserStored() {
             return amountUserStored;
         }
 
-        public void setAmountUserStored(Long amountUserStored) {
+        public synchronized void setAmountUserStored(Long amountUserStored) {
             this.amountUserStored = amountUserStored;
+            makeMap();
         }
     }
 }

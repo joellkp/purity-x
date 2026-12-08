@@ -142,15 +142,21 @@ public class Messenger {
     }
 
     public static void postEvent(boolean ping, @Nullable String mention, Server server, MessageEmbed embed) {
-        if(ping) {
-            PurityBot.jda.getTextChannelById(server.getId(Server.IdKeys.EVENT_CHANNEL)).sendMessageEmbeds(embed).addContent(mention).queue();
-        } else {
-            PurityBot.jda.getTextChannelById(server.getId(Server.IdKeys.EVENT_CHANNEL)).sendMessageEmbeds(embed).queue();
-        }
+        var channel = configuredChannel(server, Server.IdKeys.EVENT_CHANNEL);
+        if (channel == null) return;
+        var action = channel.sendMessageEmbeds(embed);
+        if (ping && mention != null) action.addContent(mention);
+        action.queue();
     }
 
     public static void log(Server server, MessageEmbed embed) {
-        PurityBot.jda.getTextChannelById(server.getId(Server.IdKeys.LOG_CHANNEL)).sendMessageEmbeds(embed).queue();
+        var channel = configuredChannel(server, Server.IdKeys.LOG_CHANNEL);
+        if (channel != null) channel.sendMessageEmbeds(embed).queue();
     }
 
+    private static net.dv8tion.jda.api.entities.channel.concrete.TextChannel configuredChannel(Server server, Server.IdKeys key) {
+        if (server == null || server.getId(key) == 0) return null;
+        var guild = PurityBot.jda.getGuildById(server.getServerId());
+        return guild == null ? null : guild.getTextChannelById(server.getId(key));
+    }
 }

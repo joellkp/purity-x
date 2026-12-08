@@ -24,12 +24,12 @@ import java.util.stream.Collectors;
 @ItemProperties(
         name = "Profilwähler",
         alias = { "rahmen", "profilrahmen", "profilechooser", "pw", "profileborder" },
-        emote = "<:icon_400197:400197>",
+        emote = "🔲",
         description = " ",
         usable = true,
         sellValue = 5000.0,
-        shopPrice = 25000.0,
-        imageUrl = "https://example.invalid/resource/384"
+        shopPrice = 25000.0
+
 )
 public class ProfileBorder extends Item {
 

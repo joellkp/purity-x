@@ -17,12 +17,12 @@ import java.util.List;
 
 @ItemProperties(
         name = "Ring",
-        emote = "<:icon_400201:400201>",
+        emote = "💍",
         description = " ",
         usable = true,
         sellValue = 5000.0,
-        shopPrice = 10000.0,
-        imageUrl = "https://example.invalid/resource/379"
+        shopPrice = 10000.0
+
 )
 public class Ring extends Item {
 

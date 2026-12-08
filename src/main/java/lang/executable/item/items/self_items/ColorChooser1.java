@@ -24,12 +24,12 @@ import java.util.stream.Collectors;
 @ItemProperties(
         name = "Farbwähler I",
         alias = { "farbwähler 1", "fw1", "colorchooser 1", "colorchooser i", "colorchooser1" },
-        emote = "<:icon_400017:400017>", //"\uD83D\uDD8C",
+        emote = "🎨", //"\uD83D\uDD8C",
         description = " ",
         usable = true,
         sellValue = 250.0,
-        shopPrice = 1000.0,
-        imageUrl = "https://example.invalid/resource/489"
+        shopPrice = 1000.0
+
 )
 public class ColorChooser1 extends Item {
 

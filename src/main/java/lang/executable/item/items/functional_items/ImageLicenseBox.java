@@ -10,12 +10,12 @@ import lang.executable.item.ItemProperties;
 @ItemProperties(
         name = "Medienlizenz-Box",
         alias = { "medienlizenzbox", "medialicensebox", "mrbox" },
-        emote = "<:icon_400193:400193>",
+        emote = "🖼️",
         description = " ",
         usable = true,
         sellValue = 500.0,
-        shopPrice = 1000.0,
-        imageUrl = "https://example.invalid/resource/373"
+        shopPrice = 1000.0
+
 )
 public class ImageLicenseBox extends FunctionalItem {
 
@@ -48,7 +48,7 @@ public class ImageLicenseBox extends FunctionalItem {
     public boolean use() {
         user.addItemToInventory(new ImageLicense(), 5 * amount);
         user.removeItemFromInventory(new ImageLicenseBox(), amount - 1);
-        Messenger.respond(event, EmbedFactory.successResponse(command, Messages.IMAGELICENSEBOX_SUCCESS, amount, ImageLicenseBox.class.getAnnotation(ItemProperties.class).emote(), 5 * amount, ImageLicense.class.getAnnotation(ItemProperties.class).emote()), false);
+        Messenger.respond(event, EmbedFactory.successResponse(command, Messages.IMAGELICENSEBOX_SUCCESS, amount, Item.emoji(ImageLicenseBox.class), 5 * amount, Item.emoji(ImageLicense.class)), false);
         return true;
     }
 }
