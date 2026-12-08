@@ -50,7 +50,7 @@ public class BanCommand extends ModerationCommand {
 
     @Override
     public boolean isEligible() {
-        return true;
+        return userIsNotSelf(banUser.getIdLong()) && userIsNotBot();
     }
 
     @Override
@@ -58,23 +58,22 @@ public class BanCommand extends ModerationCommand {
 
         String expireDate = duration == null ? "permanent" : "bis zum <t:%d:F>".formatted(OffsetDateTime.now().plus(duration).toEpochSecond());
 
-        banUser.openPrivateChannel().queue(channel -> {
-            channel.sendMessageEmbeds(EmbedFactory.privateMessage(this, Messages.BAN_DM, event.getGuild().getName(), expireDate, reason)).queue();
-        });
-        try {
-            TimeUnit.MILLISECONDS.sleep(200);
-        } catch (InterruptedException ignored) {}
-
-        event.getGuild().getMember(banUser).ban(deletionDays, TimeUnit.DAYS).reason(reason).queue();
-
-        mentionedUser.setBanned(true);
-
-        if(duration != null) {
-            mentionedUser.getCooldowns().put(Cooldown.Type.TEMPBAN, new Cooldown(Cooldown.Type.TEMPBAN, duration));
-        }
-        response = EmbedFactory.teamEmbed(this, Messages.Team.BAN, banUser.getAsMention(), expireDate, event.getUser().getAsMention());
-        Messenger.respond(event, response, true);
-        Messenger.log(server, response);
+        confirmModeration(
+                () -> event.getGuild().getMember(banUser).ban(deletionDays, TimeUnit.DAYS).reason(reason),
+                () -> {
+                    synchronized (server) {
+                        recordBan(mentionedUser, duration);
+                    }
+                },
+                () -> EmbedFactory.teamEmbed(this, Messages.Team.BAN, banUser.getAsMention(), expireDate, event.getUser().getAsMention()),
+                () -> banUser.openPrivateChannel().queue(channel -> channel.sendMessageEmbeds(
+                        EmbedFactory.privateMessage(this, Messages.BAN_DM, event.getGuild().getName(), expireDate, reason)).queue()));
         return true;
+    }
+
+    static void recordBan(lang.User member, Duration duration) {
+        member.setBanned(true);
+        if (duration == null) member.getCooldowns().remove(Cooldown.Type.TEMPBAN);
+        else member.getCooldowns().put(Cooldown.Type.TEMPBAN, new Cooldown(Cooldown.Type.TEMPBAN, duration));
     }
 }

@@ -42,24 +42,18 @@ public class KickCommand extends ModerationCommand {
 
     @Override
     public boolean isEligible() {
-        return true;
+        return userIsNotSelf(kickUser.getIdLong()) && userIsNotBot();
     }
 
     @Override
     public boolean use() {
 
-        kickUser.openPrivateChannel().queue(channel -> {
-            channel.sendMessageEmbeds(EmbedFactory.privateMessage(this, Messages.KICK_DM, event.getGuild().getName(), reason)).queue();
-        });
-
-        try {
-            TimeUnit.MILLISECONDS.sleep(200);
-        } catch (InterruptedException ignored) {}
-
-        event.getGuild().kick(kickUser).queue();
-        response = EmbedFactory.teamEmbed(this, Messages.Team.KICK, mentionedUserD.getAsMention(), event.getUser().getAsMention(), reason);
-        Messenger.respond(event, response, true);
-        Messenger.log(server, response);
+        confirmModeration(
+                () -> event.getGuild().kick(kickUser).reason(reason),
+                () -> {},
+                () -> EmbedFactory.teamEmbed(this, Messages.Team.KICK, kickUser.getAsMention(), event.getUser().getAsMention(), reason),
+                () -> kickUser.openPrivateChannel().queue(channel -> channel.sendMessageEmbeds(
+                        EmbedFactory.privateMessage(this, Messages.KICK_DM, event.getGuild().getName(), reason)).queue()));
         return true;
     }
 }
