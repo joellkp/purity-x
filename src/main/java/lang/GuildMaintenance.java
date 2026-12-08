@@ -10,19 +10,30 @@ import java.time.LocalDate;
 
 public class GuildMaintenance implements Runnable {
 
-    private int index;
+    private static final int DAY_CHECK_INTERVAL_SECONDS = 5;
+
+    private int activityIndex;
 
     @Override
     public void run() {
         LocalDate processedDate = LocalDate.now();
         boolean archivePending = false;
 
-        int i = 0, j = 0, k = 0, l = 0, m = 0;
+        int secondsSinceDayCheck = 0;
+        int secondsSinceBackup = 0;
+        int secondsSinceSave = 0;
+        int secondsSinceRateChange = 0;
+        int secondsSinceActivityChange = 0;
         while (!Thread.currentThread().isInterrupted()) {
             try {
                 Thread.sleep(1000);
-                j++;k++;l++;i++;m++;
-                for(Server server : Server.servers.values()) {
+                secondsSinceDayCheck++;
+                secondsSinceBackup++;
+                secondsSinceSave++;
+                secondsSinceRateChange++;
+                secondsSinceActivityChange++;
+
+                for (Server server : Server.servers.values()) {
                     try {
                         server.update();
                     } catch (Exception e) {
@@ -30,8 +41,8 @@ public class GuildMaintenance implements Runnable {
                     }
                 }
                 Session.checkSessionExpireTime();
-                if(i >= 5) {
-                    i = 0;
+                if (secondsSinceDayCheck >= DAY_CHECK_INTERVAL_SECONDS) {
+                    secondsSinceDayCheck = 0;
                     LocalDate today = LocalDate.now();
                     if (today.isAfter(processedDate)) {
                         processedDate = today;
@@ -39,28 +50,27 @@ public class GuildMaintenance implements Runnable {
                         onNewDay();
                     }
                 }
-                if (j >= Constants.BACKUP_TIME) {
-                    j = 0;
+                if (secondsSinceBackup >= Constants.BACKUP_TIME) {
+                    secondsSinceBackup = 0;
                     DataManager.createBackup();
                 }
-                if (k >= Constants.UPDATE_TIME) {
-                    k = 0;
+                if (secondsSinceSave >= Constants.UPDATE_TIME) {
+                    secondsSinceSave = 0;
                     DataManager.updateData();
                     if (archivePending) {
                         DataManager.storeMessages();
                         archivePending = false;
                     }
                 }
-                if(l >= Constants.RATE_CHANGE_TIME) {
-                    l = 0;
+                if (secondsSinceRateChange >= Constants.RATE_CHANGE_TIME) {
+                    secondsSinceRateChange = 0;
                     Server.RateManager.changeServerRates();
                 }
-                if(m >= Constants.CHANGE_ACTIVITY_TIME) {
-                    m = 0;
+                if (secondsSinceActivityChange >= Constants.CHANGE_ACTIVITY_TIME) {
+                    secondsSinceActivityChange = 0;
                     changeActivity();
                 }
-            }
-            catch (InterruptedException interrupted) {
+            } catch (InterruptedException interrupted) {
                 Thread.currentThread().interrupt();
             } catch (IOException | RuntimeException error) {
                 System.err.println("Guild maintenance failed (" + error.getClass().getSimpleName() + ")");
@@ -80,8 +90,8 @@ public class GuildMaintenance implements Runnable {
 
     public void changeActivity() {
         var entries = java.util.List.copyOf(PurityBot.stats.activityCounts().entrySet());
-        var entry = entries.get(index % entries.size());
+        var entry = entries.get(activityIndex % entries.size());
         PurityBot.jda.getPresence().setActivity(Activity.playing(entry.getKey().formatted(entry.getValue())));
-        index = (index + 1) % entries.size();
+        activityIndex = (activityIndex + 1) % entries.size();
     }
 }
