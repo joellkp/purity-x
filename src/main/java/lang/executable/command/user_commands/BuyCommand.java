@@ -10,10 +10,6 @@ import lang.executable.command.Command;
 import lang.executable.command.CommandProperties;
 import lang.executable.item.Item;
 import lang.executable.item.ItemHandler;
-import lang.executable.item.ItemProperties;
-import lang.executable.item.items.valuable_items.Jewelry;
-import lang.executable.item.items.valuable_items.Junk;
-import lang.executable.item.items.valuable_items.Metal;
 import lang.time.Cooldown;
 import lang.time.Session;
 import net.dv8tion.jda.api.entities.MessageEmbed;
@@ -42,7 +38,7 @@ public class BuyCommand extends UserCommand {
     private String itemName;
     private Item item;
     private int amount;
-    private double price = 0.0;
+    private double price;
 
     public BuyCommand() {
     }
@@ -50,7 +46,8 @@ public class BuyCommand extends UserCommand {
     public BuyCommand(SlashCommandInteractionEvent event) {
         super(event);
         itemName = event.getOptionsByName("item").get(0).getAsString().toLowerCase();
-        amount = event.getOptionsByName("menge").isEmpty() ? 1 : (int) event.getOptionsByName("menge").get(0).getAsDouble();
+        var quantity = event.getOption("menge");
+        amount = quantity == null ? 1 : (int) quantity.getAsDouble();
     }
 
     @Override
@@ -68,89 +65,74 @@ public class BuyCommand extends UserCommand {
                 && hasNoBuyCooldown()
                 && amountIsPositive(amount)
                 && amountIsCorrect()
-                && hasEnoughMoney();
+                && hasEnoughMoney(price);
     }
 
     @Override
     public boolean use() {
-        switch (item.getClass().getSimpleName()) {
-            case "Junk" -> price = server.getRateManager().getJunkRate() * amount * 1.6;
-            case "Metal" -> price = server.getRateManager().getMetalRate() * amount * 1.35;
-            case "Jewelry" -> price = server.getRateManager().getJewelryRate() * amount * 1.20;
-            default -> price = item.getClass().getAnnotation(ItemProperties.class).shopPrice() * amount;
-        }
-        MessageEmbed embed = EmbedFactory.askResponse(this, Messages.BUY_ITEM_QUESTION, Item.emoji(item.getClass()), item.getClass().getAnnotation(ItemProperties.class).name(), amount, price, Constants.CURRENCY_EMOTE);
-        Messenger.respond(this, event, embed, List.of(ActionRowFactory.acceptButtons("Kaufen", null)), Session.ResponseType.BUTTON);
+        price = server.getRateManager().quotePurchase(item, amount);
+        MessageEmbed embed = EmbedFactory.askResponse(this, Messages.BUY_ITEM_QUESTION,
+                Item.emoji(item.getClass()), item.properties().name(), amount, price, Constants.CURRENCY_EMOTE);
+        Messenger.respond(this, event, embed, List.of(ActionRowFactory.acceptButtons("Kaufen", null)),
+                Session.ResponseType.BUTTON);
         return true;
     }
 
     @Override
     public boolean state_0() {
-        ButtonInteractionEvent newEvent = (ButtonInteractionEvent) session.getNewEvent();
-        String buttonId = newEvent.getButton().getId();
-
-        if(buttonId.startsWith("y")) {
-            if(!isEligible()) {
-                Messenger.edit(newEvent, response, List.of(((ButtonInteractionEvent) session.getNewEvent()).getMessage().getActionRows().get(0).asDisabled()));
-                return true;
-            }
-            if (!server.buyItem(user, item, amount, price)) {
-                Messenger.edit(newEvent, EmbedFactory.errorResponse(this, Messages.Errors.NOT_ENOUGH_MONEY),
-                        List.of(newEvent.getMessage().getActionRows().get(0).asDisabled()));
-                return true;
-            }
-            if(item.getClass() == Junk.class || item.getClass() == Metal.class || item.getClass() == Jewelry.class) {
-                server.getRateManager().changeRate(item, amount, false);
-                user.getCooldowns().put(Cooldown.Type.BUY_VALUABLES, new Cooldown(Cooldown.Type.BUY_VALUABLES));
-            }
-            Messenger.edit((ButtonInteractionEvent) session.getNewEvent(),
-                    EmbedFactory.successResponse(this, Messages.BUY_ITEM_SUCCESS, Item.emoji(item.getClass()), item.getClass().getAnnotation(ItemProperties.class).name(), amount, price, Constants.CURRENCY_EMOTE, user.getBalance(), Constants.CURRENCY_EMOTE),
-                    List.of(((ButtonInteractionEvent) session.getNewEvent()).getMessage().getActionRows().get(0).asDisabled()));
-        } else {
-            Messenger.edit((ButtonInteractionEvent) session.getNewEvent(),
-                    EmbedFactory.cancelResponse(this), List.of(((ButtonInteractionEvent) session.getNewEvent()).getMessage().getActionRows().get(0).asDisabled()));
-        }
+        ButtonInteractionEvent button = (ButtonInteractionEvent) session.getNewEvent();
+        MessageEmbed result = button.getButton().getId().startsWith("y")
+                ? confirmPurchase() : EmbedFactory.cancelResponse(this);
+        Messenger.edit(button, result, List.of(button.getMessage().getActionRows().get(0).asDisabled()));
         return true;
     }
 
-    public boolean itemIsBuyable() {
-        if(item.getClass().getAnnotation(ItemProperties.class).shopPrice() > 0.0) {
+    private MessageEmbed confirmPurchase() {
+        if (!isEligible()) {
+            return response;
+        }
+        if (!server.buyItem(user, item, amount, price)) {
+            return EmbedFactory.errorResponse(this, Messages.Errors.NOT_ENOUGH_MONEY);
+        }
+        if (item.hasMarketRate()) {
+            server.getRateManager().changeRate(item, amount, false);
+            user.getCooldowns().put(Cooldown.Type.BUY_VALUABLES, new Cooldown(Cooldown.Type.BUY_VALUABLES));
+        }
+        return EmbedFactory.successResponse(this, Messages.BUY_ITEM_SUCCESS,
+                Item.emoji(item.getClass()), item.properties().name(), amount, price,
+                Constants.CURRENCY_EMOTE, user.getBalance(), Constants.CURRENCY_EMOTE);
+    }
+
+    private boolean itemIsBuyable() {
+        if (item.properties().shopPrice() > 0.0) {
             return true;
         }
-        response = EmbedFactory.errorResponse(this, Messages.Errors.ITEM_NOT_BUYABLE, Item.emoji(item.getClass()), item.getClass().getAnnotation(ItemProperties.class).name());
+        response = EmbedFactory.errorResponse(this, Messages.Errors.ITEM_NOT_BUYABLE,
+                Item.emoji(item.getClass()), item.properties().name());
         return false;
     }
 
-    public boolean hasEnoughMoney() {
-        if(user.getBalance() >= price) {
+    private boolean hasNoBuyCooldown() {
+        if (!item.hasMarketRate()) {
             return true;
         }
-        response = EmbedFactory.errorResponse(this, Messages.Errors.NOT_ENOUGH_MONEY);
+        Cooldown.Type type = Cooldown.Type.BUY_VALUABLES;
+        Cooldown cooldown = user.getCooldown(type);
+        if (cooldown == null || cooldown.isExpired()) {
+            user.getCooldowns().remove(type);
+            return true;
+        }
+        response = EmbedFactory.errorResponse(this, Messages.Errors.COOLDOWN_NOT_UP,
+                type.getName(), cooldown.getExpireTime().toEpochSecond());
         return false;
     }
 
-    public boolean hasNoBuyCooldown() {
-        if(item.getClass().getSimpleName().equals("Junk") || item.getClass().getSimpleName().equals("Metal") || item.getClass().getSimpleName().equals("Jewelry")) {
-            if(!user.getCooldowns().containsKey(Cooldown.Type.BUY_VALUABLES) || user.getCooldown(Cooldown.Type.BUY_VALUABLES).isExpired()) {
-                user.getCooldowns().remove(Cooldown.Type.BUY_VALUABLES);
-                return true;
-            }
-        } else {
+    private boolean amountIsCorrect() {
+        if (!item.hasMarketRate() || amount <= MAX_PURCHASE_QUANTITY) {
             return true;
         }
-        response = EmbedFactory.errorResponse(this, Messages.Errors.COOLDOWN_NOT_UP, Cooldown.Type.BUY_VALUABLES.getName(), user.getCooldown(Cooldown.Type.BUY_VALUABLES).getExpireTime().toEpochSecond());
+        response = EmbedFactory.errorResponse(this, Messages.Errors.VALUABLES_MAX_AMOUNT,
+                Item.emoji(item.getClass()), item.properties().name());
         return false;
-    }
-
-    public boolean amountIsCorrect() {
-        if(item.getClass().getSimpleName().equals("Junk") || item.getClass().getSimpleName().equals("Metal") || item.getClass().getSimpleName().equals("Jewelry")) {
-            if(amount <= 250) {
-                return true;
-            }
-            response = EmbedFactory.errorResponse(this, Messages.Errors.VALUABLES_MAX_AMOUNT, Item.emoji(item.getClass()), item.getClass().getAnnotation(ItemProperties.class).name());
-            return false;
-        } else {
-            return true;
-        }
     }
 }

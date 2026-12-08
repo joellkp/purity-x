@@ -17,6 +17,7 @@ import lang.executable.item.items.valuable_items.Metal;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -60,51 +61,38 @@ public class ItemHandler {
     }
 
     public static void updateItemList() {
-
-        for(ItemFactory item : itemList) {
-
-            String name = item.getClass().getAnnotation(ItemProperties.class).name().toLowerCase(java.util.Locale.ROOT);
-            String[] aliases = item.getClass().getAnnotation(ItemProperties.class).alias();
-
-            itemMap.put(item.getClass().getSimpleName().toLowerCase(java.util.Locale.ROOT), item);
-            itemMap.put(name, item);
-            if(aliases != null) {
-                for(String a : aliases) {
-                    itemMap.put(a.toLowerCase(java.util.Locale.ROOT), item);
-                }
+        for (ItemFactory item : itemList) {
+            Class<?> type = item.getClass();
+            ItemProperties properties = type.getAnnotation(ItemProperties.class);
+            itemMap.put(type.getSimpleName().toLowerCase(Locale.ROOT), item);
+            itemMap.put(properties.name().toLowerCase(Locale.ROOT), item);
+            for (String alias : properties.alias()) {
+                itemMap.put(alias.toLowerCase(Locale.ROOT), item);
             }
         }
     }
 
     public static void useItem(UseItemCommand command, String itemName, User user) {
         Item item = itemMap.get(itemName).newInstance(command);
-
-        if(item.isEligible()) {
-            if(item.use()) {
-                user.removeItemFromInventory(item, 1);
-            }
-        } else {
+        if (!item.isEligible()) {
             Messenger.respond(command.getEvent(), item.getResponse(), true);
+            return;
+        }
+        if (item.use()) {
+            user.removeItemFromInventory(item, 1);
         }
     }
 
     public static Item makeItem(String itemName) {
-        return itemMap.get(itemName.toLowerCase(java.util.Locale.ROOT)).newInstance();
+        return itemMap.get(itemName.toLowerCase(Locale.ROOT)).newInstance();
     }
 
     public static boolean itemExists(String itemName) {
-        return itemName != null && itemMap.containsKey(itemName.toLowerCase(java.util.Locale.ROOT));
+        return itemName != null && itemMap.containsKey(itemName.toLowerCase(Locale.ROOT));
     }
 
     public static boolean checkIfItemOwned(String itemName, User user) {
-        Class cls = makeItem(itemName).getClass();
-
-        for(Item i : user.getInventory()) {
-            if(i.getClass().equals(cls)) {
-                return true;
-            }
-        }
-        return false;
-
+        Class<? extends Item> type = makeItem(itemName).getClass();
+        return user.getInventory().stream().anyMatch(item -> item.getClass() == type);
     }
 }

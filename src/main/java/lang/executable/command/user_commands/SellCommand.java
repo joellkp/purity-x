@@ -10,10 +10,6 @@ import lang.executable.command.Command;
 import lang.executable.command.CommandProperties;
 import lang.executable.item.Item;
 import lang.executable.item.ItemHandler;
-import lang.executable.item.ItemProperties;
-import lang.executable.item.items.valuable_items.Jewelry;
-import lang.executable.item.items.valuable_items.Junk;
-import lang.executable.item.items.valuable_items.Metal;
 import lang.time.Session;
 import net.dv8tion.jda.api.entities.MessageEmbed;
 import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEvent;
@@ -34,19 +30,20 @@ import java.util.List;
         optionAutocomplete = { true, true },
         embed = "DropStation - Verkauf"
 )
-public class SellCommand extends UserCommand  {
+public class SellCommand extends UserCommand {
 
     private String itemName;
     private Item item;
     private int amount;
-    private double money = 0.0;
+    private double proceeds;
 
     public SellCommand() {}
 
     public SellCommand(SlashCommandInteractionEvent event) {
         super(event);
         itemName = event.getOptionsByName("item").get(0).getAsString().toLowerCase();
-        amount = event.getOptionsByName("menge").isEmpty() ? 1 : (int) event.getOptionsByName("menge").get(0).getAsDouble();
+        var quantity = event.getOption("menge");
+        amount = quantity == null ? 1 : (int) quantity.getAsDouble();
     }
 
     @Override
@@ -56,64 +53,59 @@ public class SellCommand extends UserCommand  {
 
     @Override
     public boolean isEligible() {
-        if(!itemExists(itemName)) {
+        if (!itemExists(itemName)) {
             return false;
         }
         item = ItemHandler.makeItem(itemName);
-        return ownsItem(itemName)
-                && itemIsSellable();
+        return ownsItem(itemName) && itemIsSellable();
     }
 
     @Override
     public boolean use() {
-        if(user.getItemAmount(item) < amount || amount <= 0) {
-            amount = user.getItemAmount(item);
+        int owned = user.getItemAmount(item);
+        if (owned < amount || amount <= 0) {
+            amount = owned;
         }
 
-        switch(item.getClass().getSimpleName()) {
-            case "Junk" -> money = server.getRateManager().getJunkRate() * amount;
-            case "Metal" -> money = server.getRateManager().getMetalRate() * amount;
-            case "Jewelry" -> money = server.getRateManager().getJewelryRate() * amount;
-            default -> money = item.getClass().getAnnotation(ItemProperties.class).sellValue() * amount;
-        }
-        MessageEmbed embed = EmbedFactory.askResponse(this, Messages.SELL_ITEM_QUESTION, Item.emoji(item.getClass()), item.getClass().getAnnotation(ItemProperties.class).name(), amount, money, Constants.CURRENCY_EMOTE);
-        Messenger.respond(this, event, embed, List.of(ActionRowFactory.acceptButtons("Verkaufen", null)), Session.ResponseType.BUTTON);
+        proceeds = server.getRateManager().quoteSale(item, amount);
+        MessageEmbed embed = EmbedFactory.askResponse(this, Messages.SELL_ITEM_QUESTION,
+                Item.emoji(item.getClass()), item.properties().name(), amount, proceeds, Constants.CURRENCY_EMOTE);
+        Messenger.respond(this, event, embed, List.of(ActionRowFactory.acceptButtons("Verkaufen", null)),
+                Session.ResponseType.BUTTON);
         return true;
     }
 
     @Override
     public boolean state_0() {
-        ButtonInteractionEvent newEvent = (ButtonInteractionEvent) session.getNewEvent();
-
-        if(newEvent.getButton().getId().startsWith("y")) {
-            if(!isEligible()) {
-                Messenger.edit(newEvent, response, List.of(((ButtonInteractionEvent) session.getNewEvent()).getMessage().getActionRows().get(0).asDisabled()));
-                return true;
-            }
-            if (!server.sellItem(user, item, amount, money)) {
-                Messenger.edit(newEvent, EmbedFactory.errorResponse(this, Messages.Errors.ITEM_NOT_OWNED, Item.emoji(item.getClass()), item.getClass().getAnnotation(ItemProperties.class).name()),
-                        List.of(newEvent.getMessage().getActionRows().get(0).asDisabled()));
-                return true;
-            }
-            if(item.getClass() == Junk.class || item.getClass() == Metal.class || item.getClass() == Jewelry.class) {
-                server.getRateManager().changeRate(item, amount, true);
-            }
-            Messenger.edit((ButtonInteractionEvent) session.getNewEvent(),
-                    EmbedFactory.successResponse(this, Messages.SELL_ITEM_SUCCESS, Item.emoji(item.getClass()), item.getClass().getAnnotation(ItemProperties.class).name(), amount, money, Constants.CURRENCY_EMOTE, user.getBalance(), Constants.CURRENCY_EMOTE),
-                    List.of(((ButtonInteractionEvent) session.getNewEvent()).getMessage().getActionRows().get(0).asDisabled()));
-        } else {
-            Messenger.edit((ButtonInteractionEvent) session.getNewEvent(),
-                    EmbedFactory.cancelResponse(this),
-                    List.of(((ButtonInteractionEvent) session.getNewEvent()).getMessage().getActionRows().get(0).asDisabled()));
-        }
+        ButtonInteractionEvent button = (ButtonInteractionEvent) session.getNewEvent();
+        MessageEmbed result = button.getButton().getId().startsWith("y")
+                ? confirmSale() : EmbedFactory.cancelResponse(this);
+        Messenger.edit(button, result, List.of(button.getMessage().getActionRows().get(0).asDisabled()));
         return true;
     }
 
-    public boolean itemIsSellable() {
-        if(item.getClass().getAnnotation(ItemProperties.class).sellValue() > 0.0) {
+    private MessageEmbed confirmSale() {
+        if (!isEligible()) {
+            return response;
+        }
+        if (!server.sellItem(user, item, amount, proceeds)) {
+            return EmbedFactory.errorResponse(this, Messages.Errors.ITEM_NOT_OWNED,
+                    Item.emoji(item.getClass()), item.properties().name());
+        }
+        if (item.hasMarketRate()) {
+            server.getRateManager().changeRate(item, amount, true);
+        }
+        return EmbedFactory.successResponse(this, Messages.SELL_ITEM_SUCCESS,
+                Item.emoji(item.getClass()), item.properties().name(), amount, proceeds,
+                Constants.CURRENCY_EMOTE, user.getBalance(), Constants.CURRENCY_EMOTE);
+    }
+
+    private boolean itemIsSellable() {
+        if (item.properties().sellValue() > 0.0) {
             return true;
         }
-        response = EmbedFactory.errorResponse(this, Messages.Errors.ITEM_NOT_SELLABLE, Item.emoji(item.getClass()), item.getClass().getAnnotation(ItemProperties.class).name());
+        response = EmbedFactory.errorResponse(this, Messages.Errors.ITEM_NOT_SELLABLE,
+                Item.emoji(item.getClass()), item.properties().name());
         return false;
     }
 }

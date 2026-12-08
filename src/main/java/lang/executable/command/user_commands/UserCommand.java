@@ -10,26 +10,29 @@ import lang.executable.item.ItemHandler;
 import lang.executable.item.ItemProperties;
 import net.dv8tion.jda.api.events.interaction.command.CommandAutoCompleteInteractionEvent;
 import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEvent;
-import net.dv8tion.jda.api.interactions.AutoCompleteQuery;
+import net.dv8tion.jda.api.interactions.commands.Command.Choice;
+import net.dv8tion.jda.api.interactions.commands.build.OptionData;
 
 import java.util.HashMap;
 import java.util.HashSet;
-import java.util.Locale;
-import java.util.stream.Collectors;
+import java.util.List;
 
 public abstract class UserCommand extends Command implements Command.AutoComplete {
 
-    protected User mentionedUser = null;
+    protected static final int MAX_PURCHASE_QUANTITY = 250;
+
+    protected User mentionedUser;
 
     public UserCommand() {}
 
     public UserCommand(SlashCommandInteractionEvent event) {
         super(event);
-        mentionedUser = event.getOptionsByName("user").isEmpty() ? null : server.getUsers().get(event.getOptionsByName("user").get(0).getAsUser().getIdLong());
+        var target = event.getOption("user");
+        mentionedUser = target == null ? null : server.getUsers().get(target.getAsUser().getIdLong());
     }
 
     public boolean itemExists(String itemName) {
-        if(ItemHandler.itemExists(itemName)) {
+        if (ItemHandler.itemExists(itemName)) {
             return true;
         }
         response = EmbedFactory.errorResponse(this, Messages.Errors.ITEM_NOT_EXIST, itemName);
@@ -38,63 +41,76 @@ public abstract class UserCommand extends Command implements Command.AutoComplet
 
     @Override
     public void autocomplete(CommandAutoCompleteInteractionEvent event, User user, Server server) {
-        AutoCompleteQuery query = event.getFocusedOption();
-
-        if(query.getName().equals("item")) {
-            HashMap<String, String> choices = new HashMap<>();
-            for(Item i : user.getInventory()) {
-                if(event.getName().equals("use") && i.getClass().getAnnotation(ItemProperties.class).usable() || event.getName().equals("sell") && i.getClass().getAnnotation(ItemProperties.class).sellValue() > 0.0) {
-                    choices.put(i.getClass().getAnnotation(ItemProperties.class).name() + " (x%d)".formatted(i.getAmount()), i.getClass().getAnnotation(ItemProperties.class).name());
-                }
-                if(choices.size() >= 25) {
-                    break;
-                }
-            }
-            event.replyChoices(choices.keySet().stream().map(x -> new net.dv8tion.jda.api.interactions.commands.Command.Choice(x, choices.get(x))).collect(Collectors.toList())).queue();
-        }
-        else if(query.getName().equals("menge")) {
-            HashSet<Integer> choices = new HashSet<>();
-            choices.add(1);
-            if(!event.getOptionsByName("item").isEmpty()) {
-                String itemName = event.getOption("item").getAsString().toLowerCase(Locale.ROOT);
-                if(ItemHandler.itemExists(itemName)) {
-                    Item item = ItemHandler.makeItem(itemName);
-                    if(event.getName().equals("buy")) {
-                        int maxAmount = (int) Math.floor(user.getBalance() / item.getClass().getAnnotation(ItemProperties.class).shopPrice());
-                        choices.add(Math.min(maxAmount, 250));
-                    } else {
-                        for(Item i : user.getInventory()) {
-                            if(i.getClass().equals(item.getClass())) {
-                                choices.add(i.getAmount());
-                            }
-                        }
-                    }
-                }
-            }
-            event.replyChoices(choices.stream().map(x -> new net.dv8tion.jda.api.interactions.commands.Command.Choice(x.toString(), x)).collect(Collectors.toList())).queue();
+        switch (event.getFocusedOption().getName()) {
+            case "item" -> event.replyChoices(itemChoices(event.getName(), user)).queue();
+            case "menge" -> event.replyChoices(quantityChoices(event, user)).queue();
         }
     }
 
+    private static List<Choice> itemChoices(String command, User user) {
+        var choices = new HashMap<String, String>();
+        for (Item item : user.getInventory()) {
+            ItemProperties properties = item.properties();
+            boolean eligible = switch (command) {
+                case "use" -> properties.usable();
+                case "sell" -> properties.sellValue() > 0;
+                default -> false;
+            };
+            if (eligible) {
+                String label = properties.name() + " (x%d)".formatted(item.getAmount());
+                choices.put(label, properties.name());
+            }
+            if (choices.size() >= OptionData.MAX_CHOICES) {
+                break;
+            }
+        }
+        return choices.entrySet().stream()
+                .map(entry -> new Choice(entry.getKey(), entry.getValue()))
+                .toList();
+    }
+
+    private static List<Choice> quantityChoices(CommandAutoCompleteInteractionEvent event, User user) {
+        var quantities = new HashSet<Integer>();
+        quantities.add(1);
+        var selected = event.getOption("item");
+        if (selected != null && ItemHandler.itemExists(selected.getAsString())) {
+            Item item = ItemHandler.makeItem(selected.getAsString());
+            if (event.getName().equals("buy")) {
+                int affordable = (int) Math.floor(user.getBalance() / item.properties().shopPrice());
+                quantities.add(Math.min(affordable, MAX_PURCHASE_QUANTITY));
+            } else {
+                for (Item owned : user.getInventory()) {
+                    if (owned.getClass() == item.getClass()) {
+                        quantities.add(owned.getAmount());
+                    }
+                }
+            }
+        }
+        return quantities.stream().map(quantity -> new Choice(quantity.toString(), quantity)).toList();
+    }
+
     public boolean ownsItem(String itemName) {
-        if(ItemHandler.checkIfItemOwned(itemName, user)) {
+        if (ItemHandler.checkIfItemOwned(itemName, user)) {
             return true;
         }
-        Item i = ItemHandler.makeItem(itemName).newInstance();
-        response = EmbedFactory.errorResponse(this, Messages.Errors.ITEM_NOT_OWNED,Item.emoji(i.getClass()), i.getClass().getAnnotation(ItemProperties.class).name());
+        Item item = ItemHandler.makeItem(itemName);
+        response = EmbedFactory.errorResponse(this, Messages.Errors.ITEM_NOT_OWNED,
+                Item.emoji(item.getClass()), item.properties().name());
         return false;
     }
 
     public boolean ownsItemAmount(String itemName, int amount) {
-        Item i = ItemHandler.makeItem(itemName).newInstance();
-        if(ItemHandler.checkIfItemOwned(itemName, user) && user.getItemAmount(i) >= amount) {
+        Item item = ItemHandler.makeItem(itemName);
+        if (ItemHandler.checkIfItemOwned(itemName, user) && user.getItemAmount(item) >= amount) {
             return true;
         }
-        response = EmbedFactory.errorResponse(this, Messages.Errors.ITEM_AMOUNT_NOT_OWNED, Item.emoji(i.getClass()), i.getClass().getAnnotation(ItemProperties.class).name(), amount);
+        response = EmbedFactory.errorResponse(this, Messages.Errors.ITEM_AMOUNT_NOT_OWNED,
+                Item.emoji(item.getClass()), item.properties().name(), amount);
         return false;
     }
 
     public boolean amountIsPositive(double amount) {
-        if(amount > 0.0) {
+        if (amount > 0.0) {
             return true;
         }
         response = EmbedFactory.errorResponse(this, Messages.Errors.AMOUNT_NOT_POSITIVE);
@@ -102,7 +118,7 @@ public abstract class UserCommand extends Command implements Command.AutoComplet
     }
 
     public boolean hasEnoughMoney(double amount) {
-        if(user.getBalance() >= amount) {
+        if (user.getBalance() >= amount) {
             return true;
         }
         response = EmbedFactory.errorResponse(this, Messages.Errors.NOT_ENOUGH_MONEY);
@@ -110,7 +126,7 @@ public abstract class UserCommand extends Command implements Command.AutoComplet
     }
 
     public boolean userIsMarried() {
-        if(user.getMarriedUserId() != 0) {
+        if (user.getMarriedUserId() != 0) {
             return true;
         }
         response = EmbedFactory.errorResponse(this, Messages.Errors.NOT_MARRIED);

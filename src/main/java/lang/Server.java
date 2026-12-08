@@ -461,6 +461,10 @@ public class Server {
 
     public static class RateManager {
 
+        private static final double JUNK_PURCHASE_MULTIPLIER = 1.60;
+        private static final double METAL_PURCHASE_MULTIPLIER = 1.35;
+        private static final double JEWELRY_PURCHASE_MULTIPLIER = 1.20;
+
         private double junkRate = Constants.DEFAULT_JUNK_RATE;
         private double metalRate = Constants.DEFAULT_METAL_RATE;
         private double jewelryRate = Constants.DEFAULT_JEWELRY_RATE;
@@ -468,6 +472,28 @@ public class Server {
         private transient int totalMetalAmount = 0;
         private transient int totalJewelryAmount = 0;
         private final Random random = new Random();
+
+        public double quotePurchase(Item item, int amount) {
+            return quote(item, amount, true);
+        }
+
+        public double quoteSale(Item item, int amount) {
+            return quote(item, amount, false);
+        }
+
+        private double quote(Item item, int amount, boolean purchase) {
+            if (item.getClass() == Junk.class) {
+                return junkRate * amount * (purchase ? JUNK_PURCHASE_MULTIPLIER : 1);
+            }
+            if (item.getClass() == Metal.class) {
+                return metalRate * amount * (purchase ? METAL_PURCHASE_MULTIPLIER : 1);
+            }
+            if (item.getClass() == Jewelry.class) {
+                return jewelryRate * amount * (purchase ? JEWELRY_PURCHASE_MULTIPLIER : 1);
+            }
+            ItemProperties properties = item.properties();
+            return (purchase ? properties.shopPrice() : properties.sellValue()) * amount;
+        }
 
         public void update(User user) {
             totalJunkAmount += user.getItemAmount(new Junk());

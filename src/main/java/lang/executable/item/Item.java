@@ -11,6 +11,9 @@ import lang.Server;
 import lang.User;
 import lang.executable.Executable;
 import lang.executable.command.user_commands.UseItemCommand;
+import lang.executable.item.items.valuable_items.Jewelry;
+import lang.executable.item.items.valuable_items.Junk;
+import lang.executable.item.items.valuable_items.Metal;
 import net.dv8tion.jda.api.entities.MessageEmbed;
 import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEvent;
 
@@ -82,11 +85,20 @@ public abstract class Item extends Executable implements ItemFactory {
     }
 
     public boolean userHasItemAmount(int amount) {
-        if(user.getItemAmount(this) >= amount && amount > 0) {
+        if (user.getItemAmount(this) >= amount && amount > 0) {
             return true;
         }
-        response = EmbedFactory.errorResponse(command, Messages.Errors.NOT_ENOUGH_ITEMS, Item.emoji(this.getClass()), this.getClass().getAnnotation(ItemProperties.class).name(), amount);
+        response = EmbedFactory.errorResponse(command, Messages.Errors.NOT_ENOUGH_ITEMS,
+                emoji(getClass()), properties().name(), amount);
         return false;
+    }
+
+    public ItemProperties properties() {
+        return getClass().getAnnotation(ItemProperties.class);
+    }
+
+    public boolean hasMarketRate() {
+        return getClass() == Junk.class || getClass() == Metal.class || getClass() == Jewelry.class;
     }
 
     public static String emoji(Class<?> type) {

@@ -57,52 +57,48 @@ public class User
         this.previousColorRole = getRandomStartColor();
     }
 
-    public int getItemAmount(Item item) {
-        for(Item i : inventory) {
-            if(i.getClass().equals(item.getClass())) {
-                return i.getAmount();
+    private Item findInventoryItem(Item item) {
+        for (Item stored : inventory) {
+            if (stored.getClass() == item.getClass()) {
+                return stored;
             }
         }
-        return 0;
+        return null;
+    }
+
+    public int getItemAmount(Item item) {
+        Item stored = findInventoryItem(item);
+        return stored == null ? 0 : stored.getAmount();
     }
 
     public void removeItemFromInventory(Item item, int amount) {
-        for(Item i : inventory) {
-            if(i.getClass().equals(item.getClass())) {
-                if(i.getAmount() <= amount) {
-                    inventory.remove(i);
-                } else {
-                    i.setAmount(i.getAmount() - amount);
-                }
-                break;
-            }
+        Item stored = findInventoryItem(item);
+        if (stored == null) {
+            return;
+        }
+        if (stored.getAmount() <= amount) {
+            inventory.remove(stored);
+        } else {
+            stored.setAmount(stored.getAmount() - amount);
         }
     }
 
     public void addItemToInventory(Item item, int amount) {
-        for(Item i : inventory) {
-            if(i.getClass().equals(item.getClass())) {
-                i.setAmount(i.getAmount() + amount);
-                return;
-            }
+        Item stored = findInventoryItem(item);
+        if (stored == null) {
+            item.setAmount(amount);
+            inventory.add(item);
+        } else {
+            stored.setAmount(stored.getAmount() + amount);
         }
-        item.setAmount(amount);
-        inventory.add(item);
     }
 
     public void addItemToInventory(Item item) {
-        for(Item i : inventory) {
-            if(i.getClass().equals(item.getClass())) {
-                i.setAmount(i.getAmount() + item.getAmount());
-                return;
-            }
-        }
-        item.setAmount(item.getAmount());
-        inventory.add(item);
+        addItemToInventory(item, item.getAmount());
     }
 
     public void addItemsToInventory(List<Item> items) {
-        for(Item item : items) {
+        for (Item item : items) {
             addItemToInventory(item);
         }
     }
