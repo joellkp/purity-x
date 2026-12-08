@@ -94,7 +94,11 @@ public class BuyCommand extends UserCommand {
                 Messenger.edit(newEvent, response, List.of(((ButtonInteractionEvent) session.getNewEvent()).getMessage().getActionRows().get(0).asDisabled()));
                 return true;
             }
-            item.buy(user, amount, price);
+            if (!server.buyItem(user, item, amount, price)) {
+                Messenger.edit(newEvent, EmbedFactory.errorResponse(this, Messages.Errors.NOT_ENOUGH_MONEY),
+                        List.of(newEvent.getMessage().getActionRows().get(0).asDisabled()));
+                return true;
+            }
             if(item.getClass() == Junk.class || item.getClass() == Metal.class || item.getClass() == Jewelry.class) {
                 server.getRateManager().changeRate(item, amount, false);
                 user.getCooldowns().put(Cooldown.Type.BUY_VALUABLES, new Cooldown(Cooldown.Type.BUY_VALUABLES));

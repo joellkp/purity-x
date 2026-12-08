@@ -1,5 +1,6 @@
 package lang;
 
+import lang.executable.Executable.Permissions;
 import constants.Constants;
 import io.listeners.BoosterListener;
 import io.messenger.EmbedFactory;
@@ -47,7 +48,7 @@ public class Server {
     private Cooldown bumpCooldown = null;
     private Map<Long, Giveaway> giveaways = new ConcurrentHashMap<>();
     private Map<Long, Poll> polls = new ConcurrentHashMap<>();
-    private final transient List<Long> activeDropsMessageIds = new ArrayList<>();
+    private final transient java.util.Set<Long> activeDropMessages = new java.util.HashSet<>();
     private transient Cooldown topicCooldown = new Cooldown(Cooldown.Type.TOPIC, OffsetDateTime.now());
 
     private transient Cooldown tooltipCooldown = new Cooldown(Cooldown.Type.TOOLTIP, OffsetDateTime.now());
@@ -79,6 +80,55 @@ public class Server {
         long creator = getId(IdKeys.VOICE_CREATE_CHANNEL);
         return creator != 0 && creator != id && empty && ownsTemporaryVoiceChannel(id)
                 && !getIds(IdKeys.VOICE_CHANNEL).contains(id);
+    }
+
+    public enum PermissionChange { GRANTED, REVOKED, DENIED }
+
+    public synchronized PermissionChange toggleStaffPermission(long guildOwnerId, User actor, User target, Permissions permission) {
+        if (guildOwnerId <= 0 || actor == null || target == null || actor == target || target.getUserId() == guildOwnerId
+                || users.get(actor.getUserId()) != actor || users.get(target.getUserId()) != target || permission == null) {
+            return PermissionChange.DENIED;
+        }
+        boolean guildOwner = actor.getUserId() == guildOwnerId;
+        if (!guildOwner && (!actor.getPermissions().contains(Permissions.ADMIN)
+                || target.getPermissions().contains(Permissions.ADMIN))) {
+            return PermissionChange.DENIED;
+        }
+        boolean assignable = switch (permission) {
+            case ADMIN -> guildOwner;
+            case ANALYST, CHATSUPPORTER, MODERATOR, TEAM, TESTER -> true;
+            default -> false;
+        };
+        if (!assignable) return PermissionChange.DENIED;
+        boolean revoked = target.getPermissions().removeIf(permission::equals);
+        if (!revoked) target.addPermission(permission);
+        if (permission == Permissions.TEAM) {
+            var members = getIds(IdKeys.TEAM_MEMBER);
+            members.removeIf(id -> id == target.getUserId());
+            if (!revoked) addId(IdKeys.TEAM_MEMBER, target.getUserId());
+        }
+        return revoked ? PermissionChange.REVOKED : PermissionChange.GRANTED;
+    }
+
+    public synchronized boolean buyItem(User member, Item item, int amount, double price) {
+        if (member == null || users.get(member.getUserId()) != member || amount <= 0 || !Double.isFinite(price)
+                || price <= 0 || !Double.isFinite(member.getBalance()) || member.getBalance() < price
+                || member.getItemAmount(item) > Integer.MAX_VALUE - amount) {
+            return false;
+        }
+        member.addItemToInventory(item, amount);
+        member.setBalance(member.getBalance() - price);
+        return true;
+    }
+
+    public synchronized boolean sellItem(User member, Item item, int amount, double payout) {
+        if (member == null || users.get(member.getUserId()) != member || amount <= 0 || !Double.isFinite(payout)
+                || payout <= 0 || !Double.isFinite(member.getBalance() + payout) || member.getItemAmount(item) < amount) {
+            return false;
+        }
+        member.removeItemFromInventory(item, amount);
+        member.setBalance(member.getBalance() + payout);
+        return true;
     }
 
     public synchronized boolean transferBalance(User from, User to, double amount) {
@@ -805,8 +855,16 @@ public class Server {
         this.topicCooldown = topicCooldown;
     }
 
-    public List<Long> getActiveDropsMessageIds() {
-        return activeDropsMessageIds;
+    public synchronized boolean registerChatDrop(Messages.Random tip, long messageId) {
+        return tip.isDrop() && activeDropMessages.add(messageId);
+    }
+
+    public synchronized boolean claimChatDrop(long messageId, User member) {
+        if (member == null || users.get(member.getUserId()) != member || !activeDropMessages.remove(messageId)) {
+            return false;
+        }
+        member.addItemToInventory(new Lootbox(), 1);
+        return true;
     }
 
     public Cooldown getTooltipCooldown() {

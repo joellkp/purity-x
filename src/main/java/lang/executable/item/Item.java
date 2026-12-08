@@ -47,16 +47,6 @@ public abstract class Item extends Executable implements ItemFactory {
         this.command = command;
     }
 
-    public void sell(User user, int amount, double money) {
-        user.removeItemFromInventory(this, amount);
-        user.setBalance(user.getBalance() + money);
-    }
-
-    public void buy(User user, int amount, double price) {
-        user.setBalance(user.getBalance() - price);
-        user.addItemToInventory(this, amount);
-    }
-
     public static class ItemAdapter extends TypeAdapter<Item> {
         @Override
         public Item read(JsonReader in) throws IOException {

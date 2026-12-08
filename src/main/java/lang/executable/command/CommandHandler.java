@@ -154,35 +154,33 @@ public class CommandHandler {
     }
 
     public static void handleAutocompleteInteraction(CommandAutoCompleteInteractionEvent event) {
-        Server server = Server.servers.get(event.getGuild().getIdLong());
-        User user = server.getUsers().get(event.getUser().getIdLong());
-
-        Command.AutoComplete command = (Command.AutoComplete) commandMap.get(event.getName());
-        command.autocomplete(event, user, server);
-    }
-
-    public static synchronized void handleSlashCommand(SlashCommandInteractionEvent event) {
-        long serverId = event.getGuild().getIdLong();
-        long userId = event.getUser().getIdLong();
-        String commandName = event.getName();
-
-        if(isPermissionGranted(serverId, userId, commandName)) {
-            Command command = commandMap.get(commandName).newInstance(event);
-            if(command.isEligible()) {
-                command.use();
-                PurityBot.stats.addAmountUsedCommands(1);
-            }
-            else { Messenger.respond(command); }
+        var guild = event.getGuild();
+        var server = guild == null ? null : Server.servers.get(guild.getIdLong());
+        var member = server == null ? null : server.getUsers().get(event.getUser().getIdLong());
+        var factory = commandMap.get(event.getName());
+        if (factory instanceof Command.AutoComplete command && member != null
+                && member.hasCommandPermission(guild.getOwnerIdLong(), factory.getClass().getAnnotation(CommandProperties.class).permissions())) {
+            command.autocomplete(event, member, server);
         } else {
-            Messenger.respond(event, EmbedFactory.errorResponse(commandMap.get(commandName).newInstance(event), Messages.Errors.INSUFFICIENT_PERMISSIONS), true);
+            event.replyChoices(java.util.List.of()).queue();
         }
     }
 
-    public static boolean isPermissionGranted(long serverId, long userId, String commandName) {
-        List<Executable.Permissions> userPermissions = Server.servers.get(serverId).getUsers().get(userId).getPermissions();
-        List<Executable.Permissions> requiredPermissions = Arrays.asList(commandMap.get(commandName).getClass().getAnnotation(CommandProperties.class).permissions());
-
-        if(userPermissions.contains(Executable.Permissions.OWNER)) { return true; }
-        else { return userPermissions.stream().anyMatch(requiredPermissions::contains); }
+    public static synchronized void handleSlashCommand(SlashCommandInteractionEvent event) {
+        var guild = event.getGuild();
+        var server = guild == null ? null : Server.servers.get(guild.getIdLong());
+        var member = server == null ? null : server.getUsers().get(event.getUser().getIdLong());
+        var factory = commandMap.get(event.getName());
+        if (factory == null || member == null || !member.hasCommandPermission(guild.getOwnerIdLong(),
+                factory.getClass().getAnnotation(CommandProperties.class).permissions())) {
+            event.reply(Messages.Errors.INSUFFICIENT_PERMISSIONS.getMessage()).setEphemeral(true).queue();
+            return;
+        }
+        Command command = factory.newInstance(event);
+        if (command.isEligible()) {
+            if (command.use()) PurityBot.stats.addAmountUsedCommands(1);
+        } else {
+            Messenger.respond(command);
+        }
     }
 }

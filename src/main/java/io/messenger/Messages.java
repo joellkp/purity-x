@@ -255,7 +255,7 @@ public enum Messages implements ResponseMessage {
     public enum Random implements ResponseMessage {
 
         COLOR("Mit Farbgegenständen kannst du deine Profilfarbe ändern."),
-        ADVERTISE("Mit /info findest du Informationen zum Bot."),
+        ADVERTISE("Mit /shop siehst du die verfügbaren Gegenstände."),
         CLAN("In einem Clan kannst du gemeinsam Erfahrung sammeln."),
         MEDIA("Für Medienbeiträge kannst du eine Bildlizenz verwenden."),
         XP_BOOST("Ein XP-Boost erhöht vorübergehend deinen Erfahrungsgewinn."),
@@ -266,23 +266,33 @@ public enum Messages implements ResponseMessage {
         LEVEL("Deinen Fortschritt findest du in deinem Profil."),
         CURRENCY_1("Prüfe deinen Kontostand vor dem Einkauf."),
         CURRENCY_2("Die Verkaufspreise der Wertgegenstände können sich ändern."),
-        LOOTBOX_1("Deine Gegenstände findest du im Inventar."),
-        LOOTBOX_2("Im Shop siehst du die verfügbaren Gegenstände."),
-        LOOTBOX_3("Eine Lootbox enthält zufällige Gegenstände."),
-        LOOTBOX_4("Deine Gegenstände findest du im Inventar."),
-        LOOTBOX_5("Im Shop siehst du die verfügbaren Gegenstände."),
-        LOOTBOX_7("Deine Gegenstände findest du im Inventar."),
-        LOOTBOX_8("Im Shop siehst du die verfügbaren Gegenstände."),
-        LOOTBOX_9("Eine Lootbox enthält zufällige Gegenstände."),
-        LOOTBOX_10("Deine Gegenstände findest du im Inventar."),
-        LOOTBOX_11("Im Shop siehst du die verfügbaren Gegenstände."),
-        LOOTBOX_12("Eine Lootbox enthält zufällige Gegenstände."),
-        LOOTBOX_13("Deine Gegenstände findest du im Inventar.");
+        LOOTBOX_1("Eine Lootbox ist erschienen. Reagiere, um sie einzusammeln.", true),
+        LOOTBOX_2("Eine Lootbox ist erschienen. Reagiere, um sie einzusammeln.", true),
+        LOOTBOX_3("Eine Lootbox ist erschienen. Reagiere, um sie einzusammeln.", true),
+        LOOTBOX_4("Eine Lootbox ist erschienen. Reagiere, um sie einzusammeln.", true),
+        LOOTBOX_5("Eine Lootbox ist erschienen. Reagiere, um sie einzusammeln.", true),
+        LOOTBOX_7("Eine Lootbox ist erschienen. Reagiere, um sie einzusammeln.", true),
+        LOOTBOX_8("Eine Lootbox ist erschienen. Reagiere, um sie einzusammeln.", true),
+        LOOTBOX_9("Eine Lootbox ist erschienen. Reagiere, um sie einzusammeln.", true),
+        LOOTBOX_10("Eine Lootbox ist erschienen. Reagiere, um sie einzusammeln.", true),
+        LOOTBOX_11("Eine Lootbox ist erschienen. Reagiere, um sie einzusammeln.", true),
+        LOOTBOX_12("Eine Lootbox ist erschienen. Reagiere, um sie einzusammeln.", true),
+        LOOTBOX_13("Eine Lootbox ist erschienen. Reagiere, um sie einzusammeln.", true);
 
         private final String message;
+        private final boolean drop;
 
-        Random(final String message) {
+        Random(String message) {
+            this(message, false);
+        }
+
+        Random(String message, boolean drop) {
             this.message = message;
+            this.drop = drop;
+        }
+
+        public boolean isDrop() {
+            return drop;
         }
 
         @Override

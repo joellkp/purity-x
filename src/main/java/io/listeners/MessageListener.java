@@ -56,14 +56,12 @@ public class MessageListener extends ListenerAdapter {
                 Random random = new Random();
                 double rndm = random.nextDouble() * 10;
                 if(rndm  >= 5.0) {
-                    String tooltip = Arrays.stream(Messages.Random.values()).toList().get(random.nextInt(Messages.Random.values().length)).getMessage();
-                    if(!tooltip.startsWith("`DROP`")) {
-                        tooltip = "%s %s".formatted(Constants.TOOLTIP_EMOTE, tooltip);
-                    }
-                    Message tooltipMessage = event.getChannel().sendMessage(tooltip).completeAfter((long) rndm, TimeUnit.SECONDS);
-                    if(tooltip.startsWith("`DROP`")) {
-                        server.getActiveDropsMessageIds().add(tooltipMessage.getIdLong());
-                        tooltipMessage.addReaction(Emoji.fromFormatted(Item.emoji(Lootbox.class))).queue();
+                    Messages.Random[] tips = Messages.Random.values();
+                    Messages.Random tip = tips[random.nextInt(tips.length)];
+                    String text = (tip.isDrop() ? Item.emoji(Lootbox.class) : Constants.TOOLTIP_EMOTE) + " " + tip.getMessage();
+                    Message sent = event.getChannel().sendMessage(text).completeAfter((long) rndm, TimeUnit.SECONDS);
+                    if (server.registerChatDrop(tip, sent.getIdLong())) {
+                        sent.addReaction(Emoji.fromFormatted(Item.emoji(Lootbox.class))).queue();
                     }
                     server.setTooltipCounter(0);
                 }

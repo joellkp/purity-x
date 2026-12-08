@@ -35,9 +35,9 @@ class InteractionListenerTest {
     @Test
     void onlyStaffCanManageEventReactions() {
         User member = new User(7);
-        assertFalse(InteractionListener.canManageEvents(null));
-        assertFalse(InteractionListener.canManageEvents(member));
+        assertFalse(InteractionListener.canManageEvents(null, 9));
+        assertFalse(InteractionListener.canManageEvents(member, 9));
         member.getPermissions().add(Executable.Permissions.MODERATOR);
-        assertTrue(InteractionListener.canManageEvents(member));
+        assertTrue(InteractionListener.canManageEvents(member, 9));
     }
 }

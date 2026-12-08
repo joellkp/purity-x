@@ -90,7 +90,11 @@ public class SellCommand extends UserCommand  {
                 Messenger.edit(newEvent, response, List.of(((ButtonInteractionEvent) session.getNewEvent()).getMessage().getActionRows().get(0).asDisabled()));
                 return true;
             }
-            item.sell(user, amount, money);
+            if (!server.sellItem(user, item, amount, money)) {
+                Messenger.edit(newEvent, EmbedFactory.errorResponse(this, Messages.Errors.ITEM_NOT_OWNED, Item.emoji(item.getClass()), item.getClass().getAnnotation(ItemProperties.class).name()),
+                        List.of(newEvent.getMessage().getActionRows().get(0).asDisabled()));
+                return true;
+            }
             if(item.getClass() == Junk.class || item.getClass() == Metal.class || item.getClass() == Jewelry.class) {
                 server.getRateManager().changeRate(item, amount, true);
             }

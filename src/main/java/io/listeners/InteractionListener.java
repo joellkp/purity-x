@@ -39,13 +39,9 @@ import java.util.concurrent.TimeUnit;
 
 public class InteractionListener extends ListenerAdapter {
 
-    static boolean canManageEvents(User user) {
-        if (user == null) return false;
-        var permissions = user.getPermissions();
-        return permissions.contains(Executable.Permissions.ADMIN)
-                || permissions.contains(Executable.Permissions.OWNER)
-                || permissions.contains(Executable.Permissions.ANALYST)
-                || permissions.contains(Executable.Permissions.MODERATOR);
+    static boolean canManageEvents(User user, long guildOwnerId) {
+        return user != null && user.hasCommandPermission(guildOwnerId, Executable.Permissions.ADMIN,
+                Executable.Permissions.ANALYST, Executable.Permissions.MODERATOR);
     }
 
     @Override
@@ -95,7 +91,7 @@ public class InteractionListener extends ListenerAdapter {
                     }
                 }
             });
-        } else if (canManageEvents(user)) {
+        } else if (canManageEvents(user, event.getGuild().getOwnerIdLong())) {
             var giveaway = server.getGiveaways().get(messageId);
             var poll = server.getPolls().get(messageId);
             if (Constants.RESTART_EMOTE_NAME.equals(emoji) && giveaway != null && !giveaway.isActive()) {
@@ -112,16 +108,12 @@ public class InteractionListener extends ListenerAdapter {
             }
         }
 
-        if(event.getEmoji().getFormatted().equals(Item.emoji(Lootbox.class))) {
-            synchronized (server.getActiveDropsMessageIds()) {
-                if(server.getActiveDropsMessageIds().contains(event.getMessageIdLong())) {
-                    Message message = event.getChannel().retrieveMessageById(event.getMessageIdLong()).complete();
-                    server.getActiveDropsMessageIds().remove(event.getMessageIdLong());
-                    user.addItemToInventory(new Lootbox(), 1);
-                    message.editMessage("%s hat sich die %s `Lootbox` geschnappt!".formatted(event.getUser().getAsMention(), Item.emoji(Lootbox.class))).queue();
-                    message.delete().queueAfter(10, TimeUnit.SECONDS);
-                }
-            }
+        if (event.getEmoji().getFormatted().equals(Item.emoji(Lootbox.class))
+                && server.claimChatDrop(event.getMessageIdLong(), user)) {
+            event.retrieveMessage().queue(message -> {
+                message.editMessage("%s hat sich die %s `Lootbox` geschnappt!".formatted(event.getUser().getAsMention(), Item.emoji(Lootbox.class))).queue();
+                message.delete().queueAfter(10, TimeUnit.SECONDS);
+            });
         }
     }
 

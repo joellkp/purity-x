@@ -132,6 +132,15 @@ public class User
         this.permissions = permissions;
     }
 
+    /** The guild owner ID comes from the current JDA guild, never from a saved user or command option. */
+    public boolean hasCommandPermission(long guildOwnerId, Executable.Permissions... required) {
+        if (guildOwnerId > 0 && userId == guildOwnerId) return true;
+        for (var permission : required) {
+            if (permission != Executable.Permissions.OWNER && permissions.contains(permission)) return true;
+        }
+        return false;
+    }
+
     public void addPermission(Executable.Permissions permission) {
         this.permissions.add(permission);
     }

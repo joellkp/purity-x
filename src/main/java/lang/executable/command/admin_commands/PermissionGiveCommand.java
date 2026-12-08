@@ -28,7 +28,12 @@ public class PermissionGiveCommand extends AdminCommand {
 
     public PermissionGiveCommand(SlashCommandInteractionEvent event) {
         super(event);
-        permission = Permissions.valueOf(event.getOptionsByName("permission").get(0).getAsString().toUpperCase());
+        String name = event.getOptionsByName("permission").get(0).getAsString();
+        try {
+            permission = Permissions.valueOf(name.toUpperCase(java.util.Locale.ROOT));
+        } catch (IllegalArgumentException unknownPermission) {
+            permission = null;
+        }
     }
 
     @Override
@@ -43,20 +48,13 @@ public class PermissionGiveCommand extends AdminCommand {
 
     @Override
     public boolean use() {
-        String g = "gegeben";
-        if(mentionedUser.getPermissions().contains(permission)) {
-            mentionedUser.removePermission(permission);
-            if(permission.equals(Permissions.TEAM)) {
-                server.getIds(Server.IdKeys.TEAM_MEMBER).remove(mentionedUser.getUserId());
-            }
-            g = "entfernt";
-        } else {
-            mentionedUser.addPermission(permission);
-            if(permission.equals(Permissions.TEAM) && !server.getIds(Server.IdKeys.TEAM_MEMBER).contains(mentionedUser.getUserId())) {
-                server.getIds(Server.IdKeys.TEAM_MEMBER).add(mentionedUser.getUserId());
-            }
+        var change = server.toggleStaffPermission(event.getGuild().getOwnerIdLong(), user, mentionedUser, permission);
+        if (change == Server.PermissionChange.DENIED) {
+            Messenger.respond(event, EmbedFactory.errorResponse(this, Messages.Errors.INSUFFICIENT_PERMISSIONS), true);
+            return false;
         }
-        response = EmbedFactory.teamEmbed(this, Messages.Team.PERM, mentionedUserD.getAsMention(), permission.toString(), g);
+        String action = change == Server.PermissionChange.GRANTED ? "gegeben" : "entfernt";
+        response = EmbedFactory.teamEmbed(this, Messages.Team.PERM, mentionedUserD.getAsMention(), permission.toString(), action);
         Messenger.respond(event, response, true);
         Messenger.log(server, response);
         return true;

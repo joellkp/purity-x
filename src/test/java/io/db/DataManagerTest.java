@@ -30,6 +30,35 @@ class DataManagerTest {
     }
 
     @Test
+    void purchasesAndSalesPreserveTheLedgerInEachSnapshot() throws Exception {
+        Server guild = new Server(42);
+        User member = new User(7);
+        guild.getUsers().put(7L, member);
+        member.setBalance(20);
+        var executor = java.util.concurrent.Executors.newSingleThreadExecutor();
+        try {
+            var trades = executor.submit(() -> {
+                for (int i = 0; i < 200; i++) {
+                    assertTrue(guild.buyItem(member, new Metal(), 2, 10));
+                    assertTrue(guild.sellItem(member, new Metal(), 2, 10));
+                }
+            });
+            for (int i = 0; i < 20; i++) {
+                Path file = temp.resolve("guild.json");
+                DataManager.storeServer(file, guild);
+                User saved = DataManager.loadServerFromFile(file.toFile()).getUsers().get(7L);
+                assertEquals(20, saved.getBalance() + 5 * saved.getItemAmount(new Metal()));
+            }
+            trades.get();
+            assertFalse(guild.buyItem(member, new Metal(), 5, 25));
+            assertFalse(guild.sellItem(member, new Metal(), 1, 5));
+            assertEquals(20, member.getBalance());
+        } finally {
+            executor.shutdownNow();
+        }
+    }
+
+    @Test
     void incompleteButParsableSavesAreRejected() throws IOException {
         Path file = temp.resolve("state.json");
         for (String invalid : java.util.List.of(
