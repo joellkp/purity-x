@@ -1,5 +1,11 @@
 package lang;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.util.LinkedHashMap;
+import java.util.stream.IntStream;
 import lang.executable.item.items.functional_items.Lootbox;
 import lang.executable.item.items.valuable_items.Jewelry;
 import lang.executable.item.items.valuable_items.Junk;
@@ -7,10 +13,6 @@ import lang.executable.item.items.valuable_items.Metal;
 import lang.time.Poll;
 import org.junit.jupiter.api.Test;
 import util.UserUtil;
-import java.util.LinkedHashMap;
-import java.util.stream.IntStream;
-
-import static org.junit.jupiter.api.Assertions.*;
 
 class CommunityStateTest {
     @Test

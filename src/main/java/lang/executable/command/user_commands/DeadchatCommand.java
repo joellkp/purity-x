@@ -12,8 +12,7 @@ import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEve
         names = "deadchat",
         permissions = Executable.Permissions.USER,
         description = "Pinge die Deadchat-Rolle, um den Chat wiederzubeleben!",
-        embed = "Deadchat Ping"
-)
+        embed = "Deadchat Ping")
 public class DeadchatCommand extends UserCommand {
 
     public DeadchatCommand() {}
@@ -34,7 +33,9 @@ public class DeadchatCommand extends UserCommand {
 
     @Override
     public boolean use() {
-        long id = server.getRoleMap().get(Server.IdKeys.ROLE_BUTTON_MAP).get(Constants.ReactionRoles.PING_DEADCHAT.toString());
+        long id = server.getRoleMap()
+                .get(Server.IdKeys.ROLE_BUTTON_MAP)
+                .get(Constants.ReactionRoles.PING_DEADCHAT.toString());
 
         event.reply("<@&%d> (Deadchat)".formatted(id)).queue();
         user.getCooldowns().put(Cooldown.Type.PING_COMMAND, new Cooldown(Cooldown.Type.PING_COMMAND));

@@ -3,23 +3,21 @@ package lang.executable.command.admin_commands;
 import io.messenger.EmbedFactory;
 import io.messenger.Messages;
 import io.messenger.Messenger;
+import java.util.stream.Collectors;
 import lang.executable.Executable;
 import lang.executable.command.Command;
 import lang.executable.command.CommandProperties;
 import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEvent;
 import net.dv8tion.jda.api.interactions.commands.OptionType;
 
-import java.util.stream.Collectors;
-
 @CommandProperties(
         names = "perms",
-        permissions = { Executable.Permissions.ADMIN, Executable.Permissions.TESTER },
+        permissions = {Executable.Permissions.ADMIN, Executable.Permissions.TESTER},
         description = "[ADMIN-Befehl]",
         optionType = OptionType.USER,
         optionName = "user",
         optionDesc = "User",
-        embed = "Permissions"
-)
+        embed = "Permissions")
 public class PermissionShowCommand extends AdminCommand {
 
     public PermissionShowCommand() {}
@@ -40,8 +38,13 @@ public class PermissionShowCommand extends AdminCommand {
 
     @Override
     public boolean use() {
-        String permissions = mentionedUser.getPermissions().stream().map(Permissions::toString).collect(Collectors.joining("`, `"));
-        Messenger.respond(event, EmbedFactory.teamEmbed(this, Messages.Team.PERMS, mentionedUserD.getAsMention(), permissions), true);
+        String permissions = mentionedUser.getPermissions().stream()
+                .map(Permissions::toString)
+                .collect(Collectors.joining("`, `"));
+        Messenger.respond(
+                event,
+                EmbedFactory.teamEmbed(this, Messages.Team.PERMS, mentionedUserD.getAsMention(), permissions),
+                true);
         return true;
     }
 }

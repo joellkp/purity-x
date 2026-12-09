@@ -3,14 +3,13 @@ package lang.executable.command.clan_commands;
 import io.messenger.EmbedFactory;
 import io.messenger.Messages;
 import io.messenger.Messenger;
+import java.awt.Color;
 import lang.executable.Executable;
 import lang.executable.command.Command;
 import lang.executable.command.CommandProperties;
 import net.dv8tion.jda.api.entities.Role;
 import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEvent;
 import net.dv8tion.jda.api.interactions.commands.OptionType;
-
-import java.awt.*;
 
 @CommandProperties(
         names = "clanfarbe",
@@ -20,8 +19,7 @@ import java.awt.*;
         optionName = "hex",
         optionDesc = "Der 6-stellige Hexcode, dessen Farbe die Clanrolle haben soll. MUSS mit einem '#' beginnen!",
         optionRequired = true,
-        embed = "Clantag-Farbe Änderung"
-)
+        embed = "Clantag-Farbe Änderung")
 public class ClanSetRoleColorCommand extends ClanCommand {
 
     private String hex = null;
@@ -41,24 +39,25 @@ public class ClanSetRoleColorCommand extends ClanCommand {
 
     @Override
     public boolean isEligible() {
-        return userOwnsClan(user.getUserId())
-                && clanTagSet()
-                && usedQuarterLicense()
-                && isHexCode();
+        return userOwnsClan(user.getUserId()) && clanTagSet() && usedQuarterLicense() && isHexCode();
     }
 
     @Override
     public boolean use() {
         Role clanRole = event.getGuild().getRoleById(clan.getRoleId());
         clanRole.getManager().setColor(color).complete();
-        Messenger.respond(event, EmbedFactory.successResponse(this, Messages.CLAN_TAG_COLOR_SUCCESS, clanRole.getAsMention(), clan.getName()), false);
+        Messenger.respond(
+                event,
+                EmbedFactory.successResponse(
+                        this, Messages.CLAN_TAG_COLOR_SUCCESS, clanRole.getAsMention(), clan.getName()),
+                false);
 
         return true;
     }
 
     public boolean isHexCode() {
         try {
-            if(hex.equals("#000000")) {
+            if (hex.equals("#000000")) {
                 hex = "#000001";
             }
             if (hex.startsWith("#") && hex.length() == 7) {

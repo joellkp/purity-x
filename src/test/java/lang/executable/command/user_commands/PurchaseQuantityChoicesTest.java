@@ -1,5 +1,8 @@
 package lang.executable.command.user_commands;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import java.util.List;
 import lang.Server;
 import lang.User;
 import lang.executable.item.Item;
@@ -7,10 +10,6 @@ import lang.executable.item.items.functional_items.Lootbox;
 import lang.executable.item.items.valuable_items.Junk;
 import net.dv8tion.jda.api.interactions.commands.Command.Choice;
 import org.junit.jupiter.api.Test;
-
-import java.util.List;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class PurchaseQuantityChoicesTest {
     private final Server.RateManager rates = new Server.RateManager();

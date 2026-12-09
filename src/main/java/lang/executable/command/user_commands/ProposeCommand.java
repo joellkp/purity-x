@@ -10,11 +10,10 @@ import net.dv8tion.jda.api.interactions.commands.OptionType;
         names = "propose",
         permissions = Executable.Permissions.USER,
         description = "Stell einen Heiratsantrag an eine Person, die dir wichtig ist! Benötigt Ring.",
-        optionType = { OptionType.USER, OptionType.STRING },
-        optionName = { "user", "nachricht" },
-        optionDesc = { "User", "Antragsnachricht (maximal. 1000 Zeichen)" },
-        optionRequired = { true, true }
-)
+        optionType = {OptionType.USER, OptionType.STRING},
+        optionName = {"user", "nachricht"},
+        optionDesc = {"User", "Antragsnachricht (maximal. 1000 Zeichen)"},
+        optionRequired = {true, true})
 public class ProposeCommand extends UseItemCommand {
 
     public ProposeCommand() {}
@@ -36,7 +35,7 @@ public class ProposeCommand extends UseItemCommand {
 
     @Override
     public boolean use() {
-        if(super.isEligible()) {
+        if (super.isEligible()) {
             super.use();
         }
         return true;

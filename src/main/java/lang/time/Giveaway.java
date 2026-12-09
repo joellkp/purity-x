@@ -1,14 +1,17 @@
 package lang.time;
 
-
 import constants.Constants;
-import lang.Server;
-import lang.User;
-
-import javax.annotation.Nullable;
 import java.time.Duration;
 import java.time.OffsetDateTime;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Random;
+import java.util.TreeMap;
+import javax.annotation.Nullable;
+import lang.Server;
+import lang.User;
 
 public class Giveaway {
 
@@ -25,18 +28,25 @@ public class Giveaway {
     private transient TreeMap<Double, Long> entryMap = new TreeMap<>();
     private transient double entryAmount = 0.0d;
 
-    public final transient static Random random = new Random();
+    public static final transient Random random = new Random();
 
-    public Giveaway(long serverId, long channelId, String description, int winnerAmount, int requiredLevel, @Nullable Duration duration, @Nullable OffsetDateTime date) {
+    public Giveaway(
+            long serverId,
+            long channelId,
+            String description,
+            int winnerAmount,
+            int requiredLevel,
+            @Nullable Duration duration,
+            @Nullable OffsetDateTime date) {
         this.serverId = serverId;
         this.channelId = channelId;
         this.description = description;
         this.winnerAmount = winnerAmount;
         this.requiredLevel = requiredLevel;
-        if(duration != null) {
+        if (duration != null) {
             cooldown.setExpireTime(OffsetDateTime.now());
             cooldown.extend(duration);
-        } else if(date != null) {
+        } else if (date != null) {
             cooldown.setExpireTime(date);
         }
     }
@@ -44,11 +54,21 @@ public class Giveaway {
     public void addParticipant(User user, Server server) {
         double entries = 1;
 
-        if(user.hasBoosted()) { entries++; }
-        if(user.getRedeemCount() > 0) { entries += user.getRedeemCount() * 0.2; }
-        if(server.getIds(Server.IdKeys.BOOSTER_MEMBER).contains(user.getUserId())) { entries++; }
-        if(user.getLevel() >= Constants.VIP_ROLE_LEVEL) { entries++; }
-        if(server.getIds(Server.IdKeys.WHITELISTED_MEMBER).contains(user.getUserId())) { entries += 2; }
+        if (user.hasBoosted()) {
+            entries++;
+        }
+        if (user.getRedeemCount() > 0) {
+            entries += user.getRedeemCount() * 0.2;
+        }
+        if (server.getIds(Server.IdKeys.BOOSTER_MEMBER).contains(user.getUserId())) {
+            entries++;
+        }
+        if (user.getLevel() >= Constants.VIP_ROLE_LEVEL) {
+            entries++;
+        }
+        if (server.getIds(Server.IdKeys.WHITELISTED_MEMBER).contains(user.getUserId())) {
+            entries += 2;
+        }
 
         participants.put(user.getUserId(), entries);
         update = true;
@@ -56,7 +76,7 @@ public class Giveaway {
 
     public void drawWinner() {
         calculateChances();
-        for(int i = 0; i < winnerAmount && entryMap.size() > 0; i++) {
+        for (int i = 0; i < winnerAmount && entryMap.size() > 0; i++) {
             double rand = entryAmount * random.nextDouble();
             winnerIds.add(entryMap.ceilingEntry(rand).getValue());
             calculateChances();
@@ -70,8 +90,8 @@ public class Giveaway {
         Server server = Server.servers.get(serverId);
         entryMap = new TreeMap<>();
         entryAmount = 0.0d;
-        for(long id : participants.keySet()) {
-            if(!server.getIds(Server.IdKeys.BLACKLISTED_MEMBER).contains(id) && !winnerIds.contains(id)) {
+        for (long id : participants.keySet()) {
+            if (!server.getIds(Server.IdKeys.BLACKLISTED_MEMBER).contains(id) && !winnerIds.contains(id)) {
                 entryMap.put(entryAmount += participants.get(id), id);
             }
         }
@@ -129,7 +149,9 @@ public class Giveaway {
         this.update = update;
     }
 
-    public void setActive(boolean active) { this.active = active; }
+    public void setActive(boolean active) {
+        this.active = active;
+    }
 
     public boolean isActive() {
         return active;

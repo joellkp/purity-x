@@ -53,11 +53,9 @@ public class Cooldown {
         this.expireTime = expireTime;
     }
 
-    public void setExpired(boolean expired) {
-    }
+    public void setExpired(boolean expired) {}
 
     public enum Type {
-
         CHECK_IN("CheckIn", Duration.ofDays(1)),
         XP_BOOST("Ansehens-Boost Ablauf", Duration.ofDays(1)),
         IMAGE_PERMISSION("Medienrecht Ablauf", Duration.ofDays(30)),
@@ -79,8 +77,7 @@ public class Cooldown {
         GIVEAWAY("Giveaway", Duration.ofDays(1)),
         POLL("Umfrage", Duration.ofDays(3)),
         TOPIC("Topic", Duration.ofMinutes(5)),
-        TOOLTIP("Tooltip", Duration.ofHours(2))
-        ;
+        TOOLTIP("Tooltip", Duration.ofHours(2));
 
         private final String name;
         private final Duration duration;

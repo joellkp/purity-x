@@ -10,14 +10,12 @@ import lang.time.Cooldown;
 
 @ItemProperties(
         name = "Medienrecht (30d)",
-        alias = { "medienrecht", "medienrecht (30 tage)", "mediapermission", "mediarecht", "mr" },
+        alias = {"medienrecht", "medienrecht (30 tage)", "mediapermission", "mediarecht", "mr"},
         emote = "🖼️",
         description = " ",
         usable = true,
         sellValue = 5000.0,
-        shopPrice = 10000.0
-
-)
+        shopPrice = 10000.0)
 public class ImagePermission extends FunctionalItem {
 
     public ImagePermission() {}
@@ -47,12 +45,28 @@ public class ImagePermission extends FunctionalItem {
 
     @Override
     public boolean use() {
-        if(!user.getCooldowns().containsKey(Cooldown.Type.IMAGE_PERMISSION)) {
-            user.getCooldowns().put(Cooldown.Type.IMAGE_PERMISSION, new Cooldown(Cooldown.Type.IMAGE_PERMISSION, Cooldown.Type.IMAGE_PERMISSION.getDuration().multipliedBy(amount)));
+        if (!user.getCooldowns().containsKey(Cooldown.Type.IMAGE_PERMISSION)) {
+            user.getCooldowns()
+                    .put(
+                            Cooldown.Type.IMAGE_PERMISSION,
+                            new Cooldown(
+                                    Cooldown.Type.IMAGE_PERMISSION,
+                                    Cooldown.Type.IMAGE_PERMISSION.getDuration().multipliedBy(amount)));
         } else {
-            user.getCooldown(Cooldown.Type.IMAGE_PERMISSION).extend(Cooldown.Type.IMAGE_PERMISSION.getDuration().multipliedBy(amount));
+            user.getCooldown(Cooldown.Type.IMAGE_PERMISSION)
+                    .extend(Cooldown.Type.IMAGE_PERMISSION.getDuration().multipliedBy(amount));
         }
-        Messenger.respond(event, EmbedFactory.successResponse(command, Messages.IMAGEPERMISSION_SUCCESS, amount, Item.emoji(ImagePermission.class), user.getCooldown(Cooldown.Type.IMAGE_PERMISSION).getExpireTime().toEpochSecond()), false);
+        Messenger.respond(
+                event,
+                EmbedFactory.successResponse(
+                        command,
+                        Messages.IMAGEPERMISSION_SUCCESS,
+                        amount,
+                        Item.emoji(ImagePermission.class),
+                        user.getCooldown(Cooldown.Type.IMAGE_PERMISSION)
+                                .getExpireTime()
+                                .toEpochSecond()),
+                false);
         user.removeItemFromInventory(this, amount - 1);
         return true;
     }

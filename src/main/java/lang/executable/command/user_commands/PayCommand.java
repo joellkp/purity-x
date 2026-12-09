@@ -16,13 +16,12 @@ import util.CommandUtil;
         names = "pay",
         permissions = Executable.Permissions.USER,
         description = "Überweise Geld an einen anderen User.",
-        optionType = { OptionType.USER, OptionType.NUMBER },
-        optionName = { "user", "menge" },
-        optionDesc = { "Der User, dem du Geld überweisen willst", "Die Menge an Geld, die du überweisen willst" },
-        optionRequired = { true, true },
-        optionRange = { "", "1," },
-        embed = "Überweisung"
-)
+        optionType = {OptionType.USER, OptionType.NUMBER},
+        optionName = {"user", "menge"},
+        optionDesc = {"Der User, dem du Geld überweisen willst", "Die Menge an Geld, die du überweisen willst"},
+        optionRequired = {true, true},
+        optionRange = {"", "1,"},
+        embed = "Überweisung")
 public class PayCommand extends UserCommand {
 
     private double amount = 0.0;
@@ -52,11 +51,23 @@ public class PayCommand extends UserCommand {
     @Override
     public boolean use() {
         if (!server.transferBalance(user, mentionedUser, amount)) {
-            event.reply("Die Überweisung konnte nicht ausgeführt werden.").setEphemeral(true).queue();
+            event.reply("Die Überweisung konnte nicht ausgeführt werden.")
+                    .setEphemeral(true)
+                    .queue();
             return false;
         }
 
-        Messenger.respond(event, EmbedFactory.successResponse(this, Messages.PAY_SUCCESS, amount, Constants.CURRENCY_EMOTE, mentionedUserD.getAsMention(), user.getBalance(), Constants.CURRENCY_EMOTE), false);
+        Messenger.respond(
+                event,
+                EmbedFactory.successResponse(
+                        this,
+                        Messages.PAY_SUCCESS,
+                        amount,
+                        Constants.CURRENCY_EMOTE,
+                        mentionedUserD.getAsMention(),
+                        user.getBalance(),
+                        Constants.CURRENCY_EMOTE),
+                false);
         return true;
     }
 }

@@ -18,8 +18,7 @@ import net.dv8tion.jda.api.interactions.commands.OptionType;
         optionName = "user",
         optionDesc = "Der User, der degradiert werden soll",
         optionRequired = true,
-        embed = "Clan Degradierung"
-)
+        embed = "Clan Degradierung")
 public class ClanDemoteCommand extends ClanCommand {
 
     private long mentionedUserId;
@@ -45,9 +44,21 @@ public class ClanDemoteCommand extends ClanCommand {
 
     @Override
     public boolean use() {
-        Clan.ClanRoles role = Clan.ClanRoles.getRoleByValue(clan.getClanMemberMap().get(mentionedUserId).getValue() - 1);
+        Clan.ClanRoles role = Clan.ClanRoles.getRoleByValue(
+                clan.getClanMemberMap().get(mentionedUserId).getValue() - 1);
         clan.getClanMemberMap().put(mentionedUserId, role);
-        Messenger.respond(event, EmbedFactory.successResponse(this, Messages.CLAN_DEMOTE_SUCCESS, event.getGuild().retrieveMemberById(mentionedUserId).complete().getAsMention(), role.getGerman(), clan.getName()), false);
+        Messenger.respond(
+                event,
+                EmbedFactory.successResponse(
+                        this,
+                        Messages.CLAN_DEMOTE_SUCCESS,
+                        event.getGuild()
+                                .retrieveMemberById(mentionedUserId)
+                                .complete()
+                                .getAsMention(),
+                        role.getGerman(),
+                        clan.getName()),
+                false);
         return true;
     }
 }

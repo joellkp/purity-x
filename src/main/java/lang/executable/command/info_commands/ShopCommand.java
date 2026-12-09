@@ -4,6 +4,7 @@ import constants.Constants;
 import io.messenger.ActionRowFactory;
 import io.messenger.EmbedFactory;
 import io.messenger.Messenger;
+import java.util.List;
 import lang.executable.Executable;
 import lang.executable.command.Command;
 import lang.executable.command.CommandProperties;
@@ -11,14 +12,11 @@ import lang.time.Session;
 import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEvent;
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
 
-import java.util.List;
-
 @CommandProperties(
         names = "shop",
         permissions = Executable.Permissions.USER,
         description = "Öffnet den Shop, welcher alle Items mitsamt Ver- und Ankaufspreis anzeigt.",
-        embed = "Shop"
-)
+        embed = "Shop")
 public class ShopCommand extends InfoCommand {
 
     private static int maxPage = (Constants.SHOP_ITEM_ORDER.size() + 5) / 6;
@@ -41,7 +39,12 @@ public class ShopCommand extends InfoCommand {
 
     @Override
     public boolean use() {
-        Messenger.respond(this, event, EmbedFactory.shopEmbed(this, 1, maxPage), List.of(ActionRowFactory.pageButtons(1, maxPage, true)), Session.ResponseType.BUTTON);
+        Messenger.respond(
+                this,
+                event,
+                EmbedFactory.shopEmbed(this, 1, maxPage),
+                List.of(ActionRowFactory.pageButtons(1, maxPage, true)),
+                Session.ResponseType.BUTTON);
         return true;
     }
 
@@ -50,7 +53,10 @@ public class ShopCommand extends InfoCommand {
         ButtonInteractionEvent newEvent = (ButtonInteractionEvent) session.getNewEvent();
         int page = Integer.parseInt(newEvent.getButton().getId().split(" ")[1]);
 
-        Messenger.edit(newEvent, EmbedFactory.shopEmbed(this, page, maxPage), List.of(ActionRowFactory.pageButtons(page, (Constants.SHOP_ITEM_ORDER.size() + 5) / 6, true)));
+        Messenger.edit(
+                newEvent,
+                EmbedFactory.shopEmbed(this, page, maxPage),
+                List.of(ActionRowFactory.pageButtons(page, (Constants.SHOP_ITEM_ORDER.size() + 5) / 6, true)));
         return false;
     }
 }

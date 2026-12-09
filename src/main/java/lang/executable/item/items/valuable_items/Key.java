@@ -6,12 +6,11 @@ import lang.executable.item.ItemProperties;
 
 @ItemProperties(
         name = "Schlüssel",
-        alias = { "k", "key" },
+        alias = {"k", "key"},
         emote = "📦",
         description = " ",
         sellValue = 0.0,
-        shopPrice = 0.0
-)
+        shopPrice = 0.0)
 public class Key extends Item {
 
     public Key() {}

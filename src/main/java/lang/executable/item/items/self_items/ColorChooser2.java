@@ -4,24 +4,21 @@ import io.messenger.ActionRowFactory;
 import io.messenger.EmbedFactory;
 import io.messenger.Messages;
 import io.messenger.Messenger;
+import java.util.List;
 import lang.executable.command.user_commands.UseItemCommand;
 import lang.executable.item.Item;
 import lang.executable.item.ItemProperties;
 import lang.time.Session;
 import net.dv8tion.jda.api.interactions.components.ActionRow;
 
-import java.util.List;
-
 @ItemProperties(
         name = "Farbwähler II",
-        alias = { "farbwähler 2", "fw2", "colorchooser 2", "colorchooser ii", "colorchooser2" },
-        emote = "🎨", //":paintbrush:",
+        alias = {"farbwähler 2", "fw2", "colorchooser 2", "colorchooser ii", "colorchooser2"},
+        emote = "🎨", // ":paintbrush:",
         description = " ",
         usable = true,
         sellValue = 5000.0,
-        shopPrice = 25000.0
-
-)
+        shopPrice = 25000.0)
 public class ColorChooser2 extends ColorChooser1 {
 
     public ColorChooser2() {}
@@ -61,7 +58,7 @@ public class ColorChooser2 extends ColorChooser1 {
 
     @Override
     public boolean state_0() {
-        if(session.getReceivedResponseType().equals(Session.ResponseType.SELECTION)) {
+        if (session.getReceivedResponseType().equals(Session.ResponseType.SELECTION)) {
             return state_0Selection(2);
         } else {
             user.removeItemFromInventory(new ColorChooser2(), 1);

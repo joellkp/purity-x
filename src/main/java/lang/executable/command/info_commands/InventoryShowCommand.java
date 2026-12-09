@@ -9,14 +9,13 @@ import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEve
 import net.dv8tion.jda.api.interactions.commands.OptionType;
 
 @CommandProperties(
-        names = { "inventar", "i" },
+        names = {"inventar", "i"},
         permissions = Executable.Permissions.USER,
         description = "Lasse dein Inventar oder das eines anderen Users anzeigen.",
         optionType = OptionType.USER,
         optionName = "user",
         optionDesc = "User",
-        embed = "Inventar"
-)
+        embed = "Inventar")
 public class InventoryShowCommand extends InfoCommand {
 
     public InventoryShowCommand() {}
@@ -39,6 +38,5 @@ public class InventoryShowCommand extends InfoCommand {
     public boolean use() {
         Messenger.respond(event, EmbedFactory.inventoryShow(this, mentionedUser, mentionedUserD), false);
         return true;
-
     }
 }

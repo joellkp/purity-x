@@ -8,14 +8,13 @@ import net.dv8tion.jda.api.interactions.commands.OptionType;
 
 @CommandProperties(
         names = "say",
-        permissions = { Executable.Permissions.ADMIN },
+        permissions = {Executable.Permissions.ADMIN},
         description = "[ADMIN-Befehl]",
-        optionType = { OptionType.STRING },
-        optionName = { "text" },
-        optionDesc = { "Text" },
-        optionRequired = { true },
-        embed = "Say"
-)
+        optionType = {OptionType.STRING},
+        optionName = {"text"},
+        optionDesc = {"Text"},
+        optionRequired = {true},
+        embed = "Say")
 public class SayCommand extends AdminCommand {
 
     private String text = "";

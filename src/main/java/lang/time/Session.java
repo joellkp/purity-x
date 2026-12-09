@@ -1,18 +1,17 @@
 package lang.time;
 
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import javax.annotation.Nullable;
 import lang.executable.Executable;
 import net.dv8tion.jda.api.events.Event;
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
 import net.dv8tion.jda.api.events.interaction.component.GenericSelectMenuInteractionEvent;
 import net.dv8tion.jda.api.events.message.MessageReceivedEvent;
 import net.dv8tion.jda.api.interactions.InteractionHook;
-
-import javax.annotation.Nullable;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
 
 public class Session {
 
@@ -31,7 +30,8 @@ public class Session {
     private Event originalEvent;
     private Event newEvent;
 
-    public Session(Long userId, Event event, Executable executable, ResponseType responseType, ResponseType... responseTypes) {
+    public Session(
+            Long userId, Event event, Executable executable, ResponseType responseType, ResponseType... responseTypes) {
         this.originalEvent = event;
         this.userId = userId;
         this.executable = executable;
@@ -43,12 +43,19 @@ public class Session {
         activeSessionMap.put(userId, this);
     }
 
-    public Session(Long userId, Event event, Executable executable, @Nullable Long interactionId, @Nullable Long channelId, ResponseType responseType, ResponseType... responseTypes) {
+    public Session(
+            Long userId,
+            Event event,
+            Executable executable,
+            @Nullable Long interactionId,
+            @Nullable Long channelId,
+            ResponseType responseType,
+            ResponseType... responseTypes) {
         this.originalEvent = event;
         this.userId = userId;
         this.executable = executable;
-        this.interactionId = interactionId == null? 0L : interactionId;
-        this.channelId = channelId == null? 0L : channelId;
+        this.interactionId = interactionId == null ? 0L : interactionId;
+        this.channelId = channelId == null ? 0L : channelId;
         this.responseTypeList = new ArrayList<>();
         this.responseTypeList.add(responseType);
         this.responseTypeList.addAll(Arrays.asList(responseTypes));
@@ -57,17 +64,25 @@ public class Session {
         activeSessionMap.put(userId, this);
     }
 
-    public Session(Long userId, Event event, Executable executable, @Nullable Long interactionId, @Nullable Long channelId, boolean overwriteActiveSession, ResponseType responseType, ResponseType... responseTypes) {
+    public Session(
+            Long userId,
+            Event event,
+            Executable executable,
+            @Nullable Long interactionId,
+            @Nullable Long channelId,
+            boolean overwriteActiveSession,
+            ResponseType responseType,
+            ResponseType... responseTypes) {
         this.originalEvent = event;
         this.userId = userId;
         this.executable = executable;
-        this.interactionId = interactionId == null? 0L : interactionId;
-        this.channelId = channelId == null? 0L : channelId;
+        this.interactionId = interactionId == null ? 0L : interactionId;
+        this.channelId = channelId == null ? 0L : channelId;
         this.responseTypeList = new ArrayList<>();
         this.responseTypeList.add(responseType);
         this.responseTypeList.addAll(Arrays.asList(responseTypes));
 
-        if(overwriteActiveSession) {
+        if (overwriteActiveSession) {
             activeSessionMap.remove(userId);
             activeSessionMap.put(userId, this);
         } else {
@@ -79,8 +94,8 @@ public class Session {
     public void handle(Event newEvent, ResponseType type, boolean isSession) {
         this.newEvent = newEvent;
         this.receivedResponseType = type;
-        if(checkIfSessionResponse() && process()) {
-            if(isSession) {
+        if (checkIfSessionResponse() && process()) {
+            if (isSession) {
                 activeSessionMap.remove(userId);
             } else {
                 activeAnswerMap.remove(userId);
@@ -89,11 +104,11 @@ public class Session {
     }
 
     public boolean checkIfSessionResponse() {
-        if(responseTypeList.contains(receivedResponseType)) {
-            switch(receivedResponseType) {
+        if (responseTypeList.contains(receivedResponseType)) {
+            switch (receivedResponseType) {
                 case BUTTON -> {
                     ButtonInteractionEvent event = ((ButtonInteractionEvent) newEvent);
-                    if(event.getMessage().getInteraction() != null) {
+                    if (event.getMessage().getInteraction() != null) {
                         return event.getMessage().getInteraction().getIdLong() == interactionId;
                     } else {
                         return event.getMessage().getMessageReference().getMessageIdLong() == interactionId;
@@ -103,7 +118,12 @@ public class Session {
                     return ((MessageReceivedEvent) newEvent).getChannel().getIdLong() == channelId;
                 }
                 case SELECTION -> {
-                    return ((GenericSelectMenuInteractionEvent) newEvent).getInteraction().getMessage().getInteraction().getIdLong() == interactionId;
+                    return ((GenericSelectMenuInteractionEvent) newEvent)
+                                    .getInteraction()
+                                    .getMessage()
+                                    .getInteraction()
+                                    .getIdLong()
+                            == interactionId;
                 }
             }
         }
@@ -111,7 +131,7 @@ public class Session {
     }
 
     public boolean process() {
-        switch(state) {
+        switch (state) {
             case DEFAULT -> {
                 return executable.state_0();
             }
@@ -135,24 +155,32 @@ public class Session {
     }
 
     public static synchronized void checkSessionExpireTime() {
-        List<Map<Long, Session>> sessionMap = new ArrayList<>(); {{
-            sessionMap.add(activeSessionMap);
-            sessionMap.add(activeAnswerMap);
-        }}
+        List<Map<Long, Session>> sessionMap = new ArrayList<>();
+        {
+            {
+                sessionMap.add(activeSessionMap);
+                sessionMap.add(activeAnswerMap);
+            }
+        }
 
-        for(Map<Long, Session> map : sessionMap) {
-            for(var entry : map.entrySet()) {
-                if(entry.getValue().getExpireTime().isExpired()) {
+        for (Map<Long, Session> map : sessionMap) {
+            for (var entry : map.entrySet()) {
+                if (entry.getValue().getExpireTime().isExpired()) {
                     map.remove(entry.getKey());
                 }
             }
         }
     }
 
-    public void update(State state, @Nullable Long interactionId, @Nullable Long channelId, ResponseType responseType, ResponseType... responseTypes) {
+    public void update(
+            State state,
+            @Nullable Long interactionId,
+            @Nullable Long channelId,
+            ResponseType responseType,
+            ResponseType... responseTypes) {
         this.state = state;
-        this.interactionId = interactionId == null? this.interactionId : interactionId;
-        this.channelId = channelId == null? this.channelId : channelId;
+        this.interactionId = interactionId == null ? this.interactionId : interactionId;
+        this.channelId = channelId == null ? this.channelId : channelId;
         this.responseTypeList = new ArrayList<>();
         this.responseTypeList.add(responseType);
         this.responseTypeList.addAll(Arrays.asList(responseTypes));
@@ -251,7 +279,6 @@ public class Session {
     }
 
     public enum ResponseType {
-
         BUTTON(ButtonInteractionEvent.class),
         MESSAGE(MessageReceivedEvent.class),
         SELECTION(GenericSelectMenuInteractionEvent.class);
@@ -268,6 +295,11 @@ public class Session {
     }
 
     public enum State {
-        DEFAULT, STATE_1, STATE_2, STATE_3, STATE_4, STATE_5,
+        DEFAULT,
+        STATE_1,
+        STATE_2,
+        STATE_3,
+        STATE_4,
+        STATE_5,
     }
 }

@@ -11,13 +11,11 @@ import net.dv8tion.jda.api.events.message.react.MessageReactionAddEvent;
 
 @ItemProperties(
         name = "Goldener Pin",
-        alias = { "gpin", "golden pin", "ping", "goldpin", "goldenpin" },
+        alias = {"gpin", "golden pin", "ping", "goldpin", "goldenpin"},
         emote = "🌟",
         description = " ",
         sellValue = 2000.0,
-        shopPrice = 2500.0
-
-)
+        shopPrice = 2500.0)
 public class GoldenPin extends Item {
 
     public GoldenPin() {}
@@ -47,12 +45,19 @@ public class GoldenPin extends Item {
 
     @Override
     public boolean use() {
-        Messenger.respond(event, EmbedFactory.errorResponse(command, Messages.Errors.ITEM_NOT_USABLE, Item.emoji(this.getClass()), this.getClass().getAnnotation(ItemProperties.class).name()), true);
+        Messenger.respond(
+                event,
+                EmbedFactory.errorResponse(
+                        command,
+                        Messages.Errors.ITEM_NOT_USABLE,
+                        Item.emoji(this.getClass()),
+                        this.getClass().getAnnotation(ItemProperties.class).name()),
+                true);
         return false;
     }
 
     public void handleAddReaction(MessageReactionAddEvent event, User user) {
-        if(user.getItemAmount(new GoldenPin()) >= 1) {
+        if (user.getItemAmount(new GoldenPin()) >= 1) {
             user.removeItemFromInventory(new GoldenPin(), 1);
             Pin.repostHighlightInChannel(event, true);
         } else {

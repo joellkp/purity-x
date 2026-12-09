@@ -49,6 +49,16 @@ public abstract class Executable {
     }
 
     public enum Permissions {
-        JAILED, USER, USERPLUS, ANALYST, CHATSUPPORTER, MODERATOR, TEAM, ADMIN, OWNER, BOOSTER, TESTER
+        JAILED,
+        USER,
+        USERPLUS,
+        ANALYST,
+        CHATSUPPORTER,
+        MODERATOR,
+        TEAM,
+        ADMIN,
+        OWNER,
+        BOOSTER,
+        TESTER
     }
 }

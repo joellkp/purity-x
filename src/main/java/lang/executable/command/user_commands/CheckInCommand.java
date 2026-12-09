@@ -15,8 +15,7 @@ import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEve
         names = "checkin",
         permissions = Executable.Permissions.USER,
         description = "Täglicher Checkin zum Geld verdienen.",
-        embed = "CheckIn"
-)
+        embed = "CheckIn")
 public class CheckInCommand extends UserCommand {
 
     public CheckInCommand() {}
@@ -41,14 +40,28 @@ public class CheckInCommand extends UserCommand {
 
         user.setBalance(user.getBalance() + amount);
         String marriedString = "";
-        if(user.getMarriedUserId() != 0) {
+        if (user.getMarriedUserId() != 0) {
             User marriedUser = server.getUsers().get(user.getMarriedUserId());
-            net.dv8tion.jda.api.entities.User marriedUserD = event.getGuild().retrieveMemberById(user.getMarriedUserId()).complete().getUser();
+            net.dv8tion.jda.api.entities.User marriedUserD = event.getGuild()
+                    .retrieveMemberById(user.getMarriedUserId())
+                    .complete()
+                    .getUser();
             double marriedAmount = 0.25 * amount;
             marriedUser.setBalance(marriedUser.getBalance() + marriedAmount);
-            marriedString = "\n> **Ehebonus** für %s: `+%,.2f` %s".formatted(marriedUserD.getAsMention(), marriedAmount, Constants.CURRENCY_EMOTE);
+            marriedString = "\n> **Ehebonus** für %s: `+%,.2f` %s"
+                    .formatted(marriedUserD.getAsMention(), marriedAmount, Constants.CURRENCY_EMOTE);
         }
-        Messenger.respond(event, EmbedFactory.successResponse(this, Messages.CHECKIN_SUCCESS, amount, Constants.CURRENCY_EMOTE, marriedString, user.getBalance(), Constants.CURRENCY_EMOTE), false);
+        Messenger.respond(
+                event,
+                EmbedFactory.successResponse(
+                        this,
+                        Messages.CHECKIN_SUCCESS,
+                        amount,
+                        Constants.CURRENCY_EMOTE,
+                        marriedString,
+                        user.getBalance(),
+                        Constants.CURRENCY_EMOTE),
+                false);
         user.getCooldowns().put(Cooldown.Type.CHECK_IN, new Cooldown(Cooldown.Type.CHECK_IN));
 
         return true;

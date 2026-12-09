@@ -1,6 +1,11 @@
 package io.messenger;
 
 import constants.Constants;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
+import javax.annotation.Nullable;
 import lang.Clan;
 import lang.Server;
 import lang.executable.command.info_commands.LeaderboardCommand;
@@ -13,12 +18,6 @@ import net.dv8tion.jda.api.interactions.components.ItemComponent;
 import net.dv8tion.jda.api.interactions.components.buttons.Button;
 import net.dv8tion.jda.api.interactions.components.buttons.ButtonStyle;
 import net.dv8tion.jda.api.interactions.components.selections.StringSelectMenu;
-
-import javax.annotation.Nullable;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-import java.util.stream.Collectors;
 
 public class ActionRowFactory {
 
@@ -38,9 +37,11 @@ public class ActionRowFactory {
     public static ActionRow pollButtons(Poll poll, boolean disabled) {
         List<ItemComponent> buttons = new ArrayList<>();
         int i = 0;
-        for(String emoji : poll.getChoices().values()) {
+        for (String emoji : poll.getChoices().values()) {
             Button button = Button.secondary("answer " + i, Emoji.fromFormatted(emoji));
-            if(disabled) { button = button.asDisabled(); }
+            if (disabled) {
+                button = button.asDisabled();
+            }
             buttons.add(button);
             i++;
         }
@@ -65,27 +66,34 @@ public class ActionRowFactory {
         Button center = Button.primary("SWAP ", Emoji.fromFormatted(Constants.CENTER_EMOTE));
         Button right = Button.primary("PAGE " + (page + 1), Emoji.fromFormatted(Constants.RIGHT_EMOTE));
         Button farRight = Button.primary("END " + maxPage, Emoji.fromFormatted(Constants.FARRIGHT_EMOTE));
-        if(page == 1) {
+        if (page == 1) {
             left = left.asDisabled();
             farLeft = farLeft.asDisabled();
         }
-        if(page == maxPage) {
+        if (page == maxPage) {
             right = right.asDisabled();
             farRight = farRight.asDisabled();
         }
-        if(centerDisabled) { center = center.asDisabled(); }
+        if (centerDisabled) {
+            center = center.asDisabled();
+        }
         return ActionRow.of(farLeft, left, center, right, farRight);
     }
 
     public static ActionRow clanJobSelection(Clan clan, @Nullable Clan.ClanJobs selectedOption) {
         StringSelectMenu.Builder builder = StringSelectMenu.create(String.valueOf(clan.getName()));
 
-        for(var job : Clan.ClanJobs.values()) {
-            if(job.getRequiredXp() <= clan.getClanXpAmount()) {
-                if(clan.getCurrentClanJob().equals(job)) {
-                    builder.addOption("[Aktueller Job] " + job.getName(), job.name(), job.getDescription(), Emoji.fromFormatted(Constants.LOCK_EMOTE_NAME));
+        for (var job : Clan.ClanJobs.values()) {
+            if (job.getRequiredXp() <= clan.getClanXpAmount()) {
+                if (clan.getCurrentClanJob().equals(job)) {
+                    builder.addOption(
+                            "[Aktueller Job] " + job.getName(),
+                            job.name(),
+                            job.getDescription(),
+                            Emoji.fromFormatted(Constants.LOCK_EMOTE_NAME));
                 } else {
-                    builder.addOption(job.getName(), job.name(), job.getDescription(), Emoji.fromFormatted(job.getEmoji()));
+                    builder.addOption(
+                            job.getName(), job.name(), job.getDescription(), Emoji.fromFormatted(job.getEmoji()));
                 }
             }
         }
@@ -97,10 +105,21 @@ public class ActionRowFactory {
     public static ActionRow leaderboardSelection(LeaderboardCommand command) {
         StringSelectMenu.Builder builder = StringSelectMenu.create("lb");
 
-        builder
-                .addOption("User Ansehen", LeaderboardCommand.Options.XP.name(), "Rangliste vom Ansehen (XP) der User des Servers", Emoji.fromFormatted(Constants.XP_EMOTE))
-                .addOption("User Credits", LeaderboardCommand.Options.MONEY.name(),"Rangliste vom Credits-Stand der User des Servers", Emoji.fromFormatted(Constants.CURRENCY_EMOTE))
-                .addOption("Clan Gesamtansehen", LeaderboardCommand.Options.CLAN.name(), "Rangliste vom Gesamtansehen der Cläne des Servers", Emoji.fromFormatted(Constants.XP_EMOTE));
+        builder.addOption(
+                        "User Ansehen",
+                        LeaderboardCommand.Options.XP.name(),
+                        "Rangliste vom Ansehen (XP) der User des Servers",
+                        Emoji.fromFormatted(Constants.XP_EMOTE))
+                .addOption(
+                        "User Credits",
+                        LeaderboardCommand.Options.MONEY.name(),
+                        "Rangliste vom Credits-Stand der User des Servers",
+                        Emoji.fromFormatted(Constants.CURRENCY_EMOTE))
+                .addOption(
+                        "Clan Gesamtansehen",
+                        LeaderboardCommand.Options.CLAN.name(),
+                        "Rangliste vom Gesamtansehen der Cläne des Servers",
+                        Emoji.fromFormatted(Constants.XP_EMOTE));
 
         builder.setPlaceholder(command.getSelectedOption().toString());
         return ActionRow.of(builder.build());
@@ -108,11 +127,13 @@ public class ActionRowFactory {
 
     public static ActionRow colorChooserSelection(int grade, Item item, @Nullable Constants.ColorRoles selectedOption) {
         StringSelectMenu.Builder builder = StringSelectMenu.create("cc");
-        List<Long> roleList = item.getEvent().getMember().getRoles().stream().map(Role::getIdLong).collect(Collectors.toList());
+        List<Long> roleList = item.getEvent().getMember().getRoles().stream()
+                .map(Role::getIdLong)
+                .collect(Collectors.toList());
         Map<String, Long> roleMap = item.getServer().getRoleMap().get(Server.IdKeys.ROLE_COLOR_MAP);
 
-        for(Constants.ColorRoles color : Constants.ColorRoles.getRoleList(grade)) {
-            if(!roleList.contains(roleMap.get(color.toString()))) {
+        for (Constants.ColorRoles color : Constants.ColorRoles.getRoleList(grade)) {
+            if (!roleList.contains(roleMap.get(color.toString()))) {
                 builder.addOption(color.getGerman(), color.toString(), Emoji.fromFormatted(color.getEmote()));
             }
         }
@@ -122,13 +143,16 @@ public class ActionRowFactory {
 
     public static ActionRow profileBorderSelection(Item item, Constants.BorderRoles selectedOption) {
         StringSelectMenu.Builder builder = StringSelectMenu.create("pb");
-        List<Long> roleList = item.getEvent().getMember().getRoles().stream().map(Role::getIdLong).collect(Collectors.toList());
+        List<Long> roleList = item.getEvent().getMember().getRoles().stream()
+                .map(Role::getIdLong)
+                .collect(Collectors.toList());
         Map<String, Long> roleMap = item.getServer().getRoleMap().get(Server.IdKeys.ROLE_BORDER_MAP);
 
-        for(Constants.BorderRoles border : Constants.BorderRoles.values()) {
-            if(!roleList.contains(roleMap.get(border.toString() + "1"))) {
+        for (Constants.BorderRoles border : Constants.BorderRoles.values()) {
+            if (!roleList.contains(roleMap.get(border.toString() + "1"))) {
                 Role role = item.getEvent().getGuild().getRoleById(roleMap.get(border.toString() + "2"));
-                builder.addOption(border.getGerman(), border.toString(), role.getName(), Emoji.fromFormatted(border.getEmote()));
+                builder.addOption(
+                        border.getGerman(), border.toString(), role.getName(), Emoji.fromFormatted(border.getEmote()));
             }
         }
         builder.setPlaceholder(selectedOption == null ? "Rahmen auswählen..." : selectedOption.getGerman());

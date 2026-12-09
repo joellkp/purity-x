@@ -1,7 +1,15 @@
 package lang;
 
 import io.db.DataManager;
-import io.listeners.*;
+import io.listeners.BoosterListener;
+import io.listeners.InteractionListener;
+import io.listeners.MessageListener;
+import io.listeners.NameChangeListener;
+import io.listeners.NewUserListener;
+import io.listeners.PunishListener;
+import io.listeners.VoiceActionListener;
+import java.util.EnumSet;
+import java.util.Map;
 import lang.executable.command.CommandHandler;
 import lang.executable.item.ItemHandler;
 import lang.executable.item.items.functional_items.Lootbox;
@@ -13,9 +21,6 @@ import net.dv8tion.jda.api.entities.Guild;
 import net.dv8tion.jda.api.entities.Member;
 import net.dv8tion.jda.api.requests.GatewayIntent;
 import net.dv8tion.jda.api.utils.MemberCachePolicy;
-
-import java.util.EnumSet;
-import java.util.Map;
 
 public class PurityBot {
 
@@ -43,8 +48,14 @@ public class PurityBot {
             jda.awaitReady();
             loadData();
             CommandHandler.updateCommandList();
-            jda.addEventListener(new NameChangeListener(), new NewUserListener(), new MessageListener(),
-                    new VoiceActionListener(), new BoosterListener(), new PunishListener(), new InteractionListener());
+            jda.addEventListener(
+                    new NameChangeListener(),
+                    new NewUserListener(),
+                    new MessageListener(),
+                    new VoiceActionListener(),
+                    new BoosterListener(),
+                    new PunishListener(),
+                    new InteractionListener());
             timerThread = new Thread(timer, "guild-maintenance");
             timerThread.start();
         } catch (Exception failure) {
@@ -78,9 +89,12 @@ public class PurityBot {
         private Long amountUserStored = 0L;
         private transient Map<String, Long> statsMap = new java.util.LinkedHashMap<>();
 
-        public Stats() { makeMap(); }
+        public Stats() {
+            makeMap();
+        }
 
-        public Stats(Long amountUsedCommands, Long amountItemsGenerated, Long amountLootboxOpened, Long amountUserStored) {
+        public Stats(
+                Long amountUsedCommands, Long amountItemsGenerated, Long amountLootboxOpened, Long amountUserStored) {
             this.amountUsedCommands = amountUsedCommands;
             this.amountItemsGenerated = amountItemsGenerated;
             this.amountLootboxOpened = amountLootboxOpened;

@@ -9,14 +9,12 @@ import lang.executable.item.ItemProperties;
 
 @ItemProperties(
         name = "Pinbox",
-        alias = { "pbox", "pin-box" },
+        alias = {"pbox", "pin-box"},
         emote = "📌",
         description = " ",
         usable = true,
         sellValue = 100.0,
-        shopPrice = 500.0
-
-)
+        shopPrice = 500.0)
 public class PinBox extends FunctionalItem {
 
     public PinBox() {}
@@ -48,7 +46,16 @@ public class PinBox extends FunctionalItem {
     public boolean use() {
         user.addItemToInventory(new Pin(), 10 * amount);
         user.removeItemFromInventory(new PinBox(), amount - 1);
-        Messenger.respond(event, EmbedFactory.successResponse(command, Messages.PINBOX_SUCCESS, amount, Item.emoji(PinBox.class), 10 * amount, Item.emoji(Pin.class)), false);
+        Messenger.respond(
+                event,
+                EmbedFactory.successResponse(
+                        command,
+                        Messages.PINBOX_SUCCESS,
+                        amount,
+                        Item.emoji(PinBox.class),
+                        10 * amount,
+                        Item.emoji(Pin.class)),
+                false);
         return true;
     }
 }

@@ -13,14 +13,13 @@ import net.dv8tion.jda.api.interactions.commands.OptionType;
 
 @CommandProperties(
         names = "unban",
-        permissions = { Executable.Permissions.ADMIN, Executable.Permissions.MODERATOR },
+        permissions = {Executable.Permissions.ADMIN, Executable.Permissions.MODERATOR},
         description = "[MOD-Befehl]",
-        optionType = { OptionType.STRING, OptionType.STRING },
-        optionName = { "userid", "grund" },
-        optionDesc = { "User ID", "Grund" },
-        optionRequired = { true, true },
-        embed = "Unban"
-)
+        optionType = {OptionType.STRING, OptionType.STRING},
+        optionName = {"userid", "grund"},
+        optionDesc = {"User ID", "Grund"},
+        optionRequired = {true, true},
+        embed = "Unban")
 public class UnbanCommand extends ModerationCommand {
 
     private String userId = null;

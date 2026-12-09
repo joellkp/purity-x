@@ -10,14 +10,12 @@ import lang.time.Cooldown;
 
 @ItemProperties(
         name = "Steroide",
-        alias = { "steroids", "str", "steroid" },
+        alias = {"steroids", "str", "steroid"},
         emote = "💪", // ":scroll:",
         description = " ",
         usable = true,
         sellValue = 1000.0,
-        shopPrice = 2500.0
-
-)
+        shopPrice = 2500.0)
 public class Steroids extends FunctionalItem {
 
     public Steroids() {}
@@ -47,12 +45,27 @@ public class Steroids extends FunctionalItem {
 
     @Override
     public boolean use() {
-        if(!user.getCooldowns().containsKey(Cooldown.Type.STEROIDS) || user.getCooldown(Cooldown.Type.STEROIDS).isExpired()) {
-            user.getCooldowns().put(Cooldown.Type.STEROIDS, new Cooldown(Cooldown.Type.STEROIDS, Cooldown.Type.STEROIDS.getDuration().multipliedBy(amount)));
+        if (!user.getCooldowns().containsKey(Cooldown.Type.STEROIDS)
+                || user.getCooldown(Cooldown.Type.STEROIDS).isExpired()) {
+            user.getCooldowns()
+                    .put(
+                            Cooldown.Type.STEROIDS,
+                            new Cooldown(
+                                    Cooldown.Type.STEROIDS,
+                                    Cooldown.Type.STEROIDS.getDuration().multipliedBy(amount)));
         } else {
-            user.getCooldown(Cooldown.Type.STEROIDS).extend(Cooldown.Type.STEROIDS.getDuration().multipliedBy(amount));
+            user.getCooldown(Cooldown.Type.STEROIDS)
+                    .extend(Cooldown.Type.STEROIDS.getDuration().multipliedBy(amount));
         }
-        Messenger.respond(event, EmbedFactory.successResponse(command, Messages.STEROIDS_SUCCESS, amount, Item.emoji(Steroids.class), user.getCooldown(Cooldown.Type.STEROIDS).getExpireTime().toEpochSecond()), false);
+        Messenger.respond(
+                event,
+                EmbedFactory.successResponse(
+                        command,
+                        Messages.STEROIDS_SUCCESS,
+                        amount,
+                        Item.emoji(Steroids.class),
+                        user.getCooldown(Cooldown.Type.STEROIDS).getExpireTime().toEpochSecond()),
+                false);
         user.removeItemFromInventory(this, amount - 1);
         return true;
     }

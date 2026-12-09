@@ -9,13 +9,11 @@ import lang.executable.item.ItemProperties;
 
 @ItemProperties(
         name = "Metall",
-        alias = { "m", "metal" },
-        emote = "⚙️", //":nut_and_bolt:",
+        alias = {"m", "metal"},
+        emote = "⚙️", // ":nut_and_bolt:",
         description = " ",
         sellValue = 1.0,
-        shopPrice = 1.0
-
-)
+        shopPrice = 1.0)
 public class Metal extends Item {
 
     public Metal() {}
@@ -45,7 +43,14 @@ public class Metal extends Item {
 
     @Override
     public boolean use() {
-        Messenger.respond(event, EmbedFactory.errorResponse(command, Messages.Errors.ITEM_NOT_USABLE, Item.emoji(this.getClass()), this.getClass().getAnnotation(ItemProperties.class).name()), true);
+        Messenger.respond(
+                event,
+                EmbedFactory.errorResponse(
+                        command,
+                        Messages.Errors.ITEM_NOT_USABLE,
+                        Item.emoji(this.getClass()),
+                        this.getClass().getAnnotation(ItemProperties.class).name()),
+                true);
         return false;
     }
 }

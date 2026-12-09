@@ -3,6 +3,7 @@ package lang.executable.command.info_commands;
 import io.messenger.ActionRowFactory;
 import io.messenger.EmbedFactory;
 import io.messenger.Messenger;
+import java.util.List;
 import lang.executable.Executable;
 import lang.executable.command.Command;
 import lang.executable.command.CommandProperties;
@@ -13,14 +14,11 @@ import net.dv8tion.jda.api.events.interaction.component.StringSelectInteractionE
 import net.dv8tion.jda.api.interactions.components.ActionRow;
 import net.dv8tion.jda.api.interactions.components.ComponentInteraction;
 
-import java.util.List;
-
 @CommandProperties(
-        names = { "leaderboard", "lb" },
+        names = {"leaderboard", "lb"},
         permissions = Executable.Permissions.USER,
         description = "Lass dir die Ranglisten von Ansehen, Credits und Clane anzeigen.",
-        embed = "Rangliste"
-)
+        embed = "Rangliste")
 public class LeaderboardCommand extends InfoCommand {
 
     private Options selectedOption = Options.XP;
@@ -45,25 +43,46 @@ public class LeaderboardCommand extends InfoCommand {
 
     @Override
     public boolean use() {
-        int maxPage = (int) Math.ceil((int) server.getUsers().values().stream().filter(x -> !x.isBanned()).count() / 6.0);
+        int maxPage = (int) Math.ceil((int) server.getUsers().values().stream()
+                        .filter(x -> !x.isBanned())
+                        .count()
+                / 6.0);
         response = EmbedFactory.leaderboardEmbed(this);
         ActionRow menu = ActionRowFactory.leaderboardSelection(this);
         ActionRow buttons = ActionRowFactory.pageButtons(page, maxPage, false);
-        Messenger.respond(this, event, List.of(response), List.of(menu, buttons), Session.ResponseType.SELECTION, Session.ResponseType.BUTTON);
+        Messenger.respond(
+                this,
+                event,
+                List.of(response),
+                List.of(menu, buttons),
+                Session.ResponseType.SELECTION,
+                Session.ResponseType.BUTTON);
         return true;
     }
 
     @Override
     public boolean state_0() {
-        if(session.getReceivedResponseType().equals(Session.ResponseType.SELECTION)) {
+        if (session.getReceivedResponseType().equals(Session.ResponseType.SELECTION)) {
             state_0Selection();
         } else {
             state_0Button();
         }
-        int maxPage = (int) Math.ceil((selectedOption == Options.CLAN ? server.getClans().size() : server.getUsers().values().stream().filter(x -> !x.isBanned()).count()) / 6.0);
+        int maxPage = (int) Math.ceil((selectedOption == Options.CLAN
+                        ? server.getClans().size()
+                        : server.getUsers().values().stream()
+                                .filter(x -> !x.isBanned())
+                                .count())
+                / 6.0);
         ActionRow menu = ActionRowFactory.leaderboardSelection(this);
         ActionRow buttons = ActionRowFactory.pageButtons(page, maxPage, false);
-        Messenger.edit(this, (ComponentInteraction) session.getNewEvent(), Session.State.DEFAULT, EmbedFactory.leaderboardEmbed(this), List.of(menu, buttons), Session.ResponseType.SELECTION, Session.ResponseType.BUTTON);
+        Messenger.edit(
+                this,
+                (ComponentInteraction) session.getNewEvent(),
+                Session.State.DEFAULT,
+                EmbedFactory.leaderboardEmbed(this),
+                List.of(menu, buttons),
+                Session.ResponseType.SELECTION,
+                Session.ResponseType.BUTTON);
         return false;
     }
 
@@ -75,7 +94,7 @@ public class LeaderboardCommand extends InfoCommand {
 
     public void state_0Button() {
         ButtonInteractionEvent newEvent = (ButtonInteractionEvent) session.getNewEvent();
-        if(newEvent.getButton().getId().startsWith("SWAP")) {
+        if (newEvent.getButton().getId().startsWith("SWAP")) {
             sortOption = sortOption == Options.HIGHEST ? Options.LOWEST : Options.HIGHEST;
         } else {
             page = Integer.parseInt(newEvent.getButton().getId().split(" ")[1]);
@@ -83,7 +102,11 @@ public class LeaderboardCommand extends InfoCommand {
     }
 
     public enum Options {
-        XP("User Ansehen"), MONEY("User Credits"), CLAN("Clan Gesamtansehen"), LOWEST("in absteigender Folge"), HIGHEST("in aufsteigender Folge");
+        XP("User Ansehen"),
+        MONEY("User Credits"),
+        CLAN("Clan Gesamtansehen"),
+        LOWEST("in absteigender Folge"),
+        HIGHEST("in aufsteigender Folge");
 
         private final String name;
 

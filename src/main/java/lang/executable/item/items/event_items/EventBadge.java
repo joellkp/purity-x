@@ -9,11 +9,9 @@ import lang.executable.item.ItemProperties;
 
 @ItemProperties(
         name = "Event Abzeichen",
-        alias = { "eventbadge" },
+        alias = {"eventbadge"},
         emote = "🏅",
-        description = " "
-
-)
+        description = " ")
 public class EventBadge extends Item {
 
     public EventBadge() {}
@@ -43,17 +41,22 @@ public class EventBadge extends Item {
 
     @Override
     public boolean use() {
-        Messenger.respond(event, EmbedFactory.errorResponse(command, Messages.Errors.ITEM_NOT_USABLE, Item.emoji(this.getClass()), this.getClass().getAnnotation(ItemProperties.class).name()), true);
+        Messenger.respond(
+                event,
+                EmbedFactory.errorResponse(
+                        command,
+                        Messages.Errors.ITEM_NOT_USABLE,
+                        Item.emoji(this.getClass()),
+                        this.getClass().getAnnotation(ItemProperties.class).name()),
+                true);
         return false;
     }
 
     @ItemProperties(
             name = "2021 Weihnachten",
-            alias = { "eventbadge1christmas2021" },
+            alias = {"eventbadge1christmas2021"},
             emote = "🏅",
-            description = " "
-
-    )
+            description = " ")
     public static class EventBadge1Christmas2021 extends EventBadge {
 
         public EventBadge1Christmas2021() {}
@@ -66,16 +69,13 @@ public class EventBadge extends Item {
         public Item newInstance() {
             return new EventBadge1Christmas2021();
         }
-
     }
 
     @ItemProperties(
             name = "2022 Neujahr",
-            alias = { "eventbadge2newyear2022" },
+            alias = {"eventbadge2newyear2022"},
             emote = "🏅",
-            description = " "
-
-    )
+            description = " ")
     public static class EventBadge2NewYear2022 extends EventBadge {
 
         public EventBadge2NewYear2022() {}
@@ -88,16 +88,13 @@ public class EventBadge extends Item {
         public Item newInstance() {
             return new EventBadge2NewYear2022();
         }
-
     }
 
     @ItemProperties(
             name = "2022 Halloween",
-            alias = { "eventbadge2halloween2022" },
+            alias = {"eventbadge2halloween2022"},
             emote = "🏅",
-            description = " "
-
-    )
+            description = " ")
     public static class EventBadge2Halloween2022 extends EventBadge { // EventBadge3..
 
         public EventBadge2Halloween2022() {}
@@ -114,11 +111,9 @@ public class EventBadge extends Item {
 
     @ItemProperties(
             name = "1. Jubiläum",
-            alias = { "eventbadge1styear" },
+            alias = {"eventbadge1styear"},
             emote = "🏅",
-            description = " "
-
-    )
+            description = " ")
     public static class EventBadge4Anniv1 extends EventBadge {
 
         public EventBadge4Anniv1() {}

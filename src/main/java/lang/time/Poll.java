@@ -2,13 +2,6 @@ package lang.time;
 
 import constants.Constants;
 import io.messenger.EmbedFactory;
-import lang.PurityBot;
-import lang.Server;
-import lang.User;
-import net.dv8tion.jda.api.entities.Guild;
-import net.dv8tion.jda.api.entities.Message;
-
-import javax.annotation.Nullable;
 import java.time.Duration;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
@@ -17,6 +10,12 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
+import javax.annotation.Nullable;
+import lang.PurityBot;
+import lang.Server;
+import lang.User;
+import net.dv8tion.jda.api.entities.Guild;
+import net.dv8tion.jda.api.entities.Message;
 
 public class Poll {
 
@@ -31,17 +30,26 @@ public class Poll {
     private final Cooldown cooldown = new Cooldown(Cooldown.Type.POLL);
     private transient boolean update = false;
 
-    public Poll(long serverId, long channelId, String description, int votes, LinkedHashMap<String, String> choices, @Nullable Duration duration, @Nullable OffsetDateTime date) {
+    public Poll(
+            long serverId,
+            long channelId,
+            String description,
+            int votes,
+            LinkedHashMap<String, String> choices,
+            @Nullable Duration duration,
+            @Nullable OffsetDateTime date) {
         this.serverId = serverId;
         this.channelId = channelId;
         this.description = description;
         this.votes = votes;
         this.choices = choices;
-        for(int i = 0; i < choices.size(); i++) { voteCount.put(i, 0); }
-        if(duration != null) {
+        for (int i = 0; i < choices.size(); i++) {
+            voteCount.put(i, 0);
+        }
+        if (duration != null) {
             cooldown.setExpireTime(OffsetDateTime.now());
             cooldown.extend(duration);
-        } else if(date != null) {
+        } else if (date != null) {
             cooldown.setExpireTime(date);
         }
     }
@@ -49,27 +57,28 @@ public class Poll {
     public synchronized String castVote(User user, String buttonId) {
         Integer vote = Integer.parseInt(buttonId.split(" ")[1]);
         String reply;
-        if(participantsMap.containsKey(user.getUserId())) {
+        if (participantsMap.containsKey(user.getUserId())) {
             ArrayList<String> voteList = participantsMap.get(user.getUserId());
-            if(voteList.contains(vote.toString())) {
+            if (voteList.contains(vote.toString())) {
                 voteCount.put(vote, voteCount.get(vote) - 1);
                 voteList.remove(vote.toString());
-                if(votes == 1) {
+                if (votes == 1) {
                     participantsMap.remove(user.getUserId());
                 }
                 reply = "Du hast erfolgreich deine Stimme zurückgezogen.";
-            } else if(voteList.size() < votes) {
+            } else if (voteList.size() < votes) {
                 voteCount.put(vote, voteCount.get(vote) + 1);
                 voteList.add(vote.toString());
                 reply = "Du hast erfolgreich für deine Auswahl abgestimmt.";
-            } else if(votes == 1){
+            } else if (votes == 1) {
                 voteCount.put(Integer.parseInt(voteList.get(0)), voteCount.get(Integer.parseInt(voteList.get(0))) - 1);
                 voteList.clear();
                 voteCount.put(vote, voteCount.get(vote) + 1);
                 voteList.add(vote.toString());
                 reply = "Du hast erfolgreich deine Stimme geändert.";
             } else {
-                reply = "Du hast bereits deine Stimmen vergeben. Drücke eine deiner Wahlen erneut, um die Stimme zurückzuziehen.";
+                reply =
+                        "Du hast bereits deine Stimmen vergeben. Drücke eine deiner Wahlen erneut, um die Stimme zurückzuziehen.";
             }
         } else {
             ArrayList<String> list = new ArrayList<>();
@@ -78,8 +87,12 @@ public class Poll {
             voteCount.put(vote, voteCount.get(vote) + 1);
             reply = "Du hast erfolgreich für deine Auswahl abgestimmt.";
         }
-        String choices = !participantsMap.containsKey(user.getUserId()) || participantsMap.get(user.getUserId()).isEmpty() ? " - " :
-                participantsMap.get(user.getUserId()).stream().map(x -> getChoices().keySet().stream().toList().get(Integer.parseInt(x))).collect(Collectors.joining(", "));
+        String choices = !participantsMap.containsKey(user.getUserId())
+                        || participantsMap.get(user.getUserId()).isEmpty()
+                ? " - "
+                : participantsMap.get(user.getUserId()).stream()
+                        .map(x -> getChoices().keySet().stream().toList().get(Integer.parseInt(x)))
+                        .collect(Collectors.joining(", "));
         reply = reply.concat("\nDeine aktuellen Stimmen sind: `%s`".formatted(choices));
         update = true;
         return reply;
@@ -102,8 +115,10 @@ public class Poll {
     }
 
     public void finish(Server server, Message message) {
-        active = false; update = false;
-        message.editMessageComponents(message.getComponents().get(0).asDisabled()).queue();
+        active = false;
+        update = false;
+        message.editMessageComponents(message.getComponents().get(0).asDisabled())
+                .queue();
         message.editMessageEmbeds(EmbedFactory.pollEmbed(this)).queue();
         deleteTempEmotes();
         server.getPolls().remove(message.getIdLong());

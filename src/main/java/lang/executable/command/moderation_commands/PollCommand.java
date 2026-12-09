@@ -4,6 +4,11 @@ import io.messenger.ActionRowFactory;
 import io.messenger.EmbedFactory;
 import io.messenger.Messages;
 import io.messenger.Messenger;
+import java.time.Duration;
+import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
+import java.util.LinkedHashMap;
 import lang.executable.Executable;
 import lang.executable.command.Command;
 import lang.executable.command.CommandProperties;
@@ -14,23 +19,34 @@ import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEve
 import net.dv8tion.jda.api.interactions.commands.OptionType;
 import util.EmbedUtil;
 
-import java.time.Duration;
-import java.time.LocalDateTime;
-import java.time.OffsetDateTime;
-import java.time.ZoneOffset;
-import java.util.LinkedHashMap;
-
 @CommandProperties(
         names = "poll",
-        permissions = { Executable.Permissions.ADMIN, Executable.Permissions.MODERATOR, Executable.Permissions.ANALYST },
+        permissions = {Executable.Permissions.ADMIN, Executable.Permissions.MODERATOR, Executable.Permissions.ANALYST},
         description = "[MOD-Befehl]",
-        optionType = { OptionType.STRING, OptionType.NUMBER, OptionType.STRING, OptionType.STRING, OptionType.STRING, OptionType.STRING, OptionType.STRING, OptionType.STRING,},
-        optionName = { "frage", "stimmen", "dauer", "antwort1", "antwort2", "antwort3", "antwort4", "antwort5" },
-        optionDesc = { "Frage", "Stimmen", "Dauer (in h oder per Timestamp)", "Antwort 1", "Antwort 2", "Antwort 3", "Antwort 4", "Antwort 5" },
-        optionRequired = { true, false, false, false, false, false, false, false },
-        optionRange = { "", "1,", "", "", "", "", "", "" },
-        embed = "Umfrage"
-)
+        optionType = {
+            OptionType.STRING,
+            OptionType.NUMBER,
+            OptionType.STRING,
+            OptionType.STRING,
+            OptionType.STRING,
+            OptionType.STRING,
+            OptionType.STRING,
+            OptionType.STRING,
+        },
+        optionName = {"frage", "stimmen", "dauer", "antwort1", "antwort2", "antwort3", "antwort4", "antwort5"},
+        optionDesc = {
+            "Frage",
+            "Stimmen",
+            "Dauer (in h oder per Timestamp)",
+            "Antwort 1",
+            "Antwort 2",
+            "Antwort 3",
+            "Antwort 4",
+            "Antwort 5"
+        },
+        optionRequired = {true, false, false, false, false, false, false, false},
+        optionRange = {"", "1,", "", "", "", "", "", ""},
+        embed = "Umfrage")
 public class PollCommand extends ModerationCommand {
 
     private String description;
@@ -45,9 +61,11 @@ public class PollCommand extends ModerationCommand {
     public PollCommand(SlashCommandInteractionEvent event) {
         super(event);
         this.description = event.getOption("frage").getAsString();
-        this.voteAmount = event.getOptionsByName("stimmen").isEmpty() ? 1 : (int) event.getOption("stimmen").getAsDouble();
-        for(int i = 1; i <= 5; i++) {
-            if(!event.getOptionsByName("antwort" + i).isEmpty()) {
+        this.voteAmount = event.getOptionsByName("stimmen").isEmpty()
+                ? 1
+                : (int) event.getOption("stimmen").getAsDouble();
+        for (int i = 1; i <= 5; i++) {
+            if (!event.getOptionsByName("antwort" + i).isEmpty()) {
                 String[] choice = event.getOption("antwort" + i).getAsString().split(" - ");
                 var original = Emoji.fromFormatted(choice[1]);
                 var copy = EmbedUtil.emoteCopy(original, "X_");
@@ -58,12 +76,14 @@ public class PollCommand extends ModerationCommand {
                 }
             }
         }
-        if(event.getOptionsByName("dauer").isEmpty()) {
+        if (event.getOptionsByName("dauer").isEmpty()) {
             this.duration = null;
         } else {
             String duration = event.getOption("dauer").getAsString();
-            if(duration.startsWith("<t:") || duration.startsWith("t:")) {
-                this.date = OffsetDateTime.of(LocalDateTime.ofEpochSecond(Long.parseLong(duration.split(":")[1]), 0, ZoneOffset.UTC), ZoneOffset.UTC);
+            if (duration.startsWith("<t:") || duration.startsWith("t:")) {
+                this.date = OffsetDateTime.of(
+                        LocalDateTime.ofEpochSecond(Long.parseLong(duration.split(":")[1]), 0, ZoneOffset.UTC),
+                        ZoneOffset.UTC);
             } else {
                 this.duration = Duration.ofHours(Long.parseLong(duration));
             }
@@ -82,9 +102,19 @@ public class PollCommand extends ModerationCommand {
 
     @Override
     public boolean use() {
-        Poll poll = new Poll(server.getServerId(), event.getMessageChannel().getIdLong(), description, voteAmount, choices, duration, date);
+        Poll poll = new Poll(
+                server.getServerId(),
+                event.getMessageChannel().getIdLong(),
+                description,
+                voteAmount,
+                choices,
+                duration,
+                date);
         poll.setTemporaryEmojiIds(temporaryEmojiIds);
-        Message message = event.getMessageChannel().sendMessageEmbeds(EmbedFactory.pollEmbed(poll)).setComponents(ActionRowFactory.pollButtons(poll, false)).complete();
+        Message message = event.getMessageChannel()
+                .sendMessageEmbeds(EmbedFactory.pollEmbed(poll))
+                .setComponents(ActionRowFactory.pollButtons(poll, false))
+                .complete();
         Messenger.respond(event, EmbedFactory.teamEmbed(this, Messages.Team.POLL), true);
         server.getPolls().put(message.getIdLong(), poll);
         return true;

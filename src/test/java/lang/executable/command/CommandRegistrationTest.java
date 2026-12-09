@@ -1,11 +1,14 @@
 package lang.executable.command;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 import lang.executable.command.moderation_commands.BadReputationCommand;
 import lang.executable.command.user_commands.BuyCommand;
 import net.dv8tion.jda.api.interactions.commands.build.OptionData;
 import org.junit.jupiter.api.Test;
-
-import static org.junit.jupiter.api.Assertions.*;
 
 class CommandRegistrationTest {
     @Test
@@ -16,7 +19,8 @@ class CommandRegistrationTest {
                 var command = CommandHandler.buildCommand(name, properties);
                 assertEquals(name, command.getName());
                 assertEquals(properties.description(), command.getDescription());
-                assertEquals(properties.optionType().length, command.getOptions().size(), name);
+                assertEquals(
+                        properties.optionType().length, command.getOptions().size(), name);
             }
         }
     }
@@ -38,7 +42,8 @@ class CommandRegistrationTest {
         assertEquals(250, quantity.getMaxValue().doubleValue());
 
         var reputation = BadReputationCommand.class.getAnnotation(CommandProperties.class);
-        var moderationOptions = CommandHandler.buildCommand("badrep", reputation).getOptions();
+        var moderationOptions =
+                CommandHandler.buildCommand("badrep", reputation).getOptions();
         OptionData level = moderationOptions.get(1);
         assertNull(level.getMinValue());
         assertEquals(50, level.getMaxValue().doubleValue());

@@ -3,6 +3,10 @@ package lang.executable.command.voice_commands;
 import io.messenger.EmbedFactory;
 import io.messenger.Messages;
 import io.messenger.Messenger;
+import java.util.ArrayList;
+import java.util.EnumSet;
+import java.util.List;
+import java.util.stream.Collectors;
 import lang.Clan;
 import lang.executable.Executable;
 import lang.executable.command.Command;
@@ -13,21 +17,22 @@ import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEve
 import net.dv8tion.jda.api.interactions.commands.OptionType;
 import net.dv8tion.jda.api.managers.channel.concrete.VoiceChannelManager;
 
-import java.util.ArrayList;
-import java.util.EnumSet;
-import java.util.List;
-import java.util.stream.Collectors;
-
 @CommandProperties(
         names = "voiceremove",
         permissions = Executable.Permissions.USER,
         description = "Stell ein, wer deinen Voicechannel nicht betreten darf.",
-        optionType = { OptionType.USER, OptionType.USER, OptionType.USER, OptionType.USER, OptionType.USER, OptionType.STRING },
-        optionName = { "user1", "user2", "user3", "user4", "user5", "clan" },
-        optionDesc = { "User", "User", "User", "User", "User", "Clan" },
-        optionRequired = { false, false, false, false, false, false },
-        embed = "Sprachchannel Zugriff Änderung"
-)
+        optionType = {
+            OptionType.USER,
+            OptionType.USER,
+            OptionType.USER,
+            OptionType.USER,
+            OptionType.USER,
+            OptionType.STRING
+        },
+        optionName = {"user1", "user2", "user3", "user4", "user5", "clan"},
+        optionDesc = {"User", "User", "User", "User", "User", "Clan"},
+        optionRequired = {false, false, false, false, false, false},
+        embed = "Sprachchannel Zugriff Änderung")
 public class VoiceDenyCommand extends VoiceCommand {
 
     private List<Member> users = new ArrayList<>();
@@ -37,15 +42,15 @@ public class VoiceDenyCommand extends VoiceCommand {
 
     public VoiceDenyCommand(SlashCommandInteractionEvent event) {
         super(event);
-        for(int i = 1; i < 6; i++) {
-            if(!event.getOptionsByName("user" + i).isEmpty()) {
+        for (int i = 1; i < 6; i++) {
+            if (!event.getOptionsByName("user" + i).isEmpty()) {
                 users.add(event.getOptionsByName("user" + i).get(0).getAsMember());
             }
         }
-        if(!event.getOptionsByName("clan").isEmpty()) {
+        if (!event.getOptionsByName("clan").isEmpty()) {
             String clanString = event.getOptionsByName("clan").get(0).getAsString();
             clan = server.getClans().getOrDefault(clanString, null);
-            if(clan == null) {
+            if (clan == null) {
                 clan = server.getClanTagMap().getOrDefault(clanString, null);
             }
         }
@@ -58,26 +63,27 @@ public class VoiceDenyCommand extends VoiceCommand {
 
     @Override
     public boolean isEligible() {
-        return hasVoiceChannel()
-                && clanExists(clan)
-                && userIsNotSelf(users)
-                && userIsNotTeam(users);
+        return hasVoiceChannel() && clanExists(clan) && userIsNotSelf(users) && userIsNotTeam(users);
     }
 
     @Override
     public boolean use() {
-        if(clan != null) {
-            for(Long userId : clan.getClanMemberMap().keySet()) {
-                if(user.getUserId() != userId) {
+        if (clan != null) {
+            for (Long userId : clan.getClanMemberMap().keySet()) {
+                if (user.getUserId() != userId) {
                     users.add(event.getGuild().retrieveMemberById(userId).complete());
                 }
             }
         }
         String userString = users.stream().map(Member::getAsMention).collect(Collectors.joining(", "));
-        Messenger.respond(event, EmbedFactory.successResponse(this, Messages.VOICE_DENY_SUCCESS, userString, voiceChannel.getAsMention()), true);
+        Messenger.respond(
+                event,
+                EmbedFactory.successResponse(
+                        this, Messages.VOICE_DENY_SUCCESS, userString, voiceChannel.getAsMention()),
+                true);
 
         VoiceChannelManager manager = voiceChannel.getManager();
-        for(Member member : users) {
+        for (Member member : users) {
             manager.putMemberPermissionOverride(member.getIdLong(), null, EnumSet.of(Permission.VOICE_CONNECT));
         }
         manager.queue();

@@ -1,11 +1,14 @@
 package io.listeners;
 
-import lang.User;
-import lang.Server;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 import java.util.List;
+import lang.Server;
+import lang.User;
 import lang.executable.Executable;
 import org.junit.jupiter.api.Test;
-import static org.junit.jupiter.api.Assertions.*;
 
 class InteractionListenerTest {
     @Test

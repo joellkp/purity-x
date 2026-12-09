@@ -2,15 +2,73 @@ package lang.executable.command;
 
 import io.messenger.Messages;
 import io.messenger.Messenger;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import lang.PurityBot;
 import lang.Server;
 import lang.executable.Executable.Permissions;
-import lang.executable.command.admin_commands.*;
-import lang.executable.command.clan_commands.*;
-import lang.executable.command.info_commands.*;
-import lang.executable.command.moderation_commands.*;
-import lang.executable.command.user_commands.*;
-import lang.executable.command.voice_commands.*;
+import lang.executable.command.admin_commands.AddItemCommand;
+import lang.executable.command.admin_commands.AddMoneyCommand;
+import lang.executable.command.admin_commands.AnnounceCommand;
+import lang.executable.command.admin_commands.ChangeXpMultiplierCommand;
+import lang.executable.command.admin_commands.GiveBoostRewardsCommand;
+import lang.executable.command.admin_commands.IdCommand;
+import lang.executable.command.admin_commands.IdShowCommand;
+import lang.executable.command.admin_commands.PermissionGiveCommand;
+import lang.executable.command.admin_commands.PermissionShowCommand;
+import lang.executable.command.admin_commands.ReloadCommand;
+import lang.executable.command.admin_commands.RemoveItemCommand;
+import lang.executable.command.admin_commands.RepostWithButtonsCommand;
+import lang.executable.command.admin_commands.SayCommand;
+import lang.executable.command.clan_commands.ClanDeleteCommand;
+import lang.executable.command.clan_commands.ClanDemoteCommand;
+import lang.executable.command.clan_commands.ClanDisplayCommand;
+import lang.executable.command.clan_commands.ClanInfoCommand;
+import lang.executable.command.clan_commands.ClanInviteCommand;
+import lang.executable.command.clan_commands.ClanJobCommand;
+import lang.executable.command.clan_commands.ClanKickCommand;
+import lang.executable.command.clan_commands.ClanLeaveCommand;
+import lang.executable.command.clan_commands.ClanPromoteCommand;
+import lang.executable.command.clan_commands.ClanSetRoleColorCommand;
+import lang.executable.command.clan_commands.ClanWorkCommand;
+import lang.executable.command.info_commands.BalanceShowCommand;
+import lang.executable.command.info_commands.CooldownsShowCommand;
+import lang.executable.command.info_commands.InventoryShowCommand;
+import lang.executable.command.info_commands.LeaderboardCommand;
+import lang.executable.command.info_commands.RateShowCommand;
+import lang.executable.command.info_commands.ShopCommand;
+import lang.executable.command.info_commands.UserInfoCommand;
+import lang.executable.command.info_commands.XpShowCommand;
+import lang.executable.command.moderation_commands.BadReputationCommand;
+import lang.executable.command.moderation_commands.BanCommand;
+import lang.executable.command.moderation_commands.ClearMessagesCommand;
+import lang.executable.command.moderation_commands.CloseTicketCommand;
+import lang.executable.command.moderation_commands.GiveawayCommand;
+import lang.executable.command.moderation_commands.JailCommand;
+import lang.executable.command.moderation_commands.KickCommand;
+import lang.executable.command.moderation_commands.MuteCommand;
+import lang.executable.command.moderation_commands.PollCommand;
+import lang.executable.command.moderation_commands.UnbanCommand;
+import lang.executable.command.moderation_commands.VoiceMuteCommand;
+import lang.executable.command.user_commands.BuyCommand;
+import lang.executable.command.user_commands.ChatTopicCommand;
+import lang.executable.command.user_commands.CheckInCommand;
+import lang.executable.command.user_commands.DeadchatCommand;
+import lang.executable.command.user_commands.DivorceCommand;
+import lang.executable.command.user_commands.PayCommand;
+import lang.executable.command.user_commands.PingCommand;
+import lang.executable.command.user_commands.ProposeCommand;
+import lang.executable.command.user_commands.RedeemCommand;
+import lang.executable.command.user_commands.SellCommand;
+import lang.executable.command.user_commands.SetBirthdayCommand;
+import lang.executable.command.user_commands.UseItemCommand;
+import lang.executable.command.voice_commands.VoiceDenyCommand;
+import lang.executable.command.voice_commands.VoiceKickCommand;
+import lang.executable.command.voice_commands.VoiceLockCommand;
+import lang.executable.command.voice_commands.VoicePermitCommand;
+import lang.executable.command.voice_commands.VoiceUserLimitCommand;
 import net.dv8tion.jda.api.events.interaction.command.CommandAutoCompleteInteractionEvent;
 import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEvent;
 import net.dv8tion.jda.api.interactions.commands.OptionType;
@@ -18,11 +76,6 @@ import net.dv8tion.jda.api.interactions.commands.build.Commands;
 import net.dv8tion.jda.api.interactions.commands.build.OptionData;
 import net.dv8tion.jda.api.interactions.commands.build.SlashCommandData;
 import net.dv8tion.jda.api.requests.restaction.CommandListUpdateAction;
-
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
 
 public class CommandHandler {
 
@@ -164,9 +217,11 @@ public class CommandHandler {
     public static void handleAutocompleteInteraction(CommandAutoCompleteInteractionEvent event) {
         var guild = event.getGuild();
         var server = guild == null ? null : Server.servers.get(guild.getIdLong());
-        var member = server == null ? null : server.commandMember(event.getUser().getIdLong(), guild.getOwnerIdLong());
+        var member =
+                server == null ? null : server.commandMember(event.getUser().getIdLong(), guild.getOwnerIdLong());
         var factory = commandMap.get(event.getName());
-        if (factory instanceof Command.AutoComplete command && member != null
+        if (factory instanceof Command.AutoComplete command
+                && member != null
                 && member.hasCommandPermission(guild.getOwnerIdLong(), commandPermissions(factory))) {
             command.autocomplete(event, member, server);
         } else {
@@ -177,11 +232,15 @@ public class CommandHandler {
     public static synchronized void handleSlashCommand(SlashCommandInteractionEvent event) {
         var guild = event.getGuild();
         var server = guild == null ? null : Server.servers.get(guild.getIdLong());
-        var member = server == null ? null : server.commandMember(event.getUser().getIdLong(), guild.getOwnerIdLong());
+        var member =
+                server == null ? null : server.commandMember(event.getUser().getIdLong(), guild.getOwnerIdLong());
         var factory = commandMap.get(event.getName());
-        if (factory == null || member == null
+        if (factory == null
+                || member == null
                 || !member.hasCommandPermission(guild.getOwnerIdLong(), commandPermissions(factory))) {
-            event.reply(Messages.Errors.INSUFFICIENT_PERMISSIONS.getMessage()).setEphemeral(true).queue();
+            event.reply(Messages.Errors.INSUFFICIENT_PERMISSIONS.getMessage())
+                    .setEphemeral(true)
+                    .queue();
             return;
         }
         Command command = factory.newInstance(event);

@@ -15,18 +15,15 @@ import net.dv8tion.jda.api.entities.channel.middleman.MessageChannel;
 import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEvent;
 import net.dv8tion.jda.api.interactions.commands.OptionType;
 
-
-
 @CommandProperties(
         names = "reload",
-        permissions = { Executable.Permissions.OWNER },
+        permissions = {Executable.Permissions.OWNER},
         description = "[ADMIN-Befehl]",
-        optionType = { OptionType.STRING, OptionType.CHANNEL },
-        optionName = { "messageid", "channelid" },
-        optionDesc = { "Nachrichten ID", "Channel ID" },
-        optionRequired = { true, false },
-        embed = "Reload"
-)
+        optionType = {OptionType.STRING, OptionType.CHANNEL},
+        optionName = {"messageid", "channelid"},
+        optionDesc = {"Nachrichten ID", "Channel ID"},
+        optionRequired = {true, false},
+        embed = "Reload")
 public class ReloadCommand extends AdminCommand {
 
     private long messageId = 0L;
@@ -37,7 +34,9 @@ public class ReloadCommand extends AdminCommand {
     public ReloadCommand(SlashCommandInteractionEvent event) {
         super(event);
         messageId = Long.parseLong(event.getOptionsByName("messageid").get(0).getAsString());
-        channel = event.getOptionsByName("channelid").isEmpty() ? event.getMessageChannel() : event.getOptionsByName("channelid").get(0).getAsChannel().asGuildMessageChannel();
+        channel = event.getOptionsByName("channelid").isEmpty()
+                ? event.getMessageChannel()
+                : event.getOptionsByName("channelid").get(0).getAsChannel().asGuildMessageChannel();
     }
 
     @Override
@@ -71,10 +70,16 @@ public class ReloadCommand extends AdminCommand {
             synchronized (DataManager.class) {
                 Server.servers.replace(server.getServerId(), restored);
             }
-            Messenger.respond(event, EmbedFactory.teamEmbed(this, Messages.Team.RELOAD, event.getUser().getAsMention()), true);
+            Messenger.respond(
+                    event,
+                    EmbedFactory.teamEmbed(
+                            this, Messages.Team.RELOAD, event.getUser().getAsMention()),
+                    true);
             return true;
         } catch (java.io.IOException | RuntimeException e) {
-            event.reply("Der gespeicherte Serverstand konnte nicht geladen werden.").setEphemeral(true).queue();
+            event.reply("Der gespeicherte Serverstand konnte nicht geladen werden.")
+                    .setEphemeral(true)
+                    .queue();
             return false;
         } finally {
             if (snapshot != null) {

@@ -4,22 +4,19 @@ import constants.Constants;
 import io.messenger.EmbedFactory;
 import io.messenger.Messages;
 import io.messenger.Messenger;
+import java.util.ArrayList;
+import java.util.List;
 import lang.executable.command.user_commands.UseItemCommand;
 import lang.executable.item.Item;
 import lang.executable.item.ItemProperties;
 import util.EmbedUtil;
 
-import java.util.ArrayList;
-import java.util.List;
-
 @ItemProperties(
         name = "Weihnachts-Geschenk",
-        alias = { "gift", "weihnachts geschenk", "christmas gift", "christmasgift" },
+        alias = {"gift", "weihnachts geschenk", "christmas gift", "christmasgift"},
         emote = "🎁",
         description = " ",
-        usable = true
-
-)
+        usable = true)
 public class ChristmasGift extends FunctionalItem {
 
     public ChristmasGift() {}
@@ -51,7 +48,17 @@ public class ChristmasGift extends FunctionalItem {
         user.addItemsToInventory(itemList);
         user.removeItemFromInventory(new ChristmasGift(), amount - 1);
 
-        Messenger.respond(event, EmbedFactory.violetEmbed(command, Constants.SPECIAL_EVENT_EMOTES, Messages.CHRISTMASGIFT_SUCCESS, null, event.getUser().getAsMention(), Item.emoji(ChristmasGift.class), itemString), false);
+        Messenger.respond(
+                event,
+                EmbedFactory.violetEmbed(
+                        command,
+                        Constants.SPECIAL_EVENT_EMOTES,
+                        Messages.CHRISTMASGIFT_SUCCESS,
+                        null,
+                        event.getUser().getAsMention(),
+                        Item.emoji(ChristmasGift.class),
+                        itemString),
+                false);
         return true;
     }
 }

@@ -3,6 +3,7 @@ package lang.executable.command.clan_commands;
 import io.messenger.EmbedFactory;
 import io.messenger.Messages;
 import io.messenger.Messenger;
+import java.util.EnumSet;
 import lang.Clan;
 import lang.User;
 import lang.executable.Executable;
@@ -14,8 +15,6 @@ import net.dv8tion.jda.api.entities.UserSnowflake;
 import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEvent;
 import net.dv8tion.jda.api.interactions.commands.OptionType;
 
-import java.util.EnumSet;
-
 @CommandProperties(
         names = "clankick",
         permissions = Executable.Permissions.USER,
@@ -24,8 +23,7 @@ import java.util.EnumSet;
         optionName = "user",
         optionDesc = "Der User, der aus deinen Clan entfernt werden soll.",
         optionRequired = true,
-        embed = "Clankick"
-)
+        embed = "Clankick")
 public class ClanKickCommand extends ClanCommand {
 
     private Long mentionedUserId;
@@ -57,15 +55,34 @@ public class ClanKickCommand extends ClanCommand {
         clan.getClanMemberMap().remove(mentionedUserId);
         mentionedUser.getClans().remove(clan);
 
-        if(clan.getRoleId() != 0) {
+        if (clan.getRoleId() != 0) {
             Role role = event.getGuild().getRoleById(clan.getRoleId());
-            event.getGuild().removeRoleFromMember(UserSnowflake.fromId(mentionedUserId), role).complete();
+            event.getGuild()
+                    .removeRoleFromMember(UserSnowflake.fromId(mentionedUserId), role)
+                    .complete();
         }
-        if(clan.getTextMessageChannelId() != 0) {
-            event.getGuild().getTextChannelById(clan.getTextMessageChannelId()).getManager().putMemberPermissionOverride(mentionedUser.getUserId(), null, EnumSet.of(Permission.VIEW_CHANNEL, Permission.MESSAGE_SEND)).complete();
+        if (clan.getTextMessageChannelId() != 0) {
+            event.getGuild()
+                    .getTextChannelById(clan.getTextMessageChannelId())
+                    .getManager()
+                    .putMemberPermissionOverride(
+                            mentionedUser.getUserId(),
+                            null,
+                            EnumSet.of(Permission.VIEW_CHANNEL, Permission.MESSAGE_SEND))
+                    .complete();
         }
 
-        Messenger.respond(event, EmbedFactory.successResponse(this, Messages.CLAN_KICK_SUCCESS, event.getGuild().retrieveMemberById(mentionedUserId).complete().getAsMention(), clan.getName()), false);
+        Messenger.respond(
+                event,
+                EmbedFactory.successResponse(
+                        this,
+                        Messages.CLAN_KICK_SUCCESS,
+                        event.getGuild()
+                                .retrieveMemberById(mentionedUserId)
+                                .complete()
+                                .getAsMention(),
+                        clan.getName()),
+                false);
         return true;
     }
 }

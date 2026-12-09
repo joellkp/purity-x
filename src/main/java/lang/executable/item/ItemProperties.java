@@ -7,12 +7,16 @@ import java.lang.annotation.RetentionPolicy;
 public @interface ItemProperties {
 
     String name();
+
     String[] alias() default "";
+
     String emote();
+
     String description() default "";
+
     boolean usable() default false;
+
     double sellValue() default 0.0;
+
     double shopPrice() default 0.0;
-
-
 }

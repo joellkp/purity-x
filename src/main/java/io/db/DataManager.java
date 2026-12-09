@@ -1,17 +1,11 @@
 package io.db;
 
-import com.google.gson.JsonParser;
 import com.google.gson.FieldNamingPolicy;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import com.google.gson.JsonParser;
 import constants.BotConfig;
 import io.listeners.MessageListener.MessageLog;
-import lang.Clan;
-import lang.PurityBot;
-import lang.Server;
-import lang.executable.item.Item;
-import org.apache.commons.io.FileUtils;
-
 import java.io.File;
 import java.io.IOException;
 import java.io.Reader;
@@ -24,6 +18,11 @@ import java.nio.file.StandardCopyOption;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.UUID;
+import lang.Clan;
+import lang.PurityBot;
+import lang.Server;
+import lang.executable.item.Item;
+import org.apache.commons.io.FileUtils;
 
 public final class DataManager {
     private static final Gson JSON = new GsonBuilder()
@@ -57,17 +56,21 @@ public final class DataManager {
             if (type == Server.class) {
                 if (!document.isJsonObject()) throw new IOException("Expected a guild object");
                 var guild = document.getAsJsonObject();
-                if (!guild.has("server_id") || !guild.get("server_id").isJsonPrimitive()
+                if (!guild.has("server_id")
+                        || !guild.get("server_id").isJsonPrimitive()
                         || !guild.get("server_id").getAsJsonPrimitive().isNumber()
                         || !guild.get("server_id").getAsString().matches("[1-9][0-9]*")
-                        || !guild.has("users") || !guild.get("users").isJsonObject()) {
+                        || !guild.has("users")
+                        || !guild.get("users").isJsonObject()) {
                     throw new IOException("Guild save is missing a valid server ID or member map");
                 }
             }
             T result = JSON.fromJson(document, type);
             if (result instanceof Server server) {
                 for (var entry : server.getUsers().entrySet()) {
-                    if (entry.getKey() <= 0 || entry.getValue() == null || entry.getValue().getUserId() != entry.getKey()) {
+                    if (entry.getKey() <= 0
+                            || entry.getValue() == null
+                            || entry.getValue().getUserId() != entry.getKey()) {
                         throw new IOException("Guild member ID does not match its stored key");
                     }
                 }

@@ -15,13 +15,11 @@ import net.dv8tion.jda.api.events.message.react.MessageReactionAddEvent;
 
 @ItemProperties(
         name = "Pin",
-        alias = { "stecknadel", "pind", "pin" },
+        alias = {"stecknadel", "pind", "pin"},
         emote = "📌",
         description = " ",
         sellValue = 20.0,
-        shopPrice = 75.0
-
-)
+        shopPrice = 75.0)
 public class Pin extends Item {
 
     public Pin() {}
@@ -51,12 +49,19 @@ public class Pin extends Item {
 
     @Override
     public boolean use() {
-        Messenger.respond(event, EmbedFactory.errorResponse(command, Messages.Errors.ITEM_NOT_USABLE, Item.emoji(this.getClass()), this.getClass().getAnnotation(ItemProperties.class).name()), true);
+        Messenger.respond(
+                event,
+                EmbedFactory.errorResponse(
+                        command,
+                        Messages.Errors.ITEM_NOT_USABLE,
+                        Item.emoji(this.getClass()),
+                        this.getClass().getAnnotation(ItemProperties.class).name()),
+                true);
         return false;
     }
 
     public void handleAddReaction(MessageReactionAddEvent event, User user) {
-        if(user.getItemAmount(new Pin()) >= 1) {
+        if (user.getItemAmount(new Pin()) >= 1) {
             user.removeItemFromInventory(new Pin(), 1);
             checkForEnoughReactions(event);
         } else {
@@ -71,11 +76,11 @@ public class Pin extends Item {
 
     public void checkForEnoughReactions(MessageReactionAddEvent event) {
         event.retrieveMessage().queue((message) -> {
-            for(MessageReaction mr : message.getReactions()) {
-                if(mr.getEmoji().getFormatted().equals(Constants.LOCK_EMOTE_NAME)) {
+            for (MessageReaction mr : message.getReactions()) {
+                if (mr.getEmoji().getFormatted().equals(Constants.LOCK_EMOTE_NAME)) {
                     return;
                 }
-                if(mr.getEmoji().getFormatted().equals(Constants.DEFAULT_PIN_EMOTE_NAME) && mr.getCount() >= 3) {
+                if (mr.getEmoji().getFormatted().equals(Constants.DEFAULT_PIN_EMOTE_NAME) && mr.getCount() >= 3) {
                     repostHighlightInChannel(event, false);
                     break;
                 }
@@ -87,8 +92,10 @@ public class Pin extends Item {
         Server server = Server.servers.get(event.getGuild().getIdLong());
         event.retrieveMessage().queue((message) -> {
             message.addReaction(Emoji.fromFormatted(Constants.LOCK_EMOTE_NAME)).queue();
-            event.getGuild().getTextChannelById(server.getId(Server.IdKeys.HIGHLIGHT_CHANNEL)).sendMessageEmbeds(EmbedFactory.highlight(message, isGold)).queue();
+            event.getGuild()
+                    .getTextChannelById(server.getId(Server.IdKeys.HIGHLIGHT_CHANNEL))
+                    .sendMessageEmbeds(EmbedFactory.highlight(message, isGold))
+                    .queue();
         });
-
     }
 }

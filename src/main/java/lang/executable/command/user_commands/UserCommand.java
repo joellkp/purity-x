@@ -2,6 +2,9 @@ package lang.executable.command.user_commands;
 
 import io.messenger.EmbedFactory;
 import io.messenger.Messages;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
 import lang.Server;
 import lang.User;
 import lang.executable.command.Command;
@@ -12,10 +15,6 @@ import net.dv8tion.jda.api.events.interaction.command.CommandAutoCompleteInterac
 import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEvent;
 import net.dv8tion.jda.api.interactions.commands.Command.Choice;
 import net.dv8tion.jda.api.interactions.commands.build.OptionData;
-
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.List;
 
 public abstract class UserCommand extends Command implements Command.AutoComplete {
 
@@ -28,7 +27,8 @@ public abstract class UserCommand extends Command implements Command.AutoComplet
     public UserCommand(SlashCommandInteractionEvent event) {
         super(event);
         var target = event.getOption("user");
-        mentionedUser = target == null ? null : server.getUsers().get(target.getAsUser().getIdLong());
+        mentionedUser =
+                target == null ? null : server.getUsers().get(target.getAsUser().getIdLong());
     }
 
     public boolean itemExists(String itemName) {
@@ -42,8 +42,10 @@ public abstract class UserCommand extends Command implements Command.AutoComplet
     @Override
     public void autocomplete(CommandAutoCompleteInteractionEvent event, User user, Server server) {
         switch (event.getFocusedOption().getName()) {
-            case "item" -> event.replyChoices(itemChoices(event.getName(), user)).queue();
-            case "menge" -> event.replyChoices(quantityChoices(event, user, server)).queue();
+            case "item" -> event.replyChoices(itemChoices(event.getName(), user))
+                    .queue();
+            case "menge" -> event.replyChoices(quantityChoices(event, user, server))
+                    .queue();
         }
     }
 
@@ -51,11 +53,12 @@ public abstract class UserCommand extends Command implements Command.AutoComplet
         var choices = new HashMap<String, String>();
         for (Item item : user.getInventory()) {
             ItemProperties properties = item.properties();
-            boolean eligible = switch (command) {
-                case "use" -> properties.usable();
-                case "sell" -> properties.sellValue() > 0;
-                default -> false;
-            };
+            boolean eligible =
+                    switch (command) {
+                        case "use" -> properties.usable();
+                        case "sell" -> properties.sellValue() > 0;
+                        default -> false;
+                    };
             if (eligible) {
                 String label = properties.name() + " (x%d)".formatted(item.getAmount());
                 choices.put(label, properties.name());
@@ -87,13 +90,15 @@ public abstract class UserCommand extends Command implements Command.AutoComplet
                 quantities.add(owned.getAmount());
             }
         }
-        return quantities.stream().map(quantity -> new Choice(quantity.toString(), quantity)).toList();
+        return quantities.stream()
+                .map(quantity -> new Choice(quantity.toString(), quantity))
+                .toList();
     }
 
     static List<Choice> purchaseQuantityChoices(Server.RateManager rates, Item item, double balance) {
         double unitPrice = rates.quotePurchase(item, 1);
-        boolean canBuyOne = item.properties().shopPrice() > 0 && Double.isFinite(balance)
-                && unitPrice > 0 && unitPrice <= balance;
+        boolean canBuyOne =
+                item.properties().shopPrice() > 0 && Double.isFinite(balance) && unitPrice > 0 && unitPrice <= balance;
         if (!canBuyOne) {
             return List.of();
         }
@@ -118,8 +123,11 @@ public abstract class UserCommand extends Command implements Command.AutoComplet
             return true;
         }
         Item item = ItemHandler.makeItem(itemName);
-        response = EmbedFactory.errorResponse(this, Messages.Errors.ITEM_NOT_OWNED,
-                Item.emoji(item.getClass()), item.properties().name());
+        response = EmbedFactory.errorResponse(
+                this,
+                Messages.Errors.ITEM_NOT_OWNED,
+                Item.emoji(item.getClass()),
+                item.properties().name());
         return false;
     }
 
@@ -128,8 +136,12 @@ public abstract class UserCommand extends Command implements Command.AutoComplet
         if (ItemHandler.checkIfItemOwned(itemName, user) && user.getItemAmount(item) >= amount) {
             return true;
         }
-        response = EmbedFactory.errorResponse(this, Messages.Errors.ITEM_AMOUNT_NOT_OWNED,
-                Item.emoji(item.getClass()), item.properties().name(), amount);
+        response = EmbedFactory.errorResponse(
+                this,
+                Messages.Errors.ITEM_AMOUNT_NOT_OWNED,
+                Item.emoji(item.getClass()),
+                item.properties().name(),
+                amount);
         return false;
     }
 

@@ -4,6 +4,8 @@ import constants.Constants;
 import io.messenger.EmbedFactory;
 import io.messenger.Messages;
 import io.messenger.Messenger;
+import java.util.ArrayList;
+import java.util.List;
 import lang.executable.command.user_commands.UseItemCommand;
 import lang.executable.item.Item;
 import lang.executable.item.ItemProperties;
@@ -11,17 +13,12 @@ import lang.executable.item.items.event_items.EventBadge;
 import lang.executable.item.items.self_items.ProfileBorder;
 import util.EmbedUtil;
 
-import java.util.ArrayList;
-import java.util.List;
-
 @ItemProperties(
         name = "Jubiläumsorb",
-        alias = { "orb" },
+        alias = {"orb"},
         emote = "🔮",
         description = " ",
-        usable = true
-
-)
+        usable = true)
 public class AnniversaryOrb extends FunctionalItem {
 
     public AnniversaryOrb() {}
@@ -47,13 +44,27 @@ public class AnniversaryOrb extends FunctionalItem {
 
     @Override
     public boolean use() {
-        List<Item> itemList = new ArrayList<>(List.of(new EventBadge.EventBadge4Anniv1(1), new ProfileBorder(amount),
-                new ImageLicenseBox(amount * 2), new XpBoost(amount * 7), new Steroids(amount)));
+        List<Item> itemList = new ArrayList<>(List.of(
+                new EventBadge.EventBadge4Anniv1(1),
+                new ProfileBorder(amount),
+                new ImageLicenseBox(amount * 2),
+                new XpBoost(amount * 7),
+                new Steroids(amount)));
         String itemString = EmbedUtil.itemsToStringFormatted(EmbedUtil.sortItemList(itemList), false);
 
-        Messenger.respond(event, EmbedFactory.violetEmbed(command, Constants.SPECIAL_EVENT_EMOTES, Messages.ORB_SUCCESS,
-                Item.imageUrl(this.getClass()), event.getUser().getAsMention(),
-                Item.emoji(AnniversaryOrb.class), itemString, Constants.CURRENCY_EMOTE, Constants.HEART_EMOTE), false);
+        Messenger.respond(
+                event,
+                EmbedFactory.violetEmbed(
+                        command,
+                        Constants.SPECIAL_EVENT_EMOTES,
+                        Messages.ORB_SUCCESS,
+                        Item.imageUrl(this.getClass()),
+                        event.getUser().getAsMention(),
+                        Item.emoji(AnniversaryOrb.class),
+                        itemString,
+                        Constants.CURRENCY_EMOTE,
+                        Constants.HEART_EMOTE),
+                false);
 
         user.addItemsToInventory(itemList);
         user.setBalance(user.getBalance() + (3650.0 * amount));

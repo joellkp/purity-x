@@ -18,5 +18,4 @@ public abstract class ClanItem extends Item {
         super(command);
         this.clanCommand = new ClanCommand(command.getEvent());
     }
-
 }

@@ -1,6 +1,5 @@
 package lang.executable.command.moderation_commands;
 
-
 import io.messenger.EmbedFactory;
 import io.messenger.Messages;
 import io.messenger.Messenger;
@@ -14,8 +13,7 @@ import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEve
 @CommandProperties(
         names = "close",
         permissions = Executable.Permissions.USER,
-        description = "Schließe dein Supportticket."
-)
+        description = "Schließe dein Supportticket.")
 public class CloseTicketCommand extends Command {
 
     private long textChannelId = 0;
@@ -41,19 +39,30 @@ public class CloseTicketCommand extends Command {
 
     @Override
     public boolean use() {
-        Messenger.log(server, EmbedFactory.log("Ticket Schließung von " + event.getUser().getName(), event.getUser().getEffectiveAvatarUrl(), Messages.LOG_TICKET_CLOSED, event.getUser().getAsMention(), event.getChannel().getName()));
-        server.getIds(Server.IdKeys.MEDIA_CHANNEL).remove(event.getMessageChannel().getIdLong());
+        Messenger.log(
+                server,
+                EmbedFactory.log(
+                        "Ticket Schließung von " + event.getUser().getName(),
+                        event.getUser().getEffectiveAvatarUrl(),
+                        Messages.LOG_TICKET_CLOSED,
+                        event.getUser().getAsMention(),
+                        event.getChannel().getName()));
+        server.getIds(Server.IdKeys.MEDIA_CHANNEL)
+                .remove(event.getMessageChannel().getIdLong());
         event.getMessageChannel().delete().complete();
         server.getSupportTicketMap().remove(textChannelId);
         return true;
     }
 
     public boolean isSupportTicketChannel() {
-        if(event.getGuild().getCategoryById(server.getId(Server.IdKeys.TICKET_CATEGORY)).getTextChannels().contains(textChannel) && textChannelId != server.getId(Server.IdKeys.SUPPORT_CHANNEL)) {
+        if (event.getGuild()
+                        .getCategoryById(server.getId(Server.IdKeys.TICKET_CATEGORY))
+                        .getTextChannels()
+                        .contains(textChannel)
+                && textChannelId != server.getId(Server.IdKeys.SUPPORT_CHANNEL)) {
             return true;
         }
         response = EmbedFactory.errorResponse(this, Messages.Errors.WRONG_USAGE);
         return false;
     }
-
 }

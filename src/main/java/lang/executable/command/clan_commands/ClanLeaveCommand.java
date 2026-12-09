@@ -4,6 +4,8 @@ import io.messenger.ActionRowFactory;
 import io.messenger.EmbedFactory;
 import io.messenger.Messages;
 import io.messenger.Messenger;
+import java.util.EnumSet;
+import java.util.List;
 import lang.executable.Executable;
 import lang.executable.command.Command;
 import lang.executable.command.CommandProperties;
@@ -15,9 +17,6 @@ import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEve
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
 import net.dv8tion.jda.api.interactions.commands.OptionType;
 
-import java.util.EnumSet;
-import java.util.List;
-
 @CommandProperties(
         names = "clanleave",
         permissions = Executable.Permissions.USER,
@@ -26,9 +25,8 @@ import java.util.List;
         optionName = "clan",
         optionDesc = "Der Clan, den du verlassen willst",
         optionRequired = true,
-        optionAutocomplete = { true },
-        embed = "Clan Verlassen"
-)
+        optionAutocomplete = {true},
+        embed = "Clan Verlassen")
 public class ClanLeaveCommand extends ClanCommand {
 
     public ClanLeaveCommand() {}
@@ -44,14 +42,17 @@ public class ClanLeaveCommand extends ClanCommand {
 
     @Override
     public boolean isEligible() {
-        return clanExists()
-                && userInClan(user.getUserId())
-                && userIsNotClanOwner();
+        return clanExists() && userInClan(user.getUserId()) && userIsNotClanOwner();
     }
 
     @Override
     public boolean use() {
-        Messenger.respond(this, event, EmbedFactory.askResponse(this, Messages.CLAN_LEAVE_QUESTION, clan.getName()), List.of(ActionRowFactory.acceptButtons("Verlassen", null)), Session.ResponseType.BUTTON);
+        Messenger.respond(
+                this,
+                event,
+                EmbedFactory.askResponse(this, Messages.CLAN_LEAVE_QUESTION, clan.getName()),
+                List.of(ActionRowFactory.acceptButtons("Verlassen", null)),
+                Session.ResponseType.BUTTON);
         return true;
     }
 
@@ -59,22 +60,31 @@ public class ClanLeaveCommand extends ClanCommand {
     public boolean state_0() {
         ButtonInteractionEvent newEvent = (ButtonInteractionEvent) session.getNewEvent();
 
-        if(newEvent.getButton().getId().startsWith("y")) {
+        if (newEvent.getButton().getId().startsWith("y")) {
             clan.getClanMemberMap().remove(user.getUserId());
             user.getClans().remove(clan);
 
-            if(clan.getRoleId() != 0) {
+            if (clan.getRoleId() != 0) {
                 Role role = newEvent.getGuild().getRoleById(clan.getRoleId());
-                newEvent.getGuild().removeRoleFromMember(UserSnowflake.fromId(user.getUserId()), role).complete();
+                newEvent.getGuild()
+                        .removeRoleFromMember(UserSnowflake.fromId(user.getUserId()), role)
+                        .complete();
             }
-            if(clan.getTextMessageChannelId() != 0) {
-                event.getGuild().getTextChannelById(clan.getTextMessageChannelId()).getManager().putMemberPermissionOverride(user.getUserId(), null, EnumSet.of(Permission.VIEW_CHANNEL, Permission.MESSAGE_SEND)).complete();
+            if (clan.getTextMessageChannelId() != 0) {
+                event.getGuild()
+                        .getTextChannelById(clan.getTextMessageChannelId())
+                        .getManager()
+                        .putMemberPermissionOverride(
+                                user.getUserId(), null, EnumSet.of(Permission.VIEW_CHANNEL, Permission.MESSAGE_SEND))
+                        .complete();
             }
-            Messenger.edit(newEvent,
+            Messenger.edit(
+                    newEvent,
                     EmbedFactory.successResponse(this, Messages.CLAN_LEAVE_SUCCESS, clan.getName()),
                     List.of(newEvent.getMessage().getActionRows().get(0).asDisabled()));
         } else {
-            Messenger.edit(newEvent,
+            Messenger.edit(
+                    newEvent,
                     EmbedFactory.cancelResponse(this),
                     List.of(newEvent.getMessage().getActionRows().get(0).asDisabled()));
         }
@@ -82,7 +92,7 @@ public class ClanLeaveCommand extends ClanCommand {
     }
 
     public boolean userIsNotClanOwner() {
-        if(clan.getOwnerId() != user.getUserId()) {
+        if (clan.getOwnerId() != user.getUserId()) {
             return true;
         }
         Messenger.respond(event, EmbedFactory.errorResponse(this, Messages.Errors.CLAN_OWNER_NOT_LEAVE), false);

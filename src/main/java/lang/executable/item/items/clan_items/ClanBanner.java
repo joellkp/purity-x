@@ -4,6 +4,8 @@ import io.messenger.ActionRowFactory;
 import io.messenger.EmbedFactory;
 import io.messenger.Messages;
 import io.messenger.Messenger;
+import java.net.URL;
+import java.util.List;
 import lang.Clan;
 import lang.executable.command.user_commands.UseItemCommand;
 import lang.executable.item.Item;
@@ -18,19 +20,14 @@ import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
 import net.dv8tion.jda.api.interactions.components.ActionRow;
 import util.EmbedUtil;
 
-import java.net.URL;
-import java.util.List;
-
 @ItemProperties(
         name = "Clan-Banner",
-        alias = { "banner", "clanbanner", "cb" },
+        alias = {"banner", "clanbanner", "cb"},
         emote = "🛡️",
         description = " ",
         usable = true,
         sellValue = 25000.0,
-        shopPrice = 250000.0
-
-)
+        shopPrice = 250000.0)
 public class ClanBanner extends ClanItem {
 
     private transient String emoteOption;
@@ -45,7 +42,9 @@ public class ClanBanner extends ClanItem {
     public ClanBanner(UseItemCommand command) {
         super(command);
 
-        emoteOption = event.getOptionsByName("icon").isEmpty() ? null : event.getOption("icon").getAsString();
+        emoteOption = event.getOptionsByName("icon").isEmpty()
+                ? null
+                : event.getOption("icon").getAsString();
     }
 
     @Override
@@ -60,14 +59,14 @@ public class ClanBanner extends ClanItem {
 
     @Override
     public boolean isEligible() {
-        if(clanCommand.clanExists()
+        if (clanCommand.clanExists()
                 && clanCommand.userOwnsClan(user.getUserId())
                 && clanCommand.usedQuarterExpansion()
                 && clanCommand.clanHasUserCount(5)
                 && isValidEmote()) {
             return true;
         } else {
-            if(clanCommand.getResponse() != null) {
+            if (clanCommand.getResponse() != null) {
                 response = clanCommand.getResponse();
             }
             return false;
@@ -78,10 +77,12 @@ public class ClanBanner extends ClanItem {
     public boolean use() {
         ActionRow buttons = ActionRowFactory.acceptButtons("Setzen", "Abbrechen");
         String i = emoteOption;
-        if(icon != null) {
-            i = EmbedUtil.tempEmoteEmbed(Emoji.fromFormatted(emoteOption).asCustom(), "preview").getFormatted();
+        if (icon != null) {
+            i = EmbedUtil.tempEmoteEmbed(Emoji.fromFormatted(emoteOption).asCustom(), "preview")
+                    .getFormatted();
         }
-        response = EmbedFactory.askResponse(command, Messages.CLAN_BANNER_QUESTION, i, clanCommand.getClan().getName());
+        response = EmbedFactory.askResponse(
+                command, Messages.CLAN_BANNER_QUESTION, i, clanCommand.getClan().getName());
         Messenger.respond(this, command.getEvent(), response, List.of(buttons), Session.ResponseType.BUTTON);
         return false;
     }
@@ -90,11 +91,11 @@ public class ClanBanner extends ClanItem {
     public boolean state_0() {
         ButtonInteractionEvent newEvent = (ButtonInteractionEvent) session.getNewEvent();
 
-        if(newEvent.getButton().getId().startsWith("y") && isEligible()) {
+        if (newEvent.getButton().getId().startsWith("y") && isEligible()) {
             Clan clan = clanCommand.getClan();
 
             Role role = newEvent.getGuild().getRoleById(clan.getRoleId());
-            if(icon == null) {
+            if (icon == null) {
                 role.getManager().setIcon(emoteOption).queue();
             } else {
                 role.getManager().setIcon(icon).queue();
@@ -106,28 +107,36 @@ public class ClanBanner extends ClanItem {
             response = EmbedFactory.cancelResponse(command);
         }
 
-        Messenger.edit(newEvent, response, List.of(newEvent.getMessage().getActionRows().get(0).asDisabled()));
+        Messenger.edit(
+                newEvent,
+                response,
+                List.of(newEvent.getMessage().getActionRows().get(0).asDisabled()));
         return true;
     }
 
     public boolean isValidEmote() {
-        if(emoteOption == null) {
+        if (emoteOption == null) {
             response = EmbedFactory.errorResponse(command, Messages.Errors.INVALID_ICON);
             return false;
         }
 
         try {
             EmojiUnion emoji = Emoji.fromFormatted(emoteOption);
-            if(emoji.getType() == Emoji.Type.UNICODE) {
+            if (emoji.getType() == Emoji.Type.UNICODE) {
                 emoteOption = emoji.getName();
                 return true;
-            } else if(!emoji.asCustom().isAnimated() && !emoteOption.contains(" ") && emoteOption.startsWith("<:") && emoteOption.endsWith(">") && emoteOption.split(":").length == 3) {
-                icon = Icon.from(new URL(CustomEmoji.ICON_URL.formatted(emoji.asCustom().getId(), "png")).openStream());
+            } else if (!emoji.asCustom().isAnimated()
+                    && !emoteOption.contains(" ")
+                    && emoteOption.startsWith("<:")
+                    && emoteOption.endsWith(">")
+                    && emoteOption.split(":").length == 3) {
+                icon = Icon.from(
+                        new URL(CustomEmoji.ICON_URL.formatted(emoji.asCustom().getId(), "png")).openStream());
                 return true;
             } else {
-                if(emoji.asCustom().isAnimated()) {
+                if (emoji.asCustom().isAnimated()) {
                     response = EmbedFactory.errorResponse(command, Messages.Errors.INVALID_ICON_NOT_ANIMATED);
-                } else if(emoteOption.split(":").length > 3) {
+                } else if (emoteOption.split(":").length > 3) {
                     response = EmbedFactory.errorResponse(command, Messages.Errors.INVALID_ICON_MULTIPLE);
                 } else {
                     response = EmbedFactory.errorResponse(command, Messages.Errors.INVALID_ICON);
@@ -139,5 +148,4 @@ public class ClanBanner extends ClanItem {
         }
         return false;
     }
-
 }

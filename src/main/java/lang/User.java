@@ -1,11 +1,6 @@
 package lang;
 
 import constants.Constants;
-import lang.executable.Executable;
-import lang.executable.item.Item;
-import lang.time.Cooldown;
-
-import javax.annotation.Nullable;
 import java.time.Duration;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
@@ -13,9 +8,12 @@ import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import java.util.concurrent.ConcurrentHashMap;
+import javax.annotation.Nullable;
+import lang.executable.Executable;
+import lang.executable.item.Item;
+import lang.time.Cooldown;
 
-public class User
-{
+public class User {
     private long userId = 0;
     private List<Executable.Permissions> permissions = new ArrayList<>();
     private boolean banned = false;
@@ -43,11 +41,15 @@ public class User
     private OffsetDateTime birthday = null;
     private int badReputationLevel = 0;
     private List<String> pastNames = new ArrayList<>();
-    private Map<Cooldown.Type, Cooldown> cooldowns = new ConcurrentHashMap<>(); {{
-        cooldowns.put(Cooldown.Type.CHAT_XP, new Cooldown(Cooldown.Type.CHAT_XP, Duration.ofSeconds(1)));
-        cooldowns.put(Cooldown.Type.CHECK_IN, new Cooldown(Cooldown.Type.CHECK_IN, Duration.ofSeconds(1)));
-        cooldowns.put(Cooldown.Type.CLAN_WORK, new Cooldown(Cooldown.Type.CLAN_WORK, Duration.ofSeconds(1)));
-    }}
+    private Map<Cooldown.Type, Cooldown> cooldowns = new ConcurrentHashMap<>();
+
+    {
+        {
+            cooldowns.put(Cooldown.Type.CHAT_XP, new Cooldown(Cooldown.Type.CHAT_XP, Duration.ofSeconds(1)));
+            cooldowns.put(Cooldown.Type.CHECK_IN, new Cooldown(Cooldown.Type.CHECK_IN, Duration.ofSeconds(1)));
+            cooldowns.put(Cooldown.Type.CLAN_WORK, new Cooldown(Cooldown.Type.CLAN_WORK, Duration.ofSeconds(1)));
+        }
+    }
 
     public User() {}
 

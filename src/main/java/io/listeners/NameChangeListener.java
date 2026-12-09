@@ -16,8 +16,8 @@ public class NameChangeListener extends ListenerAdapter {
 
         Server server = Server.servers.get(event.getGuild().getIdLong());
         User user = server.getUsers().get(event.getUser().getIdLong());
-        user.getPastNames().add((event.getOldNickname() == null) ? event.getUser().getName() : event.getOldNickname());
-
+        user.getPastNames()
+                .add((event.getOldNickname() == null) ? event.getUser().getName() : event.getOldNickname());
     }
 
     @Override
@@ -25,13 +25,13 @@ public class NameChangeListener extends ListenerAdapter {
 
         long userId = event.getUser().getIdLong();
 
-        for(var server : Server.servers.values()) {
+        for (var server : Server.servers.values()) {
 
-            if(server.getUsers().containsKey(userId)) {
+            if (server.getUsers().containsKey(userId)) {
                 Guild guild = event.getJDA().getGuildById(server.getServerId());
                 Member member = guild.retrieveMemberById(userId).complete();
-                if(member.getNickname() == null) {
-                    User user =  server.getUsers().get(userId);
+                if (member.getNickname() == null) {
+                    User user = server.getUsers().get(userId);
                     user.getPastNames().add(event.getOldName());
                 }
             }

@@ -1,13 +1,20 @@
 package io.listeners;
 
-import lang.executable.item.Item;
 import constants.Constants;
 import io.messenger.EmbedFactory;
 import io.messenger.Messages;
 import io.messenger.Messenger;
+import java.net.URL;
+import java.time.OffsetDateTime;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Random;
+import java.util.concurrent.TimeUnit;
 import lang.Server;
 import lang.User;
 import lang.executable.Executable;
+import lang.executable.item.Item;
 import lang.executable.item.ItemProperties;
 import lang.executable.item.items.functional_items.ImageLicense;
 import lang.executable.item.items.functional_items.Lootbox;
@@ -16,7 +23,6 @@ import lang.time.Session;
 import net.dv8tion.jda.api.audit.ActionType;
 import net.dv8tion.jda.api.audit.AuditLogEntry;
 import net.dv8tion.jda.api.entities.Message;
-import net.dv8tion.jda.api.entities.channel.ChannelType;
 import net.dv8tion.jda.api.entities.emoji.Emoji;
 import net.dv8tion.jda.api.events.message.GenericMessageEvent;
 import net.dv8tion.jda.api.events.message.MessageDeleteEvent;
@@ -25,22 +31,22 @@ import net.dv8tion.jda.api.events.message.MessageUpdateEvent;
 import net.dv8tion.jda.api.hooks.ListenerAdapter;
 import org.jetbrains.annotations.NotNull;
 
-import java.net.URL;
-import java.time.OffsetDateTime;
-import java.util.*;
-import java.util.concurrent.TimeUnit;
-
 public class MessageListener extends ListenerAdapter {
 
     static boolean filtersMedia(Server server, long channelId) {
-        return channelId > 0 && server.getIds(Server.IdKeys.FILTER_CHANNEL).contains(channelId)
+        return channelId > 0
+                && server.getIds(Server.IdKeys.FILTER_CHANNEL).contains(channelId)
                 && !server.getIds(Server.IdKeys.MEDIA_CHANNEL).contains(channelId);
     }
 
     @Override
     public void onMessageReceived(@NotNull MessageReceivedEvent event) {
 
-        if(!event.isFromGuild() || event.getAuthor().isBot() || Constants.EMOTE_SERVER_IDS.contains(event.getGuild().getIdLong())) { return; }
+        if (!event.isFromGuild()
+                || event.getAuthor().isBot()
+                || Constants.EMOTE_SERVER_IDS.contains(event.getGuild().getIdLong())) {
+            return;
+        }
 
         long channelId = event.getChannel().getIdLong();
         long userId = event.getAuthor().getIdLong();
@@ -50,60 +56,82 @@ public class MessageListener extends ListenerAdapter {
         User user = server.getUsers().get(userId);
         if (user == null) return;
 
-        if(server.getIds(Server.IdKeys.MAIN_CHANNEL).contains(channelId)) {
+        if (server.getIds(Server.IdKeys.MAIN_CHANNEL).contains(channelId)) {
             server.setTooltipCounter(server.getTooltipCounter() + 1);
-            if(server.getTooltipCounter() > 80) {
+            if (server.getTooltipCounter() > 80) {
                 Random random = new Random();
                 double rndm = random.nextDouble() * 10;
-                if(rndm  >= 5.0) {
+                if (rndm >= 5.0) {
                     Messages.Random[] tips = Messages.Random.values();
                     Messages.Random tip = tips[random.nextInt(tips.length)];
-                    String text = (tip.isDrop() ? Item.emoji(Lootbox.class) : Constants.TOOLTIP_EMOTE) + " " + tip.getMessage();
+                    String text = (tip.isDrop() ? Item.emoji(Lootbox.class) : Constants.TOOLTIP_EMOTE) + " "
+                            + tip.getMessage();
                     Message sent = event.getChannel().sendMessage(text).completeAfter((long) rndm, TimeUnit.SECONDS);
                     if (server.registerChatDrop(tip, sent.getIdLong())) {
-                        sent.addReaction(Emoji.fromFormatted(Item.emoji(Lootbox.class))).queue();
+                        sent.addReaction(Emoji.fromFormatted(Item.emoji(Lootbox.class)))
+                                .queue();
                     }
                     server.setTooltipCounter(0);
                 }
             }
         }
 
-        if(filtersMedia(server, channelId) && !user.getCooldowns().containsKey(Cooldown.Type.IMAGE_PERMISSION) && !user.getPermissions().contains(Executable.Permissions.ADMIN)) {
+        if (filtersMedia(server, channelId)
+                && !user.getCooldowns().containsKey(Cooldown.Type.IMAGE_PERMISSION)
+                && !user.getPermissions().contains(Executable.Permissions.ADMIN)) {
             MessageFilter filter = new MessageFilter(message, user, server).filter();
-            if(!filter.isSucceeded()) {
-                Messenger.log(server,
-                        EmbedFactory.log("Nachrichtenfilter - Nachricht automatisch gelöscht von "
-                                        + message.getAuthor() , message.getAuthor().getEffectiveAvatarUrl(),
-                                Messages.LOG_MESSAGE_DELETE, message.getAuthor().getAsMention(), message.getAuthor(),
-                                message.getChannel().getAsMention(), message.getContentRaw()));
+            if (!filter.isSucceeded()) {
+                Messenger.log(
+                        server,
+                        EmbedFactory.log(
+                                "Nachrichtenfilter - Nachricht automatisch gelöscht von " + message.getAuthor(),
+                                message.getAuthor().getEffectiveAvatarUrl(),
+                                Messages.LOG_MESSAGE_DELETE,
+                                message.getAuthor().getAsMention(),
+                                message.getAuthor(),
+                                message.getChannel().getAsMention(),
+                                message.getContentRaw()));
                 message.delete().complete();
                 return;
-            } else if(filter.isAutobuy()) {
-                message.addReaction(Emoji.fromFormatted(Constants.AUTOBUY_EMOTE_NAME)).queue();
+            } else if (filter.isAutobuy()) {
+                message.addReaction(Emoji.fromFormatted(Constants.AUTOBUY_EMOTE_NAME))
+                        .queue();
             }
         }
 
-        if(server.getIds(Server.IdKeys.XP_CHANNEL).contains(channelId) && !message.getContentRaw().startsWith("$")) {
+        if (server.getIds(Server.IdKeys.XP_CHANNEL).contains(channelId)
+                && !message.getContentRaw().startsWith("$")) {
             user.addMessageCount();
-            if(user.getDailyMessageCount() == 100) {
+            if (user.getDailyMessageCount() == 100) {
                 user.addItemToInventory(new Lootbox(), 1);
-                Messenger.postEvent(user.isPing(), event.getAuthor().getAsMention(), server,
-                        EmbedFactory.event("Täglicher Erfolg: 100 Nachrichten", null, null,
-                                Messages.Events.DAILYMESSAGE100, event.getAuthor().getAsMention(),
+                Messenger.postEvent(
+                        user.isPing(),
+                        event.getAuthor().getAsMention(),
+                        server,
+                        EmbedFactory.event(
+                                "Täglicher Erfolg: 100 Nachrichten",
+                                null,
+                                null,
+                                Messages.Events.DAILYMESSAGE100,
+                                event.getAuthor().getAsMention(),
                                 Item.emoji(Lootbox.class)));
             }
             server.getXpManager().manageChatEvent(user);
         }
 
-        if(server.getIds(Server.IdKeys.FEEDBACK_CHANNEL).contains(channelId)) {
+        if (server.getIds(Server.IdKeys.FEEDBACK_CHANNEL).contains(channelId)) {
             message.addReaction(Emoji.fromFormatted(Constants.YES_EMOTE_NAME)).queue();
             message.addReaction(Emoji.fromFormatted(Constants.NO_EMOTE_NAME)).queue();
         }
 
         MessageLog.log(message);
 
-        if(Session.activeSessionMap.containsKey(userId)) { Session.activeSessionMap.get(userId).handle(event, Session.ResponseType.MESSAGE, true); }
-        if(Session.activeAnswerMap.containsKey(userId)) { Session.activeAnswerMap.get(userId).handle(event, Session.ResponseType.MESSAGE, false); }
+        if (Session.activeSessionMap.containsKey(userId)) {
+            Session.activeSessionMap.get(userId).handle(event, Session.ResponseType.MESSAGE, true);
+        }
+        if (Session.activeAnswerMap.containsKey(userId)) {
+            Session.activeAnswerMap.get(userId).handle(event, Session.ResponseType.MESSAGE, false);
+        }
     }
 
     @Override
@@ -111,8 +139,11 @@ public class MessageListener extends ListenerAdapter {
 
         Message message = event.getMessage();
 
-        if(!event.isFromGuild() || event.getAuthor().isBot() || Constants.EMOTE_SERVER_IDS.contains(event.getGuild().getIdLong())
-               ) { return; }
+        if (!event.isFromGuild()
+                || event.getAuthor().isBot()
+                || Constants.EMOTE_SERVER_IDS.contains(event.getGuild().getIdLong())) {
+            return;
+        }
 
         long channelId = event.getChannel().getIdLong();
         long userId = event.getAuthor().getIdLong();
@@ -125,22 +156,37 @@ public class MessageListener extends ListenerAdapter {
         if (log != null) {
             MessageFilter filter = new MessageFilter(message, user, server);
 
-            if(filtersMedia(server, channelId) && !user.getCooldowns().containsKey(Cooldown.Type.IMAGE_PERMISSION)
+            if (filtersMedia(server, channelId)
+                    && !user.getCooldowns().containsKey(Cooldown.Type.IMAGE_PERMISSION)
                     && !user.getPermissions().contains(Executable.Permissions.ADMIN)
                     && !filter.filter().isSucceeded()) {
-                Messenger.log(server,
-                        EmbedFactory.log("Nachrichtenfilter - Bearbeitete Nachricht automatisch gelöscht von "
-                                        + message.getAuthor() , message.getAuthor().getEffectiveAvatarUrl(),
-                                Messages.LOG_MESSAGE_DELETE, message.getAuthor().getAsMention(), message.getAuthor(),
-                                message.getChannel().getAsMention(), message.getContentRaw()));
+                Messenger.log(
+                        server,
+                        EmbedFactory.log(
+                                "Nachrichtenfilter - Bearbeitete Nachricht automatisch gelöscht von "
+                                        + message.getAuthor(),
+                                message.getAuthor().getEffectiveAvatarUrl(),
+                                Messages.LOG_MESSAGE_DELETE,
+                                message.getAuthor().getAsMention(),
+                                message.getAuthor(),
+                                message.getChannel().getAsMention(),
+                                message.getContentRaw()));
                 message.delete().complete();
             } else {
-                if(filter.isAutobuy()) {
-                    message.addReaction(Emoji.fromFormatted(Constants.AUTOBUY_EMOTE_NAME)).queue();
+                if (filter.isAutobuy()) {
+                    message.addReaction(Emoji.fromFormatted(Constants.AUTOBUY_EMOTE_NAME))
+                            .queue();
                 }
-                Messenger.log(server, EmbedFactory.log("Nachricht editiert von " + event.getAuthor().getName(),
-                        event.getAuthor().getEffectiveAvatarUrl(), Messages.LOG_MESSAGE_EDIT, event.getAuthor().getAsMention(),
-                        log.getContent(), Constants.ARROW_EMOTE, new MessageListener.MessageLog(message).getContent()));
+                Messenger.log(
+                        server,
+                        EmbedFactory.log(
+                                "Nachricht editiert von " + event.getAuthor().getName(),
+                                event.getAuthor().getEffectiveAvatarUrl(),
+                                Messages.LOG_MESSAGE_EDIT,
+                                event.getAuthor().getAsMention(),
+                                log.getContent(),
+                                Constants.ARROW_EMOTE,
+                                new MessageListener.MessageLog(message).getContent()));
                 MessageLog.log(event.getMessage());
             }
         } else {
@@ -158,18 +204,35 @@ public class MessageListener extends ListenerAdapter {
 
         MessageLog msg = MessageLog.messages.get(event.getMessageIdLong());
         if (msg != null) {
-            try{
+            try {
                 Thread.sleep(3000);
-            } catch (InterruptedException ignored) { }
+            } catch (InterruptedException ignored) {
+            }
 
+            AuditLogEntry entry = event.getGuild()
+                    .retrieveAuditLogs()
+                    .type(ActionType.MESSAGE_DELETE)
+                    .limit(1)
+                    .complete()
+                    .get(0);
+            String author = event.getGuild()
+                    .retrieveMemberById(msg.getAuthorId())
+                    .complete()
+                    .getAsMention();
+            net.dv8tion.jda.api.entities.User deleter = entry.getTimeCreated().isAfter(now)
+                    ? entry.getUser()
+                    : event.getJDA().getUserById(msg.getAuthorId());
 
-            AuditLogEntry entry = event.getGuild().retrieveAuditLogs().type(ActionType.MESSAGE_DELETE).limit(1).complete().get(0);
-            String author = event.getGuild().retrieveMemberById(msg.getAuthorId()).complete().getAsMention();
-            net.dv8tion.jda.api.entities.User deleter = entry.getTimeCreated().isAfter(now) ? entry.getUser() : event.getJDA().getUserById(msg.getAuthorId());
-
-            Messenger.log(server, EmbedFactory.log("Nachricht gelöscht von " + deleter.getName(),
-                    deleter.getEffectiveAvatarUrl(), Messages.LOG_MESSAGE_DELETE, deleter.getAsMention(),
-                    author, event.getChannel().getAsMention(), msg.getContent()));
+            Messenger.log(
+                    server,
+                    EmbedFactory.log(
+                            "Nachricht gelöscht von " + deleter.getName(),
+                            deleter.getEffectiveAvatarUrl(),
+                            Messages.LOG_MESSAGE_DELETE,
+                            deleter.getAsMention(),
+                            author,
+                            event.getChannel().getAsMention(),
+                            msg.getContent()));
         }
     }
 
@@ -181,15 +244,20 @@ public class MessageListener extends ListenerAdapter {
         Server server = Server.servers.get(event.getGuild().getIdLong());
 
         try {
-            if(server.getId(Server.IdKeys.BUMP_CHANNEL) == channelId) {
-                Message message = event.getChannel().retrieveMessageById(event.getMessageId()).complete();
-                if(message.getAuthor().isBot() && message.getEmbeds().size() > 0 && message.getEmbeds().get(0).getDescription() != null && message.getEmbeds().get(0).getDescription().startsWith("Bump erfolgreich!")) {
+            if (server.getId(Server.IdKeys.BUMP_CHANNEL) == channelId) {
+                Message message = event.getChannel()
+                        .retrieveMessageById(event.getMessageId())
+                        .complete();
+                if (message.getAuthor().isBot()
+                        && message.getEmbeds().size() > 0
+                        && message.getEmbeds().get(0).getDescription() != null
+                        && message.getEmbeds().get(0).getDescription().startsWith("Bump erfolgreich!")) {
                     server.setBumpCooldown(new Cooldown(Cooldown.Type.BUMP_REMINDER));
                 }
             }
-        } catch (Exception ignored) {}
+        } catch (Exception ignored) {
+        }
     }
-
 
     public static class MessageFilter {
 
@@ -220,7 +288,8 @@ public class MessageListener extends ListenerAdapter {
                 ImageLicense license = new ImageLicense();
                 int available = Math.min(user.getItemAmount(license), mediaAmount);
                 int missing = mediaAmount - available;
-                double price = missing * ImageLicense.class.getAnnotation(ItemProperties.class).shopPrice();
+                double price = missing
+                        * ImageLicense.class.getAnnotation(ItemProperties.class).shopPrice();
                 if (user.getBalance() < price) return this;
                 if (available > 0) user.removeItemFromInventory(license, available);
                 if (missing > 0) user.setBalance(user.getBalance() - price);
@@ -245,22 +314,25 @@ public class MessageListener extends ListenerAdapter {
         public static List<String> getURLs(String messageContent) {
             List<String> urlList = new ArrayList<>();
 
-            for(String s : messageContent.split("[\\n\\s]")) {
+            for (String s : messageContent.split("[\\n\\s]")) {
                 URL url = null;
                 try {
                     url = new URL(s);
-                } catch (Exception ignored) { }
-                if(url != null) urlList.add(url.toString());
+                } catch (Exception ignored) {
+                }
+                if (url != null) urlList.add(url.toString());
             }
             return urlList;
         }
 
-        public boolean isSucceeded() { return succeeded; }
+        public boolean isSucceeded() {
+            return succeeded;
+        }
 
-        public boolean isAutobuy() { return autobuy; }
+        public boolean isAutobuy() {
+            return autobuy;
+        }
     }
-
-
 
     public static class MessageLog {
 
@@ -273,12 +345,14 @@ public class MessageListener extends ListenerAdapter {
         public MessageLog(Message message) {
             this.authorId = message.getAuthor().getIdLong();
             this.mediaUrls = MessageFilter.mediaUrls(message);
-            this.content = message.getContentRaw().isBlank() ? "[Nachricht leer]" : "\" %s \"".formatted(message.getContentRaw());
+            this.content = message.getContentRaw().isBlank()
+                    ? "[Nachricht leer]"
+                    : "\" %s \"".formatted(message.getContentRaw());
 
-            if(!message.getAttachments().isEmpty()) {
+            if (!message.getAttachments().isEmpty()) {
                 content = content.concat("\n**__Anhänge__**:");
-                for(Message.Attachment attachment : message.getAttachments()) {
-                    if(attachment.isImage() || attachment.isVideo()) {
+                for (Message.Attachment attachment : message.getAttachments()) {
+                    if (attachment.isImage() || attachment.isVideo()) {
                         content = content.concat("\n[[Anhangslink]]( " + attachment.getUrl() + " )");
                     }
                 }

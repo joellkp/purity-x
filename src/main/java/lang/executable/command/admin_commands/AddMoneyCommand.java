@@ -11,14 +11,13 @@ import net.dv8tion.jda.api.interactions.commands.OptionType;
 
 @CommandProperties(
         names = "addmoney",
-        permissions = { Executable.Permissions.ADMIN },
+        permissions = {Executable.Permissions.ADMIN},
         description = "[ADMIN-Befehl]",
-        optionType = { OptionType.USER, OptionType.NUMBER },
-        optionName = { "user", "amount" },
-        optionDesc = { "User", "Menge" },
-        optionRequired = { true, true },
-        embed = "AddMoney"
-)
+        optionType = {OptionType.USER, OptionType.NUMBER},
+        optionName = {"user", "amount"},
+        optionDesc = {"User", "Menge"},
+        optionRequired = {true, true},
+        embed = "AddMoney")
 public class AddMoneyCommand extends AdminCommand {
 
     private Double amount;

@@ -15,10 +15,8 @@ public abstract class FunctionalItem extends Item {
 
     public FunctionalItem(UseItemCommand command) {
         super(command);
-        amount = event.getOptionsByName("menge").isEmpty() ? 1 : (int) event.getOption("menge").getAsDouble();
+        amount = event.getOptionsByName("menge").isEmpty()
+                ? 1
+                : (int) event.getOption("menge").getAsDouble();
     }
-
-
-
-
 }

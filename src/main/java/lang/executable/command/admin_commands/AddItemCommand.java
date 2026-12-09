@@ -1,6 +1,5 @@
 package lang.executable.command.admin_commands;
 
-import constants.Constants;
 import io.messenger.EmbedFactory;
 import io.messenger.Messages;
 import io.messenger.Messenger;
@@ -16,14 +15,13 @@ import net.dv8tion.jda.api.interactions.commands.OptionType;
 
 @CommandProperties(
         names = "additem",
-        permissions = { Executable.Permissions.ADMIN },
+        permissions = {Executable.Permissions.ADMIN},
         description = "[ADMIN-Befehl]",
-        optionType = { OptionType.USER, OptionType.STRING, OptionType.INTEGER },
-        optionName = { "user", "item", "amount" },
-        optionDesc = { "User", "Item", "Amount" },
-        optionRequired = { true, true, false },
-        embed = "AddItem"
-)
+        optionType = {OptionType.USER, OptionType.STRING, OptionType.INTEGER},
+        optionName = {"user", "item", "amount"},
+        optionDesc = {"User", "Item", "Amount"},
+        optionRequired = {true, true, false},
+        embed = "AddItem")
 public class AddItemCommand extends AdminCommand {
 
     private String itemName = null;
@@ -34,7 +32,9 @@ public class AddItemCommand extends AdminCommand {
     public AddItemCommand(SlashCommandInteractionEvent event) {
         super(event);
         itemName = event.getOption("item").getAsString().toLowerCase();
-        amount =  event.getOptionsByName("amount").isEmpty() ? 1 : (int) event.getOption("amount").getAsDouble();
+        amount = event.getOptionsByName("amount").isEmpty()
+                ? 1
+                : (int) event.getOption("amount").getAsDouble();
     }
 
     @Override
@@ -50,16 +50,29 @@ public class AddItemCommand extends AdminCommand {
     @Override
     public boolean use() {
         Item item = ItemHandler.makeItem(itemName);
-        if(mentionedUserD.getIdLong() == event.getJDA().getSelfUser().getIdLong() && amount < 0) { // if user mentions the bot itself and enters a negative amount it counts as giving everyone the item.
+        if (mentionedUserD.getIdLong() == event.getJDA().getSelfUser().getIdLong()
+                && amount < 0) { // if user mentions the bot itself and enters a negative amount it counts as giving
+            // everyone the item.
             amount = -amount;
-            for(User user : server.getUsers().values()) {
+            for (User user : server.getUsers().values()) {
                 Item i = ItemHandler.makeItem(itemName);
                 user.addItemToInventory(i, amount);
             }
-            response = EmbedFactory.teamEmbed(this, Messages.Team.ADDITEM_ALL, amount, Item.emoji(item.getClass()), item.getClass().getAnnotation(ItemProperties.class).name());
+            response = EmbedFactory.teamEmbed(
+                    this,
+                    Messages.Team.ADDITEM_ALL,
+                    amount,
+                    Item.emoji(item.getClass()),
+                    item.getClass().getAnnotation(ItemProperties.class).name());
         } else {
             mentionedUser.addItemToInventory(ItemHandler.makeItem(itemName), amount);
-            response = EmbedFactory.teamEmbed(this, Messages.Team.ADDITEM, amount, Item.emoji(item.getClass()), item.getClass().getAnnotation(ItemProperties.class).name(), mentionedUserD.getAsMention());
+            response = EmbedFactory.teamEmbed(
+                    this,
+                    Messages.Team.ADDITEM,
+                    amount,
+                    Item.emoji(item.getClass()),
+                    item.getClass().getAnnotation(ItemProperties.class).name(),
+                    mentionedUserD.getAsMention());
         }
         Messenger.respond(event, response, true);
         Messenger.log(server, response);

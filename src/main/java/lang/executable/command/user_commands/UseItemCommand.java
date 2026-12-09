@@ -10,15 +10,30 @@ import net.dv8tion.jda.api.interactions.commands.OptionType;
 
 @CommandProperties(
         names = "use",
-        permissions = { Executable.Permissions.USER },
+        permissions = {Executable.Permissions.USER},
         description = "Verwende ein Item",
-        optionType = { OptionType.STRING, OptionType.NUMBER, OptionType.USER, OptionType.STRING, OptionType.STRING, OptionType.STRING, OptionType.STRING },
-        optionName = { "item", "menge", "user", "name", "farbe", "icon", "nachricht" },
-        optionDesc = { "Der Name des Items, welches du verwenden willst", "(Optional) Menge", "(Optional) User", "(Optional) Name", "(Optional) Farbe", "(Optional) Emote", "(Optional) Nachricht" },
-        optionRequired = { true, false, false, false, false, false, false },
-        optionAutocomplete = { true, true, false, false, false, false, false },
-        embed = "Item Verwendung"
-)
+        optionType = {
+            OptionType.STRING,
+            OptionType.NUMBER,
+            OptionType.USER,
+            OptionType.STRING,
+            OptionType.STRING,
+            OptionType.STRING,
+            OptionType.STRING
+        },
+        optionName = {"item", "menge", "user", "name", "farbe", "icon", "nachricht"},
+        optionDesc = {
+            "Der Name des Items, welches du verwenden willst",
+            "(Optional) Menge",
+            "(Optional) User",
+            "(Optional) Name",
+            "(Optional) Farbe",
+            "(Optional) Emote",
+            "(Optional) Nachricht"
+        },
+        optionRequired = {true, false, false, false, false, false, false},
+        optionAutocomplete = {true, true, false, false, false, false, false},
+        embed = "Item Verwendung")
 public class UseItemCommand extends UserCommand {
 
     protected String itemName = null;
@@ -28,7 +43,9 @@ public class UseItemCommand extends UserCommand {
 
     public UseItemCommand(SlashCommandInteractionEvent event) {
         super(event);
-        itemName = event.getOptionsByName("item").isEmpty() ? null : event.getOptionsByName("item").get(0).getAsString().toLowerCase();
+        itemName = event.getOptionsByName("item").isEmpty()
+                ? null
+                : event.getOptionsByName("item").get(0).getAsString().toLowerCase();
     }
 
     @Override
@@ -38,8 +55,7 @@ public class UseItemCommand extends UserCommand {
 
     @Override
     public boolean isEligible() {
-        return itemExists(itemName)
-                && ownsItem(itemName);
+        return itemExists(itemName) && ownsItem(itemName);
     }
 
     @Override

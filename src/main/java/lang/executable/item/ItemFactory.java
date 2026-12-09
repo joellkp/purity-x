@@ -7,5 +7,4 @@ public interface ItemFactory {
     Item newInstance();
 
     Item newInstance(UseItemCommand command);
-
 }

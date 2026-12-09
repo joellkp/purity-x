@@ -2,11 +2,10 @@ package lang;
 
 import constants.Constants;
 import io.db.DataManager;
-import lang.time.Session;
-import net.dv8tion.jda.api.entities.Activity;
-
 import java.io.IOException;
 import java.time.LocalDate;
+import lang.time.Session;
+import net.dv8tion.jda.api.entities.Activity;
 
 public class GuildMaintenance implements Runnable {
 
@@ -73,7 +72,8 @@ public class GuildMaintenance implements Runnable {
             } catch (InterruptedException interrupted) {
                 Thread.currentThread().interrupt();
             } catch (IOException | RuntimeException error) {
-                System.err.println("Guild maintenance failed (" + error.getClass().getSimpleName() + ")");
+                System.err.println(
+                        "Guild maintenance failed (" + error.getClass().getSimpleName() + ")");
             }
         }
     }
@@ -83,7 +83,8 @@ public class GuildMaintenance implements Runnable {
             try {
                 server.onNewDay();
             } catch (RuntimeException error) {
-                System.err.println("Daily guild update failed (" + error.getClass().getSimpleName() + ")");
+                System.err.println(
+                        "Daily guild update failed (" + error.getClass().getSimpleName() + ")");
             }
         }
     }

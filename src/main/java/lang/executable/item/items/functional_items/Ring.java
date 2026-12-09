@@ -5,6 +5,8 @@ import io.messenger.ActionRowFactory;
 import io.messenger.EmbedFactory;
 import io.messenger.Messages;
 import io.messenger.Messenger;
+import java.time.OffsetDateTime;
+import java.util.List;
 import lang.executable.command.user_commands.UseItemCommand;
 import lang.executable.item.Item;
 import lang.executable.item.ItemProperties;
@@ -12,18 +14,7 @@ import lang.time.Session;
 import net.dv8tion.jda.api.entities.User;
 import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
 
-import java.time.OffsetDateTime;
-import java.util.List;
-
-@ItemProperties(
-        name = "Ring",
-        emote = "💍",
-        description = " ",
-        usable = true,
-        sellValue = 5000.0,
-        shopPrice = 10000.0
-
-)
+@ItemProperties(name = "Ring", emote = "💍", description = " ", usable = true, sellValue = 5000.0, shopPrice = 10000.0)
 public class Ring extends Item {
 
     private transient lang.User proposedUser;
@@ -38,9 +29,13 @@ public class Ring extends Item {
 
     public Ring(UseItemCommand command) {
         super(command);
-        proposedUserD = event.getOptionsByName("user").isEmpty() ? null : event.getOption("user").getAsUser();
+        proposedUserD = event.getOptionsByName("user").isEmpty()
+                ? null
+                : event.getOption("user").getAsUser();
         proposedUser = server.getUsers().get(proposedUserD.getIdLong());
-        proposeMessage = event.getOptionsByName("nachricht").isEmpty() ? null : event.getOption("nachricht").getAsString();
+        proposeMessage = event.getOptionsByName("nachricht").isEmpty()
+                ? null
+                : event.getOption("nachricht").getAsString();
     }
 
     @Override
@@ -55,7 +50,7 @@ public class Ring extends Item {
 
     @Override
     public boolean isEligible() {
-        if(argsGiven()
+        if (argsGiven()
                 && command.userIsNotBot()
                 && command.userIsNotSelf(proposedUser.getUserId())
                 && isNotMarried(user, event.getUser())
@@ -63,7 +58,7 @@ public class Ring extends Item {
                 && messageNotTooLong()) {
             return true;
         } else {
-            if(command.getResponse() != null) {
+            if (command.getResponse() != null) {
                 response = command.getResponse();
             }
             return false;
@@ -73,15 +68,22 @@ public class Ring extends Item {
     @Override
     public boolean use() {
         response = EmbedFactory.propose(this, false);
-        Messenger.respond(this, event, response, proposedUserD, false, List.of(ActionRowFactory.acceptButtons("Annehmen", "Ablehnen")), Session.ResponseType.BUTTON);
+        Messenger.respond(
+                this,
+                event,
+                response,
+                proposedUserD,
+                false,
+                List.of(ActionRowFactory.acceptButtons("Annehmen", "Ablehnen")),
+                Session.ResponseType.BUTTON);
         return true;
     }
 
     @Override
     public boolean state_0() {
         ButtonInteractionEvent newEvent = (ButtonInteractionEvent) session.getNewEvent();
-        if(newEvent.getButton().getId().startsWith("yes")) {
-            if(isEligible()) {
+        if (newEvent.getButton().getId().startsWith("yes")) {
+            if (isEligible()) {
                 OffsetDateTime marriageDate = OffsetDateTime.now();
                 user.setMarriedUserId(proposedUser.getUserId());
                 proposedUser.setMarriedUserId(user.getUserId());
@@ -89,18 +91,36 @@ public class Ring extends Item {
                 proposedUser.setMarriageDate(marriageDate);
                 response = EmbedFactory.marriage(this, marriageDate);
 
-                Messenger.postEvent(false, null, server, EmbedFactory.event("Hochzeit", Constants.MARRIAGE_EMOTES, null, Messages.Events.MARRIAGE, event.getUser().getAsMention(), proposedUserD.getAsMention(), newEvent.getMessage().getJumpUrl()));
+                Messenger.postEvent(
+                        false,
+                        null,
+                        server,
+                        EmbedFactory.event(
+                                "Hochzeit",
+                                Constants.MARRIAGE_EMOTES,
+                                null,
+                                Messages.Events.MARRIAGE,
+                                event.getUser().getAsMention(),
+                                proposedUserD.getAsMention(),
+                                newEvent.getMessage().getJumpUrl()));
             }
         } else {
             response = EmbedFactory.propose(this, true);
         }
 
-        Messenger.edit(newEvent, response, List.of(((ButtonInteractionEvent) session.getNewEvent()).getMessage().getActionRows().get(0).asDisabled()));
+        Messenger.edit(
+                newEvent,
+                response,
+                List.of(((ButtonInteractionEvent) session.getNewEvent())
+                        .getMessage()
+                        .getActionRows()
+                        .get(0)
+                        .asDisabled()));
         return true;
     }
 
     public boolean argsGiven() {
-        if(proposedUserD != null && proposeMessage != null) {
+        if (proposedUserD != null && proposeMessage != null) {
             return true;
         }
         response = EmbedFactory.errorResponse(command, Messages.Errors.RING_WRONG_USAGE);
@@ -108,7 +128,7 @@ public class Ring extends Item {
     }
 
     public boolean isNotMarried(lang.User user, User userD) {
-        if(user.getMarriedUserId() == 0) {
+        if (user.getMarriedUserId() == 0) {
             return true;
         }
         response = EmbedFactory.errorResponse(command, Messages.Errors.ALREADY_MARRIED, userD.getAsMention());
@@ -116,7 +136,7 @@ public class Ring extends Item {
     }
 
     public boolean messageNotTooLong() {
-        if(proposeMessage.length() <= 1000) {
+        if (proposeMessage.length() <= 1000) {
             return true;
         }
         response = EmbedFactory.errorResponse(command, Messages.Errors.MESSAGE_TOO_LONG, 1000);

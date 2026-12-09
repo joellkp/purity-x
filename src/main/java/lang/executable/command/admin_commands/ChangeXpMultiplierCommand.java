@@ -17,8 +17,7 @@ import net.dv8tion.jda.api.interactions.commands.OptionType;
         optionName = "multi",
         optionDesc = "Multiplier",
         optionRequired = true,
-        embed = "XpMultiplier"
-)
+        embed = "XpMultiplier")
 public class ChangeXpMultiplierCommand extends AdminCommand {
 
     private Double amount;

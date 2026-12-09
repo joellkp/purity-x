@@ -49,18 +49,25 @@ public final class BotConfig {
 
     static void validateEmoji(String key, String value) {
         boolean custom = value.matches("<a?:[a-zA-Z0-9_]{2,32}:[1-9][0-9]{0,18}>");
-        boolean unicode = value.codePoints().anyMatch(cp -> Character.getType(cp) == Character.OTHER_SYMBOL || cp == 0x20e3)
-                && value.codePoints().noneMatch(Character::isWhitespace);
+        boolean unicode =
+                value.codePoints().anyMatch(cp -> Character.getType(cp) == Character.OTHER_SYMBOL || cp == 0x20e3)
+                        && value.codePoints().noneMatch(Character::isWhitespace);
         if (!custom && !unicode) throw new IllegalArgumentException("Expected a formatted emoji for " + key);
     }
 
-    private static final java.util.regex.Pattern FORMAT = java.util.regex.Pattern.compile(
-            "%(?:[0-9]+\\$)?[-#+ 0,(<]*(?:[0-9]+)?(?:\\.[0-9]+)?(?:[tT])?[a-zA-Z%]");
+    private static final java.util.regex.Pattern FORMAT =
+            java.util.regex.Pattern.compile("%(?:[0-9]+\\$)?[-#+ 0,(<]*(?:[0-9]+)?(?:\\.[0-9]+)?(?:[tT])?[a-zA-Z%]");
 
     static void validateTemplate(String key, String value, String fallback) {
         // Keep the original argument order and types so command formatters remain compatible.
-        var expected = FORMAT.matcher(fallback).results().map(java.util.regex.MatchResult::group).toList();
-        var actual = FORMAT.matcher(value).results().map(java.util.regex.MatchResult::group).toList();
+        var expected = FORMAT.matcher(fallback)
+                .results()
+                .map(java.util.regex.MatchResult::group)
+                .toList();
+        var actual = FORMAT.matcher(value)
+                .results()
+                .map(java.util.regex.MatchResult::group)
+                .toList();
         if (!expected.equals(actual) || FORMAT.matcher(value).replaceAll("").contains("%")) {
             throw new IllegalArgumentException("Mismatched format placeholders for " + key);
         }
@@ -74,7 +81,10 @@ public final class BotConfig {
     public static List<Long> ids(String key) {
         String value = text(key, null);
         if (value == null) return List.of();
-        return Arrays.stream(value.split(",", -1)).map(id -> positiveId(key, id.strip())).distinct().toList();
+        return Arrays.stream(value.split(",", -1))
+                .map(id -> positiveId(key, id.strip()))
+                .distinct()
+                .toList();
     }
 
     private static long positiveId(String key, String value) {
@@ -92,7 +102,8 @@ public final class BotConfig {
     }
 
     public static Path backupDir() {
-        Path backup = Path.of(text("backup.dir", "runtime/backups")).toAbsolutePath().normalize();
+        Path backup =
+                Path.of(text("backup.dir", "runtime/backups")).toAbsolutePath().normalize();
         if (backup.startsWith(dataDir())) {
             throw new IllegalArgumentException("backup.dir must be outside data.dir");
         }

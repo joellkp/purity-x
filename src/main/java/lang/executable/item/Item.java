@@ -1,11 +1,12 @@
 package lang.executable.item;
 
-import constants.BotConfig;
 import com.google.gson.TypeAdapter;
 import com.google.gson.stream.JsonReader;
 import com.google.gson.stream.JsonWriter;
+import constants.BotConfig;
 import io.messenger.EmbedFactory;
 import io.messenger.Messages;
+import java.io.IOException;
 import lang.PurityBot;
 import lang.Server;
 import lang.User;
@@ -17,16 +18,13 @@ import lang.executable.item.items.valuable_items.Metal;
 import net.dv8tion.jda.api.entities.MessageEmbed;
 import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEvent;
 
-import java.io.IOException;
-
 @ItemProperties(
         name = "Template",
         alias = "Aliase",
         emote = "📦",
         description = "Description",
         sellValue = 1.0,
-        shopPrice = 1.0
-)
+        shopPrice = 1.0)
 public abstract class Item extends Executable implements ItemFactory {
 
     protected transient SlashCommandInteractionEvent event;
@@ -58,7 +56,7 @@ public abstract class Item extends Executable implements ItemFactory {
             int amount = 1;
 
             while (in.hasNext()) {
-                switch(in.nextName()) {
+                switch (in.nextName()) {
                     case "item_name" -> itemName = in.nextString();
                     case "amount" -> amount = in.nextInt();
                     default -> in.skipValue();
@@ -88,8 +86,12 @@ public abstract class Item extends Executable implements ItemFactory {
         if (user.getItemAmount(this) >= amount && amount > 0) {
             return true;
         }
-        response = EmbedFactory.errorResponse(command, Messages.Errors.NOT_ENOUGH_ITEMS,
-                emoji(getClass()), properties().name(), amount);
+        response = EmbedFactory.errorResponse(
+                command,
+                Messages.Errors.NOT_ENOUGH_ITEMS,
+                emoji(getClass()),
+                properties().name(),
+                amount);
         return false;
     }
 
@@ -102,7 +104,9 @@ public abstract class Item extends Executable implements ItemFactory {
     }
 
     public static String emoji(Class<?> type) {
-        return BotConfig.text("emoji.item." + type.getSimpleName(), type.getAnnotation(ItemProperties.class).emote());
+        return BotConfig.text(
+                "emoji.item." + type.getSimpleName(),
+                type.getAnnotation(ItemProperties.class).emote());
     }
 
     public static String imageUrl(Class<?> type) {
@@ -118,9 +122,9 @@ public abstract class Item extends Executable implements ItemFactory {
     }
 
     public void setAmount(int amount) {
-        if(amount > 0 && amount > this.amount) {
+        if (amount > 0 && amount > this.amount) {
             PurityBot.stats.addAmountItemsGenerated(amount - this.amount);
-        } else if(amount == 1 && this.amount == 1) {
+        } else if (amount == 1 && this.amount == 1) {
             PurityBot.stats.addAmountItemsGenerated(1);
         }
         this.amount = amount;

@@ -21,8 +21,7 @@ import net.dv8tion.jda.api.interactions.commands.OptionType;
         optionName = "tag",
         optionDesc = "Der Tag, welcher dein Clan und der Name der Clanrolle haben soll. (2-5 Zeichen, a-zäöü.-)",
         optionRequired = true,
-        embed = "Clantag Änderung"
-)
+        embed = "Clantag Änderung")
 public class ClanSetTagCommand extends ClanCommand {
 
     private String tag = null;
@@ -41,19 +40,31 @@ public class ClanSetTagCommand extends ClanCommand {
 
     @Override
     public boolean isEligible() {
-        return userOwnsClan(user.getUserId())
-                && tagIsValid();
+        return userOwnsClan(user.getUserId()) && tagIsValid();
     }
 
     @Override
     public boolean use() {
-        if(clan.getTag() == null) {
-            Role role = event.getGuild().createRole().setName(tag).setMentionable(false).setHoisted(false).complete();
+        if (clan.getTag() == null) {
+            Role role = event.getGuild()
+                    .createRole()
+                    .setName(tag)
+                    .setMentionable(false)
+                    .setHoisted(false)
+                    .complete();
             clan.setRoleId(role.getIdLong());
             for (Long id : clan.getClanMemberMap().keySet()) {
                 event.getGuild().addRoleToMember(UserSnowflake.fromId(id), role).complete();
             }
-            event.getGuild().modifyRolePositions().selectPosition(role).moveTo(event.getGuild().getRoles().size() - (20 + server.getRoleMap().get(Server.IdKeys.ROLE_COLOR_MAP).size())).complete();
+            event.getGuild()
+                    .modifyRolePositions()
+                    .selectPosition(role)
+                    .moveTo(event.getGuild().getRoles().size()
+                            - (20
+                                    + server.getRoleMap()
+                                            .get(Server.IdKeys.ROLE_COLOR_MAP)
+                                            .size()))
+                    .complete();
         } else {
             server.getClanTagMap().remove(clan.getTag());
             Role role = event.getGuild().getRoleById(clan.getRoleId());
@@ -61,15 +72,16 @@ public class ClanSetTagCommand extends ClanCommand {
         }
         clan.setTag(tag);
         server.getClanTagMap().put(tag, clan);
-        Messenger.respond(event, EmbedFactory.successResponse(this, Messages.CLAN_TAG_SUCCESS, clan.getName(), tag), false);
+        Messenger.respond(
+                event, EmbedFactory.successResponse(this, Messages.CLAN_TAG_SUCCESS, clan.getName(), tag), false);
         return true;
     }
 
     public boolean tagIsValid() {
-        if(server.getClans().containsKey(tag) || server.getClanTagMap().containsKey(tag)) {
+        if (server.getClans().containsKey(tag) || server.getClanTagMap().containsKey(tag)) {
             response = EmbedFactory.errorResponse(this, Messages.Errors.CLAN_TAG_NOT_AVAILABLE, tag);
             return false;
-        } else if(tag.length() > 5 || tag.length() < 2 || !tag.matches("[a-zA-Z0-9äöüÄÖÜ.-]*")) {
+        } else if (tag.length() > 5 || tag.length() < 2 || !tag.matches("[a-zA-Z0-9äöüÄÖÜ.-]*")) {
             response = EmbedFactory.errorResponse(this, Messages.Errors.CLAN_TAG_WRONG_FORMAT);
             return false;
         } else {

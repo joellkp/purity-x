@@ -15,9 +15,8 @@ import net.dv8tion.jda.api.interactions.commands.OptionType;
         optionType = OptionType.STRING,
         optionName = "clan",
         optionDesc = "(Optional) Der Clan, dessen Übersicht du sehen willst",
-        optionAutocomplete = { true },
-        embed = "Clanübersicht"
-)
+        optionAutocomplete = {true},
+        embed = "Clanübersicht")
 public class ClanInfoCommand extends ClanCommand {
 
     public ClanInfoCommand() {}

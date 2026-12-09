@@ -15,8 +15,7 @@ import net.dv8tion.jda.api.interactions.commands.OptionType;
         optionType = OptionType.USER,
         optionName = "user",
         optionDesc = "(Optional) User, dessen Kontostand angezeigt werden soll.",
-        embed = "Kontostand"
-)
+        embed = "Kontostand")
 public class BalanceShowCommand extends InfoCommand {
 
     public BalanceShowCommand() {}

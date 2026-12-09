@@ -1,7 +1,19 @@
 package io.db;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 import com.google.gson.JsonParser;
 import io.messenger.Messages;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.OffsetDateTime;
+import java.util.Map;
 import lang.Clan;
 import lang.PurityBot;
 import lang.Server;
@@ -13,16 +25,9 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.time.OffsetDateTime;
-import java.util.Map;
-
-import static org.junit.jupiter.api.Assertions.*;
-
 class DataManagerTest {
-    @TempDir Path temp;
+    @TempDir
+    Path temp;
 
     @BeforeAll
     static void enableInventory() {
@@ -46,7 +51,8 @@ class DataManagerTest {
             for (int i = 0; i < 20; i++) {
                 Path file = temp.resolve("guild.json");
                 DataManager.storeServer(file, guild);
-                User saved = DataManager.loadServerFromFile(file.toFile()).getUsers().get(7L);
+                User saved =
+                        DataManager.loadServerFromFile(file.toFile()).getUsers().get(7L);
                 assertEquals(20, saved.getBalance() + 5 * saved.getItemAmount(new Metal()));
             }
             trades.get();
@@ -62,7 +68,8 @@ class DataManagerTest {
     void incompleteButParsableSavesAreRejected() throws IOException {
         Path file = temp.resolve("state.json");
         for (String invalid : java.util.List.of(
-                "{\"server_id\":42}", "{\"server_id\":42,\"users\":null}",
+                "{\"server_id\":42}",
+                "{\"server_id\":42,\"users\":null}",
                 "{\"server_id\":42,\"users\":{\"7\":{\"user_id\":8}}}")) {
             Files.writeString(file, invalid);
             assertThrows(IOException.class, () -> DataManager.loadServerFromFile(file.toFile()));
@@ -90,7 +97,10 @@ class DataManagerTest {
                 Path file = temp.resolve("state.json");
                 DataManager.storeServer(file, guild);
                 Server copy = DataManager.loadServerFromFile(file.toFile());
-                assertEquals(2000, copy.getUsers().get(7L).getBalance() + copy.getUsers().get(8L).getBalance());
+                assertEquals(
+                        2000,
+                        copy.getUsers().get(7L).getBalance()
+                                + copy.getUsers().get(8L).getBalance());
             }
             moves.get();
             assertFalse(guild.transferBalance(a, b, 2001));
@@ -110,11 +120,18 @@ class DataManagerTest {
 
         Path file = temp.resolve("server/42.json");
         DataManager.write(file, guild);
-        assertEquals(42, JsonParser.parseString(Files.readString(file)).getAsJsonObject().get("server_id").getAsLong());
+        assertEquals(
+                42,
+                JsonParser.parseString(Files.readString(file))
+                        .getAsJsonObject()
+                        .get("server_id")
+                        .getAsLong());
         Server copy = DataManager.loadServerFromFile(file.toFile());
         assertEquals(4, copy.getUsers().get(7L).getItemAmount(new Metal()));
         assertEquals(member.getBirthday(), copy.getUsers().get(7L).getBirthday());
-        assertEquals(Clan.ClanRoles.OWNER, copy.getClans().get("Team").getClanMemberMap().get(7L));
+        assertEquals(
+                Clan.ClanRoles.OWNER,
+                copy.getClans().get("Team").getClanMemberMap().get(7L));
     }
 
     @Test
@@ -155,10 +172,14 @@ class DataManagerTest {
     @Test
     void clanMembersCanBeReorderedAndExtended() throws IOException {
         Path file = temp.resolve("clan.json");
-        Files.writeString(file, """
+        Files.writeString(
+                file,
+                """
                 {"clan_member":[{"clan_role":"OWNER","extra":{},"user_id":9}],"name":"Team"}
                 """);
-        assertEquals(Clan.ClanRoles.OWNER, DataManager.read(file, Clan.class).getClanMemberMap().get(9L));
+        assertEquals(
+                Clan.ClanRoles.OWNER,
+                DataManager.read(file, Clan.class).getClanMemberMap().get(9L));
         Files.writeString(file, """
                 {"clan_member":[false]}
                 """);

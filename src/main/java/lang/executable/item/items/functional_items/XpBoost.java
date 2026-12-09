@@ -10,14 +10,12 @@ import lang.time.Cooldown;
 
 @ItemProperties(
         name = "Ansehens-Boost",
-        alias = { "xpboost", "xp boost", "ansehens boost", "ansehensboost", "ansehens-boost" },
+        alias = {"xpboost", "xp boost", "ansehens boost", "ansehensboost", "ansehens-boost"},
         emote = "✨", // ":scroll:",
         description = " ",
         usable = true,
         sellValue = 1000.0,
-        shopPrice = 2500.0
-
-)
+        shopPrice = 2500.0)
 public class XpBoost extends FunctionalItem {
 
     public XpBoost() {}
@@ -47,13 +45,27 @@ public class XpBoost extends FunctionalItem {
 
     @Override
     public boolean use() {
-        if(!user.getCooldowns().containsKey(Cooldown.Type.XP_BOOST)) {
+        if (!user.getCooldowns().containsKey(Cooldown.Type.XP_BOOST)) {
             user.setXpMultiplier(user.getXpMultiplier() * 2.0);
-            user.getCooldowns().put(Cooldown.Type.XP_BOOST, new Cooldown(Cooldown.Type.XP_BOOST, Cooldown.Type.XP_BOOST.getDuration().multipliedBy(amount)));
+            user.getCooldowns()
+                    .put(
+                            Cooldown.Type.XP_BOOST,
+                            new Cooldown(
+                                    Cooldown.Type.XP_BOOST,
+                                    Cooldown.Type.XP_BOOST.getDuration().multipliedBy(amount)));
         } else {
-            user.getCooldown(Cooldown.Type.XP_BOOST).extend(Cooldown.Type.XP_BOOST.getDuration().multipliedBy(amount));
+            user.getCooldown(Cooldown.Type.XP_BOOST)
+                    .extend(Cooldown.Type.XP_BOOST.getDuration().multipliedBy(amount));
         }
-        Messenger.respond(event, EmbedFactory.successResponse(command, Messages.XPBOOST_SUCCESS, amount, Item.emoji(XpBoost.class), user.getCooldown(Cooldown.Type.XP_BOOST).getExpireTime().toEpochSecond()), false);
+        Messenger.respond(
+                event,
+                EmbedFactory.successResponse(
+                        command,
+                        Messages.XPBOOST_SUCCESS,
+                        amount,
+                        Item.emoji(XpBoost.class),
+                        user.getCooldown(Cooldown.Type.XP_BOOST).getExpireTime().toEpochSecond()),
+                false);
         user.removeItemFromInventory(this, amount - 1);
         return true;
     }

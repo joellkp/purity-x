@@ -17,8 +17,7 @@ import net.dv8tion.jda.api.interactions.commands.OptionType;
         optionName = "anzahl",
         optionDesc = "Der Wert des Voicechannel Userlimits",
         optionRequired = true,
-        embed = "Sprachchannel-Userlimit Änderung"
-)
+        embed = "Sprachchannel-Userlimit Änderung")
 public class VoiceUserLimitCommand extends VoiceCommand {
 
     private int amount = 0;
@@ -37,14 +36,17 @@ public class VoiceUserLimitCommand extends VoiceCommand {
 
     @Override
     public boolean isEligible() {
-        return hasVoiceChannel()
-                && amountIsBetween(amount, 0, 99);
+        return hasVoiceChannel() && amountIsBetween(amount, 0, 99);
     }
 
     @Override
     public boolean use() {
         voiceChannel.getManager().setUserLimit(amount).queue();
-        Messenger.respond(event, EmbedFactory.successResponse(this, Messages.VOICE_USER_LIMIT_SUCCESS, voiceChannel.getAsMention(), amount), true);
+        Messenger.respond(
+                event,
+                EmbedFactory.successResponse(
+                        this, Messages.VOICE_USER_LIMIT_SUCCESS, voiceChannel.getAsMention(), amount),
+                true);
         return true;
     }
 }

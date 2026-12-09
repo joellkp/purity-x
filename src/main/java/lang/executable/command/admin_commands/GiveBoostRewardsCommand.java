@@ -8,10 +8,9 @@ import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEve
 
 @CommandProperties(
         names = "boostupdate",
-        permissions = { Executable.Permissions.ADMIN },
+        permissions = {Executable.Permissions.ADMIN},
         description = "[ADMIN-Befehl]",
-        embed = "Boost Belohnungen"
-)
+        embed = "Boost Belohnungen")
 public class GiveBoostRewardsCommand extends AdminCommand {
 
     public GiveBoostRewardsCommand() {}
@@ -35,5 +34,4 @@ public class GiveBoostRewardsCommand extends AdminCommand {
         BoosterListener.onBoostUpdate(event.getGuild(), server);
         return true;
     }
-
 }

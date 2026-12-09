@@ -4,6 +4,8 @@ import constants.Constants;
 import io.messenger.EmbedFactory;
 import io.messenger.Messages;
 import io.messenger.Messenger;
+import java.util.ArrayList;
+import java.util.List;
 import lang.executable.Executable;
 import lang.executable.command.Command;
 import lang.executable.command.CommandProperties;
@@ -18,19 +20,16 @@ import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEve
 import net.dv8tion.jda.api.interactions.commands.OptionType;
 import util.EmbedUtil;
 
-import java.util.ArrayList;
-import java.util.List;
-
 @CommandProperties(
         names = "redeem",
         permissions = Executable.Permissions.USER,
-        description = "(Ab Level 5, einmalig) Wähle den User aus, der dich auf den Server geholt hat für eine Belohnung.",
-        optionType = { OptionType.USER },
-        optionName = { "user" },
-        optionDesc = { "Der User, welcher dich geworben hat." },
-        optionRequired = { true },
-        embed = "Freundschafts-Werbe-Aktion"
-)
+        description =
+                "(Ab Level 5, einmalig) Wähle den User aus, der dich auf den Server geholt hat für eine Belohnung.",
+        optionType = {OptionType.USER},
+        optionName = {"user"},
+        optionDesc = {"Der User, welcher dich geworben hat."},
+        optionRequired = {true},
+        embed = "Freundschafts-Werbe-Aktion")
 public class RedeemCommand extends UserCommand {
 
     private User mentionedUserD = null;
@@ -49,10 +48,7 @@ public class RedeemCommand extends UserCommand {
 
     @Override
     public boolean isEligible() {
-        return userIsNotSelf(mentionedUser.getUserId())
-                && userIsNotBot()
-                && userNotRedeemed()
-                && userIsLevel(5);
+        return userIsNotSelf(mentionedUser.getUserId()) && userIsNotBot() && userNotRedeemed() && userIsLevel(5);
     }
 
     @Override
@@ -62,7 +58,7 @@ public class RedeemCommand extends UserCommand {
         mentionedUser.setRedeemCount(mentionedUser.getRedeemCount() + 1);
         List<Item> itemList = new ArrayList<>(List.of(new Lootbox()));
 
-        switch(mentionedUser.getRedeemCount()) {
+        switch (mentionedUser.getRedeemCount()) {
             case 5, 15, 25, 35, 45, 55, 65 -> {
                 itemList.remove(0);
                 itemList.add(new Lootbox(5));
@@ -74,16 +70,26 @@ public class RedeemCommand extends UserCommand {
         mentionedUser.addItemsToInventory(itemList);
         String itemString = EmbedUtil.itemsToStringLine(EmbedUtil.sortItemList(itemList));
 
-        Messenger.respond(event, EmbedFactory.successResponse(this,
-                Messages.REDEEM_SUCCESS, mentionedUserD.getAsMention(), Constants.GREENDOT_EMOTE, Item.emoji(Lootbox.class), Lootbox.class.getAnnotation(ItemProperties.class).name(), Constants.GREENDOT_EMOTE, mentionedUserD.getAsMention(), mentionedUser.getRedeemCount(), itemString),
+        Messenger.respond(
+                event,
+                EmbedFactory.successResponse(
+                        this,
+                        Messages.REDEEM_SUCCESS,
+                        mentionedUserD.getAsMention(),
+                        Constants.GREENDOT_EMOTE,
+                        Item.emoji(Lootbox.class),
+                        Lootbox.class.getAnnotation(ItemProperties.class).name(),
+                        Constants.GREENDOT_EMOTE,
+                        mentionedUserD.getAsMention(),
+                        mentionedUser.getRedeemCount(),
+                        itemString),
                 false);
 
         return true;
-
     }
 
     public boolean userNotRedeemed() {
-        if(!user.isRedeemed()) {
+        if (!user.isRedeemed()) {
             return true;
         }
         response = EmbedFactory.errorResponse(this, Messages.Errors.ALREADY_REDEEMED);

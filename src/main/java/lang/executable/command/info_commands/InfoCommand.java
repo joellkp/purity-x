@@ -13,7 +13,7 @@ public abstract class InfoCommand extends Command {
 
     public InfoCommand(SlashCommandInteractionEvent event) {
         super(event);
-        if(event.getOptionsByName("user").isEmpty()) {
+        if (event.getOptionsByName("user").isEmpty()) {
             mentionedUserD = event.getUser();
             mentionedUser = user;
         } else {

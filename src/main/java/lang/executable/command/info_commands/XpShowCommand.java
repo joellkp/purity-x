@@ -15,8 +15,7 @@ import net.dv8tion.jda.api.interactions.commands.OptionType;
         optionType = OptionType.USER,
         optionName = "user",
         optionDesc = "(Optional) Das Ansehen dieses Users anzeigen. Leer lassen, um dein Ansehen anzuzeigen.",
-        embed = "Rang und Stufen Ansehen"
-)
+        embed = "Rang und Stufen Ansehen")
 public class XpShowCommand extends InfoCommand {
 
     public XpShowCommand() {}

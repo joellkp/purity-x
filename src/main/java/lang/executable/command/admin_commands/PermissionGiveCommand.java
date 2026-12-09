@@ -12,14 +12,13 @@ import net.dv8tion.jda.api.interactions.commands.OptionType;
 
 @CommandProperties(
         names = "permit",
-        permissions = { Executable.Permissions.ADMIN },
+        permissions = {Executable.Permissions.ADMIN},
         description = "[ADMIN-Befehl]",
-        optionType = { OptionType.USER, OptionType.STRING },
-        optionName = { "user", "permission" },
-        optionDesc = { "User", "Permission" },
-        optionRequired = { true, true },
-        embed = "Permit"
-)
+        optionType = {OptionType.USER, OptionType.STRING},
+        optionName = {"user", "permission"},
+        optionDesc = {"User", "Permission"},
+        optionRequired = {true, true},
+        embed = "Permit")
 public class PermissionGiveCommand extends AdminCommand {
 
     private Permissions permission = null;
@@ -54,7 +53,8 @@ public class PermissionGiveCommand extends AdminCommand {
             return false;
         }
         String action = change == Server.PermissionChange.GRANTED ? "gegeben" : "entfernt";
-        response = EmbedFactory.teamEmbed(this, Messages.Team.PERM, mentionedUserD.getAsMention(), permission.toString(), action);
+        response = EmbedFactory.teamEmbed(
+                this, Messages.Team.PERM, mentionedUserD.getAsMention(), permission.toString(), action);
         Messenger.respond(event, response, true);
         Messenger.log(server, response);
         return true;

@@ -5,5 +5,4 @@ import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEve
 public interface CommandFactory {
 
     Command newInstance(SlashCommandInteractionEvent event);
-
 }

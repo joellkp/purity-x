@@ -1,13 +1,11 @@
 package util;
 
-
 import constants.Constants;
-import lang.User;
-
 import java.time.OffsetDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.TextStyle;
 import java.util.Locale;
+import lang.User;
 
 public class UserUtil {
 
@@ -15,7 +13,7 @@ public class UserUtil {
         int level = user.getLevel();
         double totalXp = user.getXpAmount();
 
-        while(level > 0) {
+        while (level > 0) {
             totalXp += Constants.XP_REQUIRED_LEVEL_UP.get(level);
             level--;
         }
@@ -26,7 +24,7 @@ public class UserUtil {
         int level = user.getLevel();
         double totalXp = user.getXpAmount();
 
-        while(level > user.getBadReputationLevel()) {
+        while (level > user.getBadReputationLevel()) {
             totalXp += Constants.XP_REQUIRED_LEVEL_UP.get(level);
             level--;
         }

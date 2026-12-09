@@ -14,9 +14,9 @@ import net.dv8tion.jda.api.interactions.commands.OptionType;
         description = "Lass dir das Profil und Informationen von dir oder eines Users anzeigen.",
         optionType = OptionType.USER,
         optionName = "user",
-        optionDesc = "(Optional) Die Informationen dieses Users anzeigen. Leer lassen, um deine Informationen anzuzeigen.",
-        embed = "Profil und Informationen"
-)
+        optionDesc =
+                "(Optional) Die Informationen dieses Users anzeigen. Leer lassen, um deine Informationen anzuzeigen.",
+        embed = "Profil und Informationen")
 public class UserInfoCommand extends InfoCommand {
 
     public UserInfoCommand() {}
@@ -40,6 +40,4 @@ public class UserInfoCommand extends InfoCommand {
         Messenger.respond(event, EmbedFactory.userInfo(this, mentionedUser, mentionedUserD), false);
         return true;
     }
-
-
 }
